@@ -18,6 +18,15 @@ Presets: Neutro, Natural, Bulerías al frente, Picado cristalino, Concierto, Sac
 
 Sin latencia: se puede monitorizar grabando. Interfaz en castellano, català e inglés.
 
+## Versiones anteriores (incluidas para comparar)
+
+El instalador pone también dos plugins aparte, para probarlos al lado de Toque:
+
+- **Toque Tecnica** (v1.0): reconoce la técnica nota a nota (golpe, rasgueo, picado, alzapúa, trémolo, arpegio) y procesa cada una con 6 controles propios. ~23 ms de latencia.
+- **Toque Rueda** (v1.1): la misma detección, pero con una sola rueda por técnica.
+
+La detección sólo está ajustada con guitarras sintéticas: con guitarra real puede fallar, sobre todo en rasgueo y trémolo.
+
 ## Compilar para Windows (Cakewalk)
 
 1. Sube esta carpeta a un repositorio de GitHub (rama `main`).

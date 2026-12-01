@@ -15,7 +15,7 @@ jobs:
         run: cmake -B build -A x64
 
       - name: Compilar Release
-        run: cmake --build build --config Release --target Toque_VST3
+        run: cmake --build build --config Release --target Toque_VST3 ToqueTecnica_VST3 ToqueRueda_VST3
 
       - name: Crear instalador (Inno Setup)
         shell: pwsh
@@ -28,7 +28,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Toque-VST3-Windows
-          path: build/Toque_artefacts/Release/VST3/Toque.vst3
+          path: |
+            build/Toque_artefacts/Release/VST3/Toque.vst3
+            build/versions/v1-tecnica/ToqueTecnica_artefacts/Release/VST3/Toque Tecnica.vst3
+            build/versions/v1.1-rueda/ToqueRueda_artefacts/Release/VST3/Toque Rueda.vst3
 
       - name: Subir instalador
         uses: actions/upload-artifact@v4

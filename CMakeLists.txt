@@ -61,3 +61,7 @@ target_link_libraries(Toque
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# Versiones anteriores (para comparar)
+add_subdirectory(versions/v1-tecnica)
+add_subdirectory(versions/v1.1-rueda)

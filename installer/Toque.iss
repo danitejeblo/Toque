@@ -26,3 +26,6 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Files]
 Source: "..\build\Toque_artefacts\Release\VST3\Toque.vst3\*"; DestDir: "{commoncf64}\VST3\ChampinAudio\Toque.vst3"; Flags: recursesubdirs ignoreversion
+; Versiones anteriores, para comparar
+Source: "..\build\versions\v1-tecnica\ToqueTecnica_artefacts\Release\VST3\Toque Tecnica.vst3\*"; DestDir: "{commoncf64}\VST3\ChampinAudio\Toque Tecnica.vst3"; Flags: recursesubdirs ignoreversion
+Source: "..\build\versions\v1.1-rueda\ToqueRueda_artefacts\Release\VST3\Toque Rueda.vst3\*"; DestDir: "{commoncf64}\VST3\ChampinAudio\Toque Rueda.vst3"; Flags: recursesubdirs ignoreversion
