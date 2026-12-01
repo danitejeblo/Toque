@@ -1,0 +1,37 @@
+name: Toque Windows (VST3 + instalador)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar (CMake + JUCE)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Compilar Release
+        run: cmake --build build --config Release --target Toque_VST3
+
+      - name: Crear instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\Toque.iss
+
+      - name: Subir VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: Toque-VST3-Windows
+          path: build/Toque_artefacts/Release/VST3/Toque.vst3
+
+      - name: Subir instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: Toque-Instalador-Windows
+          path: installer/Output/*.exe
