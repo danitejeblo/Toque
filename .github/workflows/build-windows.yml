@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -72,6 +75,18 @@ jobs:
                    --identifier com.champinaudio.toque --version 2.0.0 "dmg/Instalar Toque.pkg"
           cp mac/LEEME-Mac.txt dmg/
           hdiutil create -volname "ChampinAudio Toque" -srcfolder dmg -ov -format UDZO ChampinAudio-Toque-2.0.0-Mac.dmg
+
+      - name: Publicar DMG en la rama dist
+        run: |
+          git config user.name "ChampinAudio CI"
+          git config user.email "ci@champinaudio.local"
+          mkdir -p /tmp/dist && cp ChampinAudio-Toque-2.0.0-Mac.dmg /tmp/dist/
+          git checkout --orphan dist-tmp
+          git rm -rq --cached . || true
+          cp /tmp/dist/ChampinAudio-Toque-2.0.0-Mac.dmg .
+          git add -f ChampinAudio-Toque-2.0.0-Mac.dmg
+          git commit -qm "DMG Mac ${GITHUB_SHA::7}"
+          git push -f origin HEAD:dist
 
       - name: Subir DMG
         uses: actions/upload-artifact@v4
