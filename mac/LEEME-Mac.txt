@@ -1,0 +1,14 @@
+ChampinAudio Toque · Mac (Logic Pro)
+=====================================
+
+Instala tres plugins (AU para Logic y VST3):
+  · Toque          (v2.0, canal flamenco)
+  · Toque Rueda    (v1.1)
+  · Toque Tecnica  (v1.0)
+
+1. Doble clic en "Instalar Toque.pkg".
+   Si macOS dice que no puede verificar el desarrollador:
+   Ajustes del Sistema → Privacidad y seguridad → "Abrir igualmente".
+2. Abre Logic. Si no aparecen: Logic Pro → Ajustes → Plug-in Manager
+   → "Restablecer y volver a analizar la selección".
+3. Están en Audio Units → ChampinAudio.

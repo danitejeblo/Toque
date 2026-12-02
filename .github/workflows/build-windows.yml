@@ -1,4 +1,4 @@
-name: Toque Windows (VST3 + instalador)
+name: Toque Windows + Mac
 
 on:
   push:
@@ -38,3 +38,43 @@ jobs:
         with:
           name: Toque-Instalador-Windows
           path: installer/Output/*.exe
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar (CMake + JUCE, Apple Silicon + Intel)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Compilar AU + VST3
+        run: cmake --build build --config Release -j 4 --target Toque_AU Toque_VST3 ToqueTecnica_AU ToqueTecnica_VST3 ToqueRueda_AU ToqueRueda_VST3
+
+      - name: Firmar (ad-hoc) y crear instalador .pkg dentro de un DMG
+        run: |
+          set -e
+          ROOT=pkgroot
+          COMP="$ROOT/Library/Audio/Plug-Ins/Components"
+          VST3="$ROOT/Library/Audio/Plug-Ins/VST3"
+          mkdir -p "$COMP" "$VST3"
+          cp -R build/Toque_artefacts/Release/AU/Toque.component "$COMP/"
+          cp -R "build/versions/v1-tecnica/ToqueTecnica_artefacts/Release/AU/Toque Tecnica.component" "$COMP/"
+          cp -R "build/versions/v1.1-rueda/ToqueRueda_artefacts/Release/AU/Toque Rueda.component" "$COMP/"
+          cp -R build/Toque_artefacts/Release/VST3/Toque.vst3 "$VST3/"
+          cp -R "build/versions/v1-tecnica/ToqueTecnica_artefacts/Release/VST3/Toque Tecnica.vst3" "$VST3/"
+          cp -R "build/versions/v1.1-rueda/ToqueRueda_artefacts/Release/VST3/Toque Rueda.vst3" "$VST3/"
+          for p in "$COMP"/*.component "$VST3"/*.vst3; do codesign --force --deep -s - "$p"; done
+          mkdir -p scripts
+          printf '#!/bin/sh\nkillall -9 AudioComponentRegistrar 2>/dev/null || true\nexit 0\n' > scripts/postinstall
+          chmod +x scripts/postinstall
+          mkdir -p dmg
+          pkgbuild --root "$ROOT" --install-location / --scripts scripts \
+                   --identifier com.champinaudio.toque --version 2.0.0 "dmg/Instalar Toque.pkg"
+          cp mac/LEEME-Mac.txt dmg/
+          hdiutil create -volname "ChampinAudio Toque" -srcfolder dmg -ov -format UDZO ChampinAudio-Toque-2.0.0-Mac.dmg
+
+      - name: Subir DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Toque-Mac-DMG
+          path: ChampinAudio-Toque-2.0.0-Mac.dmg
