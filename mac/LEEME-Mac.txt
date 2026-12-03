@@ -1,0 +1,21 @@
+ChampinAudio Veu · Mac (Logic Pro)
+==================================
+
+Cadena de voz completa: limpieza, de-esser, Suau (resonancias),
+doble compresión (FET + óptico), saturación, EQ de color, doblador,
+eco, reverb y limitador. 50 presets. Castellano / Català / English.
+
+1. Doble clic en "Instalar Veu.pkg".
+   Si macOS dice que no puede verificar el desarrollador:
+   Ajustes del Sistema → Privacidad y seguridad → "Abrir igualmente".
+2. Abre Logic. Si no aparece: Logic Pro → Ajustes → Plug-in Manager
+   → "Restablecer y volver a analizar la selección".
+3. Está en Audio Units → ChampinAudio → Veu.
+   Úsalo en pista mono como "Mono → Estéreo" para que el doblador,
+   el eco y la reverb salgan en estéreo.
+
+Consejo: antes de elegir preset, pulsa "Aprender nivel" y canta
+(o reproduce la toma) 5 segundos. Así todos los presets responden
+igual, grabes como grabes.
+
+Tus presets se guardan en ~/Música/ChampinAudio/Veu/Presets

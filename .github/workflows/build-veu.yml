@@ -1,0 +1,68 @@
+name: Veu Mac
+
+on:
+  push:
+    branches: [ veu ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar (CMake + JUCE, Apple Silicon + Intel)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Compilar AU + VST3
+        run: cmake --build build --config Release -j 4 --target Veu_AU Veu_VST3
+
+      - name: Validar el AU (auval)
+        continue-on-error: true
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/Veu_artefacts/Release/AU/Veu.component ~/Library/Audio/Plug-Ins/Components/
+          codesign --force --deep -s - ~/Library/Audio/Plug-Ins/Components/Veu.component
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          sleep 3
+          auval -v aufx VeuC Chmp | tail -40
+
+      - name: Firmar (ad-hoc) y crear instalador .pkg dentro de un DMG
+        run: |
+          set -e
+          ROOT=pkgroot
+          COMP="$ROOT/Library/Audio/Plug-Ins/Components"
+          VST3="$ROOT/Library/Audio/Plug-Ins/VST3"
+          mkdir -p "$COMP" "$VST3"
+          cp -R build/Veu_artefacts/Release/AU/Veu.component "$COMP/"
+          cp -R build/Veu_artefacts/Release/VST3/Veu.vst3 "$VST3/"
+          for p in "$COMP"/*.component "$VST3"/*.vst3; do codesign --force --deep -s - "$p"; done
+          mkdir -p scripts
+          printf '#!/bin/sh\nkillall -9 AudioComponentRegistrar 2>/dev/null || true\nexit 0\n' > scripts/postinstall
+          chmod +x scripts/postinstall
+          mkdir -p dmg
+          pkgbuild --root "$ROOT" --install-location / --scripts scripts \
+                   --identifier com.champinaudio.veu --version 1.0.0 "dmg/Instalar Veu.pkg"
+          cp mac/LEEME-Mac.txt dmg/
+          hdiutil create -volname "ChampinAudio Veu" -srcfolder dmg -ov -format UDZO ChampinAudio-Veu-1.0.0-Mac.dmg
+
+      - name: Publicar DMG en la rama dist-veu
+        run: |
+          git config user.name "ChampinAudio CI"
+          git config user.email "ci@champinaudio.local"
+          mkdir -p /tmp/dist && cp ChampinAudio-Veu-1.0.0-Mac.dmg /tmp/dist/
+          git checkout --orphan dist-tmp
+          git rm -rq --cached . || true
+          cp /tmp/dist/ChampinAudio-Veu-1.0.0-Mac.dmg .
+          git add -f ChampinAudio-Veu-1.0.0-Mac.dmg
+          git commit -qm "DMG Mac ${GITHUB_SHA::7}"
+          git push -f origin HEAD:dist-veu
+
+      - name: Subir DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Veu-Mac-DMG
+          path: ChampinAudio-Veu-1.0.0-Mac.dmg
