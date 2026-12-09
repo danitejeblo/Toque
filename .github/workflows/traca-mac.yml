@@ -1,0 +1,86 @@
+name: Traca Mac
+
+on:
+  push:
+    branches: [ traca ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar (CMake + JUCE, Apple Silicon + Intel)
+        run: |
+          set -o pipefail
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 2>&1 | tee build.log
+
+      - name: Compilar AU + VST3
+        run: |
+          set -o pipefail
+          cmake --build build --config Release -j 4 --target Traca_AU Traca_VST3 2>&1 | tee -a build.log
+
+      - name: Validar AU (auval)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/Traca_artefacts/Release/AU/Traca.component ~/Library/Audio/Plug-Ins/Components/
+          codesign --force --deep -s - ~/Library/Audio/Plug-Ins/Components/Traca.component
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          sleep 3
+          auval -v aumu Trca Chmp > auval.txt 2>&1 || true
+          tail -5 auval.txt
+
+      - name: Firmar (ad-hoc) y crear instalador .pkg dentro de un DMG
+        run: |
+          set -e
+          VER=0.1.0
+          ROOT=pkgroot
+          COMP="$ROOT/Library/Audio/Plug-Ins/Components"
+          VST3="$ROOT/Library/Audio/Plug-Ins/VST3"
+          mkdir -p "$COMP" "$VST3"
+          cp -R build/Traca_artefacts/Release/AU/Traca.component "$COMP/"
+          cp -R build/Traca_artefacts/Release/VST3/Traca.vst3 "$VST3/"
+          for p in "$COMP"/*.component "$VST3"/*.vst3; do codesign --force --deep -s - "$p"; done
+          mkdir -p scripts
+          printf '#!/bin/sh\nkillall -9 AudioComponentRegistrar 2>/dev/null || true\nexit 0\n' > scripts/postinstall
+          chmod +x scripts/postinstall
+          mkdir -p dmg
+          pkgbuild --root "$ROOT" --install-location / --scripts scripts \
+                   --identifier com.champinaudio.traca --version $VER "dmg/Instalar Traca.pkg"
+          cp mac/LEEME-Mac.txt dmg/
+          hdiutil create -volname "ChampinAudio Traca" -srcfolder dmg -ov -format UDZO ChampinAudio-Traca-$VER-Mac.dmg
+
+      - name: Publicar DMG en la rama dist-traca
+        run: |
+          git config user.name "ChampinAudio CI"
+          git config user.email "ci@champinaudio.local"
+          mkdir -p /tmp/dist && cp ChampinAudio-Traca-*-Mac.dmg auval.txt /tmp/dist/
+          git checkout --orphan dist-tmp
+          git rm -rq --cached . || true
+          cp /tmp/dist/* .
+          git add -f ChampinAudio-Traca-*-Mac.dmg auval.txt
+          git commit -qm "Traca DMG Mac ${GITHUB_SHA::7}"
+          git push -f origin HEAD:dist-traca
+
+      - name: Subir DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Traca-Mac-DMG
+          path: ChampinAudio-Traca-*-Mac.dmg
+
+      - name: Guardar registro si falla
+        if: failure()
+        run: |
+          git config user.name "ChampinAudio CI"
+          git config user.email "ci@champinaudio.local"
+          cp build.log /tmp/build.log 2>/dev/null || echo "sin registro" > /tmp/build.log
+          git checkout -f --orphan log-tmp
+          git rm -rq --cached . || true
+          cp /tmp/build.log .
+          git add -f build.log
+          git commit -qm "Registro de error ${GITHUB_SHA::7}"
+          git push -f origin HEAD:log-traca

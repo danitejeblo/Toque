@@ -1,0 +1,31 @@
+ChampinAudio Traca 0.1 · Sinte de frases (Logic Pro)
+====================================================
+
+INSTALAR
+1. Doble clic en "Instalar Traca.pkg".
+   Si macOS dice que no puede verificar el desarrollador:
+   Ajustes del Sistema → Privacidad y seguridad → "Abrir igualmente".
+2. Abre Logic. Si no aparece: Logic Pro → Ajustes → Plug-in Manager
+   → "Restablecer y volver a analizar la selección".
+3. Crea una pista de instrumento: AU Instruments → ChampinAudio → Traca.
+
+CÓMO SE TOCA (numeración de Logic: C3 = Do central)
+· C1–B1  Carácter:  C Suau · D Base · E Plena · F Clímax · G Break · A Stop
+                    B Fill 1 · C# Fill 2 · D# Fill 3 · F# Fill 4 · G# Latch
+· C2–B3  Acordes:   toca el acorde y Traca toca la frase encima.
+· C4 →   Directo:   el sonido del preset, a mano.
+
+PADS DEL LAUNCHKEY 61 MK4
+· Pon los pads en modo Drum (botón de modo de pads → Drum).
+  Mandan notas por el canal 10: la nota 36 es el pad 1, la 37 el pad 2… hasta la 51.
+· Pads 1–8: frases del estilo · 9–12: fills · 13 Break · 14 Stop · 15 Latch · 16 Carácter +
+· Desactiva el arpegiador y los modos de acordes/escala del Launchkey mientras uses Traca.
+· Si tus pads mandan otras notas, en Traca puedes activar "Frases en las teclas":
+  C4–B4 pasan a ser frases (blancas) y fills/break/stop (negras), y el directo empieza en C5.
+· También puedes pulsar los pads con el ratón en la pantalla de Traca.
+
+LATCH
+· Apagado: la frase suena mientras mantienes el acorde.
+· Encendido: sigue sonando con el último acorde hasta que pulses Stop.
+
+Fase 1: motores analógico, cuerda y FM; 6 estilos; 12 presets.
