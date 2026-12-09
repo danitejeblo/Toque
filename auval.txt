@@ -1,0 +1,509 @@
+
+    AU Validation Tool
+    Version: 1.10.0 
+    Copyright 2003-2019, Apple Inc. All Rights Reserved.
+    Specify -h (-help) for command options
+
+--------------------------------------------------
+VALIDATING AUDIO UNIT: 'aumu' - 'Trca' - 'Chmp'
+--------------------------------------------------
+Manufacturer String: ChampinAudio
+AudioUnit Name: Traca
+Component Version: 0.1.0 (0x100)
+
+* * PASS
+--------------------------------------------------
+TESTING OPEN TIMES:
+COLD:
+Time to open AudioUnit:         27.189 ms
+WARM:
+Time to open AudioUnit:         0.965  ms
+This AudioUnit is a version 2 implementation.
+FIRST TIME:
+Time for initialization:        0.050 ms
+
+* * PASS
+--------------------------------------------------
+VERIFYING DEFAULT SCOPE FORMATS:
+Input Scope Bus Configuration:
+ Default Bus Count:0
+
+Output Scope Bus Configuration:
+ Default Bus Count:1
+    Bus Name: Output
+    Default Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+    Has Channel Layouts: 0x640001 0x650002 0x660002 0x670002 0x6A0002 
+    Default Layout:
+	Tag=0x650002, Num Chan Descs=0
+
+* * PASS
+--------------------------------------------------
+VERIFYING REQUIRED PROPERTIES:
+
+* * PASS
+--------------------------------------------------
+VERIFYING RECOMMENDED PROPERTIES:
+  VERIFYING PROPERTY: Latency
+    PASS
+
+* * PASS
+--------------------------------------------------
+VERIFYING OPTIONAL PROPERTIES:
+  VERIFYING PROPERTY: Tail Time
+    PASS
+  VERIFYING PROPERTY: Bypass Effect
+    PASS
+
+* * PASS
+--------------------------------------------------
+VERIFYING SPECIAL PROPERTIES:
+
+VERIFYING CUSTOM UI
+Cocoa Views Available: 1
+  JUCE_AUCocoaViewClass_5a7cb327288fcfe6
+    PASS
+
+HAS FACTORY PRESETS
+    ID:   0    Name: Nit al Grau
+    ID:   1    Name: Acid Benicarlo
+    ID:   2    Name: Neo
+    ID:   3    Name: Cassette 86
+    ID:   4    Name: Ventilador
+    ID:   5    Name: Rumba Lavapies
+    ID:   6    Name: Porch
+    ID:   7    Name: Desert Highway
+    ID:   8    Name: Ocanya
+    ID:   9    Name: Saeta Digital
+    ID:  10    Name: Terrassa
+    ID:  11    Name: Camarada
+
+VERIFYING CLASS INFO
+    PASS
+
+TESTING HOST CALLBACKS
+    PASS
+
+* * PASS
+--------------------------------------------------
+PUBLISHED PARAMETER INFO:
+
+# # # 44 Global Scope Parameters:
+Parameter ID:3072
+Name: Atac
+Parameter Type: Generic
+Values: Minimum = 0.0010000, Default = 0.0050000, Maximum = 4.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+WARNING: retrievedValue = 0.202765 (was 0.202765), Parameter did not retain default value when set
+  -parameter PASS
+
+Parameter ID:3075
+Name: Caiguda
+Parameter Type: Generic
+Values: Minimum = 0.0050000, Default = 0.3000000, Maximum = 4.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3089
+Name: Alliberament
+Parameter Type: Generic
+Values: Minimum = 0.0050000, Default = 0.3000001, Maximum = 6.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+WARNING: retrievedValue = 0.405086 (was 0.405086), Parameter did not retain default value when set
+  -parameter PASS
+
+Parameter ID:3090
+Name: Sosteniment
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.8000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3227
+Name: F Atac
+Parameter Type: Generic
+Values: Minimum = 0.0010000, Default = 0.0050000, Maximum = 4.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+WARNING: retrievedValue = 0.202765 (was 0.202765), Parameter did not retain default value when set
+  -parameter PASS
+
+Parameter ID:3230
+Name: F Caiguda
+Parameter Type: Generic
+Values: Minimum = 0.0050000, Default = 0.4000001, Maximum = 4.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+WARNING: retrievedValue = 0.463915 (was 0.463915), Parameter did not retain default value when set
+  -parameter PASS
+
+Parameter ID:3244
+Name: F Alliberament
+Parameter Type: Generic
+Values: Minimum = 0.0050000, Default = 0.4000000, Maximum = 6.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+WARNING: retrievedValue = 0.442166 (was 0.442166), Parameter did not retain default value when set
+  -parameter PASS
+
+Parameter ID:3245
+Name: F Sosteniment
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.3000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3591
+Name: Amplada pols
+Parameter Type: Generic
+Values: Minimum = 0.0500000, Default = 0.3000000, Maximum = 0.5000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:98695
+Name: Cos
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.5000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:114240
+Name: Sub
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.2000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3139271
+Name: Env filtre
+Parameter Type: Generic
+Values: Minimum = -1.0000000, Default = 0.3000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3351910
+Name: Mescla B
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.5000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3496911
+Name: Ressonancia
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.2000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:91373749
+Name: LFO Velocitat
+Parameter Type: Generic
+Values: Minimum = 0.0500000, Default = 3.9999993, Maximum = 20.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:95852938
+Name: Drive
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.1000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:96812330
+Name: Espai
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.5000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:102865796
+Name: Volum
+Parameter Type: Generic
+Values: Minimum = -24.0000000, Default = -6.0000000, Maximum = 6.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:104998682
+Name: Soroll
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.0000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:109321876
+Name: Semitons B
+Parameter Type: Generic
+Values: Minimum = -24.0000000, Default = 0.0000000, Maximum = 24.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:109780401
+Name: Estil
+Parameter Type: Indexed
+Values: Minimum = Electro, Default = Electro, Maximum = Cantautor
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 6
+Value: 0,  String: Electro
+Value: 1,  String: Synth-pop 80
+Value: 2,  String: Rumba
+Value: 3,  String: Americana
+Value: 4,  String: Copla electronica
+Value: 5,  String: Cantautor
+  -parameter PASS
+
+Parameter ID:109854462
+Name: Swing
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.0000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:112905320
+Name: Ona A
+Parameter Type: Indexed
+Values: Minimum = Sierra, Default = Sierra, Maximum = Seno
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 5
+Value: 0,  String: Sierra
+Value: 1,  String: Cuadrada
+Value: 2,  String: Pulso
+Value: 3,  String: Triangulo
+Value: 4,  String: Seno
+  -parameter PASS
+
+Parameter ID:112905321
+Name: Ona B
+Parameter Type: Indexed
+Values: Minimum = Sierra, Default = Sierra, Maximum = Seno
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 5
+Value: 0,  String: Sierra
+Value: 1,  String: Cuadrada
+Value: 2,  String: Pulso
+Value: 3,  String: Triangulo
+Value: 4,  String: Seno
+  -parameter PASS
+
+Parameter ID:389880618
+Name: Reverb
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.2000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:487338333
+Name: Corda Brillo
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.6000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:683493899
+Name: LFO Afinacio
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.0000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:766689846
+Name: Brillo
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.5000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:786268582
+Name: Chorus
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.2000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:798419949
+Name: Tall
+Parameter Type: Generic
+Values: Minimum = 20.0000000, Default = 2999.9995117, Maximum = 20000.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:812278777
+Name: Desafinacio
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 8.0000000, Maximum = 50.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:816144857
+Name: Delay
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.1500000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:848820802
+Name: Motor
+Parameter Type: Indexed
+Values: Minimum = Analogic, Default = Analogic, Maximum = FM
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 3
+Value: 0,  String: Analogic
+Value: 1,  String: Corda
+Value: 2,  String: FM
+  -parameter PASS
+
+Parameter ID:862010445
+Name: Frases en teclas
+Parameter Type: Boolean
+Values: Minimum = Off, Default = Off, Maximum = On
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1125333424
+Name: Octava
+Parameter Type: Generic
+Values: Minimum = -2, Default = 0, Maximum = 2
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1349059827
+Name: Mida sala
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.5000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1370062643
+Name: FM Decay
+Parameter Type: Generic
+Values: Minimum = 0.0100000, Default = 0.5000001, Maximum = 3.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1374949451
+Name: FM Index
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 2.0000000, Maximum = 10.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1382889348
+Name: FM Ratio
+Parameter Type: Generic
+Values: Minimum = 0.5000000, Default = 2.0000000, Maximum = 8.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1471921399
+Name: Corda Decay
+Parameter Type: Generic
+Values: Minimum = 0.1000000, Default = 3.0000005, Maximum = 10.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1550347679
+Name: Delay feedback
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.3500000, Maximum = 0.9000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1574444557
+Name: LFO Filtre
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.0000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1678378736
+Name: Temps delay
+Parameter Type: Indexed
+Values: Minimum = 1/16, Default = 1/8 puntillo, Maximum = 1/4 puntillo
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 5
+Value: 0,  String: 1/16
+Value: 1,  String: 1/8
+Value: 2,  String: 1/8 puntillo
+Value: 3,  String: 1/4
+Value: 4,  String: 1/4 puntillo
+  -parameter PASS
+
+Parameter ID:2047499955
+Name: Moviment
+Parameter Type: Generic
+Values: Minimum = 0.0000000, Default = 0.5000000, Maximum = 1.0000000
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Testing that parameters retain value across reset and initialization
+  PASS
+
+* * PASS
+--------------------------------------------------
+FORMAT TESTS:
+
+Reported Channel Capabilities (explicit):
+      [0, 1]  [0, 2]  
+
+No Input, Output Chans:
+0-1   0-2   0-4   0-5   0-6   0-7   0-8
+X     X                                   
+
+# # AudioChannelLayouts (5), Output Scope:
+ChannelLayout is Writable: T
+The Unit publishes the following Channel Layouts:
+  0x640001, 0x650002, 0x660002, 0x670002, 0x6A0002, 
+
+Is Audio Channel Layout Available:
+Mono    Stereo  Binau.  AU_4    Ambi.   AU_5    AU_5_0  AU_6    AU_6_0  AU_7_0  AU_7_0F AU_8    AU_5_1  AU_6_1  AU_7_1  AU_7_1F 
+X       X       X                                                                                                               
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x640001, Success - did not reset format with mis-matched layout
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x650002, Successsful
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x6A0002, Successsful
+
+* * PASS
+--------------------------------------------------
+RENDER TESTS:
+
+Output Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Render Test at 512 frames
+Slicing Render Test at 64 frames
+  PASS
+
+
+Render Test at 64 frames, sample rate: 22050 Hz
+Render Test at 137 frames, sample rate: 96000 Hz
+Render Test at 4096 frames, sample rate: 48000 Hz
+Render Test at 4096 frames, sample rate: 192000 Hz
+Render Test at 4096 frames, sample rate: 11025 Hz
+Render Test at 512 frames, sample rate: 44100 Hz
+  PASS
+
+1 Channel Test:
+Render Test at 512 frames
+  PASS
+
+Bad Max Frames - Render should fail
+  PASS
+
+Checking parameter setting
+Using AudioUnitSetParameter
+Using AudioUnitScheduleParameter
+  PASS
+
+Checking ramped parameter scheduling
+  PASS
+
+Test MIDI
+  PASS
+
+* * PASS
+--------------------------------------------------
+AU VALIDATION SUCCEEDED.
+--------------------------------------------------
