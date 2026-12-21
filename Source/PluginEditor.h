@@ -1,12 +1,13 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
+#include "ChampinLook.h"
 
 namespace toque
 {
 juce::Colour moduleColour (int m);
 
-class ToqueLookAndFeel : public juce::LookAndFeel_V4
+class ToqueLookAndFeel : public champin::Look
 {
 public:
     ToqueLookAndFeel();

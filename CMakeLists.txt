@@ -38,6 +38,7 @@ juce_add_plugin(Toque
     VST3_CATEGORIES Fx Dynamics Reverb
     AU_MAIN_TYPE kAudioUnitType_Effect
     COPY_PLUGIN_AFTER_BUILD FALSE)
+juce_generate_juce_header(Toque)
 
 target_sources(Toque PRIVATE
     Source/PluginProcessor.cpp

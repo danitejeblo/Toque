@@ -23,7 +23,7 @@ juce::Colour toque::moduleColour (int m)
 // ============================================================================
 //  LookAndFeel
 // ============================================================================
-ToqueLookAndFeel::ToqueLookAndFeel()
+ToqueLookAndFeel::ToqueLookAndFeel() : champin::Look (champin::palettes::toque())
 {
     setColour (juce::Slider::textBoxTextColourId, cream);
     setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
