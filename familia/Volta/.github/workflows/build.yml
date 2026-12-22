@@ -1,0 +1,43 @@
+name: Volta · compilació Mac i Windows
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configura
+        run: cmake -B build -G Xcode
+      - name: Compila (universal)
+        run: cmake --build build --config Release --target Volta_AU Volta_VST3 Volta_Standalone -- -quiet
+      - name: DMG
+        run: ./scripts/fer_dmg.sh "${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Volta-mac
+          path: Volta-*-mac.dmg
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configura
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Compila
+        run: cmake --build build --config Release --target Volta_VST3 Volta_Standalone
+      - name: Empaqueta
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item -Recurse build/Volta_artefacts/Release/VST3/Volta.vst3 dist/
+          Copy-Item build/Volta_artefacts/Release/Standalone/Volta.exe dist/
+          Set-Content -Encoding utf8 dist/LLEGEIX-ME.txt "Copia Volta.vst3 a C:\Program Files\Common Files\VST3 i torna a escanejar els plugins al teu DAW. Volta.exe funciona sense DAW."
+          Compress-Archive -Path dist/* -DestinationPath Volta-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Volta-windows
+          path: Volta-windows.zip

@@ -1,0 +1,704 @@
+// ChampinAudio · editor de targeta comú («Una casa, tretze caràcters»)
+// Portada igual per a tota la família: capçalera (nom en sèrif amb punt, subtítol, CA · ES · EN,
+// presets i A/B), element viu, descripció, quatre knobs de porcellana i peu (CHAMPINAUDIO · Més · color).
+// «Més» obre el panell complet de cada plugin dins de la mateixa finestra.
+#pragma once
+#include "ChampinCard.h"
+
+namespace champin
+{
+enum class LiveStyle { volta, orella, abismo, genet, mirall, master, toque, veu, traca, bacalla, paella, blau };
+
+// Un knob de la portada: o bé un paràmetre de l'APVTS (id), o bé valors propis (get/set)
+struct CardKnob
+{
+    const char* id = nullptr;
+    Tr label {};
+    double lo = 0, hi = 1, step = 0, def = 0;
+    std::function<double()> get;
+    std::function<void (double)> set;
+    std::function<juce::String (double)> text;
+};
+
+// Preset propi de la portada (per als plugins que no en tenen al processador)
+struct CardPreset
+{
+    Tr name;
+    std::vector<std::pair<const char*, float>> values;   // id, valor real
+    std::function<void()> extra;                         // ajustos que no són paràmetres
+};
+
+struct CardConfig
+{
+    juce::String name, hex;
+    Palette pal;
+    LiveStyle live = LiveStyle::volta;
+    Tr subtitle {}, description {};
+    CardKnob knobs[4];
+
+    // presets del processador (programes del host)
+    std::function<juce::StringArray (Lang)> presetNames;
+    std::function<int()> getPreset;
+    std::function<void (int)> setPreset;
+    // o presets propis
+    std::vector<CardPreset> presets;
+    int defaultPreset = 0;
+
+    // A/B propi del plugin (si no n'hi ha, la portada compara dos ajustos: A i B)
+    std::function<void (bool)> setAB;
+    std::function<bool()> getAB;
+    Tr abTip { "Compara dos ajustos (A i B)", "Compara dos ajustes (A y B)", "Compare two settings (A and B)" };
+
+    std::function<Lang()> getLang;
+    std::function<void (Lang)> setLang;
+
+    // dades per a l'element viu (tot opcional)
+    std::function<float()> level;                   // 0..1
+    std::function<int()> step;                      // pas actual (Traca)
+    std::function<void (std::vector<float>&)> series;  // valors 0..1 (història)
+    std::function<float()> marker;                  // línia de referència 0..1 (objectiu)
+
+    // text viu sota la descripció (què passa ara)
+    std::function<juce::String (Lang)> status;
+
+    // botó d'acció opcional (ESCOLTA, APRÈN…)
+    Tr actionLabel {};
+    std::function<void()> onAction;
+    std::function<bool()> actionOn;
+
+    // panell complet («Més»)
+    std::function<std::unique_ptr<juce::Component>()> makeMore;
+};
+
+// ------------------------------------------------------------------ element viu
+class LiveView : public juce::Component
+{
+public:
+    LiveView (LiveStyle s, Palette p) : style (s), pal (p) { setInterceptsMouseClicks (false, false); }
+
+    float markerPos = 0.8f;
+    void update (float lvl, int stepNow, const std::vector<float>* ser)
+    {
+        level += (juce::jlimit (0.0f, 1.0f, lvl) - level) * 0.25f;
+        phase += 0.035f + 0.08f * level;
+        step = stepNow;
+        if (ser != nullptr) series = *ser;
+        rebuild();
+        repaint();
+    }
+
+    void resized() override { rebuild(); }
+
+    void paint (juce::Graphics& g) override
+    {
+        const auto ink = pal.ink, a1 = pal.accent, a2 = pal.accent2;
+        const float w = juce::jmax (2.0f, (float) getWidth() * 0.0035f);
+        switch (style)
+        {
+            case LiveStyle::volta:
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.15f));
+                g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 1.1f));
+                break;
+            case LiveStyle::orella:
+                g.setColour (a2.withAlpha (0.9f)); g.strokePath (p2, juce::PathStrokeType (w * 1.2f, juce::PathStrokeType::curved));
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.5f, juce::PathStrokeType::curved));
+                break;
+            case LiveStyle::abismo:
+                g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w));
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w));
+                break;
+            case LiveStyle::genet:
+                g.setColour (a2.withAlpha (0.85f)); g.strokePath (p2, juce::PathStrokeType (w * 0.9f));
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.5f, juce::PathStrokeType::curved));
+                break;
+            case LiveStyle::mirall:
+                g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 1.3f, juce::PathStrokeType::curved));
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.3f, juce::PathStrokeType::curved));
+                break;
+            case LiveStyle::master:
+                g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 0.9f));
+                g.setColour (ink); g.strokePath (p1, juce::PathStrokeType (w * 1.2f));
+                break;
+            case LiveStyle::toque:
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.15f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                break;
+            case LiveStyle::veu:
+                g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 1.1f, juce::PathStrokeType::curved));
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.2f));
+                break;
+            case LiveStyle::traca:
+                g.setColour (ink); g.strokePath (p1, juce::PathStrokeType (w * 1.4f));
+                g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 0.8f));
+                if (! hiStep.isEmpty()) { g.setColour (a2); g.strokePath (hiStep, juce::PathStrokeType (w * 2.4f)); }
+                break;
+            case LiveStyle::bacalla:
+                g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 1.2f, juce::PathStrokeType::curved));
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.3f));
+                break;
+            case LiveStyle::paella:
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.2f));
+                g.setColour (a2); g.fillPath (p2);
+                break;
+            case LiveStyle::blau:
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.1f));
+                g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 1.1f, juce::PathStrokeType::curved));
+                break;
+        }
+    }
+
+private:
+    LiveStyle style; Palette pal;
+    float level = 0, phase = 0; int step = -1;
+    std::vector<float> series;
+    juce::Path p1, p2, hiStep;
+
+    static float noiseAt (int i) { const unsigned h = (unsigned) i * 2654435761u; return (float) ((h >> 8) & 0xffff) / 65535.0f; }
+
+    void rebuild()
+    {
+        p1.clear(); p2.clear(); hiStep.clear();
+        auto b = getLocalBounds().toFloat().reduced (8.0f, 10.0f);
+        if (b.getWidth() < 20) return;
+        const float W = b.getWidth(), H = b.getHeight(), x0 = b.getX(), y0 = b.getY(), cy = b.getCentreY();
+        const float pi = juce::MathConstants<float>::pi;
+        const float lv = 0.35f + 0.65f * level;
+        switch (style)
+        {
+            case LiveStyle::volta:   // cambra: arcs concèntrics i el plànol de la sala
+            {
+                const float cx = x0 + W * 0.17f, by = y0 + H * 0.92f, R = H * 0.82f;
+                for (int i = 0; i < 6; ++i)
+                {
+                    const float r = R * (1.0f - i * 0.14f) * (1.0f + 0.015f * std::sin (phase * 2 - i));
+                    p1.addCentredArc (cx, by, r, r, 0, -pi * 0.5f, pi * 0.5f, true);
+                }
+                p1.startNewSubPath (cx - R - 6, by); p1.lineTo (cx + R + 6, by);
+                p2.startNewSubPath (x0 + W * 0.62f, y0 + H * 0.30f); p2.lineTo (x0 + W * 0.96f, y0 + H * 0.30f);
+                p2.lineTo (x0 + W * 0.96f, by);
+                p2.startNewSubPath (x0 + W * 0.86f, by); p2.lineTo (x0 + W * 0.86f, y0 + H * 0.52f); p2.lineTo (x0 + W * 0.96f, y0 + H * 0.52f);
+                break;
+            }
+            case LiveStyle::orella:  // corba dels auriculars i corba corregida
+            {
+                for (int i = 0; i <= 160; ++i)
+                {
+                    const float t = i / 160.0f, x = x0 + W * t;
+                    const float raw = std::sin (t * 9.0f + 0.6f) * 0.22f + std::sin (t * 23.0f) * 0.08f - 0.05f;
+                    const float fixd = std::sin (t * 5.0f + phase * 0.6f) * 0.10f * lv;
+                    if (i == 0) { p2.startNewSubPath (x, cy + raw * H); p1.startNewSubPath (x, cy + fixd * H); }
+                    else { p2.lineTo (x, cy + raw * H); p1.lineTo (x, cy + fixd * H); }
+                }
+                break;
+            }
+            case LiveStyle::abismo:  // un pou de cercles i l'òrbita
+            {
+                const float cx = b.getCentreX(), R = H * 0.46f;
+                for (int i = 0; i < 6; ++i)
+                {
+                    float f = std::fmod (i / 6.0f + phase * 0.05f, 1.0f);
+                    const float r = R * (0.16f + 0.84f * f);
+                    p1.addEllipse (cx - r, cy - r, 2 * r, 2 * r);
+                }
+                p2.addEllipse (x0 + W * 0.2f, cy - H * 0.08f, W * 0.6f, H * 0.16f);
+                break;
+            }
+            case LiveStyle::genet:   // ona de la veu i la corba del rider
+            {
+                const int n = 110;
+                for (int i = 0; i < n; ++i)
+                {
+                    const float x = x0 + W * (i + 0.5f) / n;
+                    float a;
+                    if (! series.empty()) a = series[(size_t) ((i * (int) series.size()) / n)];
+                    else a = (0.25f + 0.75f * noiseAt (i + (int) (phase * 12))) * (0.55f + 0.45f * std::sin (i * 0.11f));
+                    const float h = juce::jlimit (0.03f, 1.0f, a) * H * 0.38f * lv;
+                    p2.startNewSubPath (x, cy + H * 0.08f - h); p2.lineTo (x, cy + H * 0.08f + h);
+                }
+                for (int i = 0; i <= 120; ++i)
+                {
+                    const float t = i / 120.0f, x = x0 + W * t, y = y0 + H * 0.16f + std::sin (t * 4.0f + phase * 0.4f) * H * 0.07f;
+                    if (i == 0) p1.startNewSubPath (x, y); else p1.lineTo (x, y);
+                }
+                break;
+            }
+            case LiveStyle::mirall:  // la mescla i la referència, entrellaçades
+            {
+                for (int i = 0; i <= 160; ++i)
+                {
+                    const float t = i / 160.0f, x = x0 + W * t;
+                    const float ya = cy + std::sin (t * 2 * pi * 2.0f + phase) * H * 0.3f;
+                    const float yb = cy - std::sin (t * 2 * pi * 2.0f + phase) * H * 0.3f * lv;
+                    if (i == 0) { p1.startNewSubPath (x, ya); p2.startNewSubPath (x, yb); }
+                    else { p1.lineTo (x, ya); p2.lineTo (x, yb); }
+                }
+                break;
+            }
+            case LiveStyle::master:  // loudness al llarg del tema i la línia de l'objectiu
+            {
+                const int n = 64;
+                for (int i = 0; i < n; ++i)
+                {
+                    float a;
+                    if (! series.empty()) a = series[(size_t) ((i * (int) series.size()) / n)];
+                    else a = 0.45f + 0.4f * noiseAt (i * 7 + (int) (phase * 3)) * lv;
+                    const float x = x0 + W * (i + 0.5f) / n, top = y0 + H * (1.0f - juce::jlimit (0.04f, 0.95f, a));
+                    p2.startNewSubPath (x, y0 + H); p2.lineTo (x, top);
+                }
+                p1.startNewSubPath (x0, y0 + H * (1.0f - markerPos)); p1.lineTo (x0 + W, y0 + H * (1.0f - markerPos));
+                break;
+            }
+            case LiveStyle::toque:   // el rasgueo: cops inclinats
+            {
+                const int n = 34;
+                for (int i = 0; i < n; ++i)
+                {
+                    const float x = x0 + W * (i + 0.5f) / n;
+                    const float a = 0.35f + 0.65f * noiseAt (i * 3 + (int) (phase * 6)) * lv;
+                    const float h = H * 0.92f * a;
+                    p1.startNewSubPath (x - H * 0.05f, cy + h * 0.5f); p1.lineTo (x + H * 0.05f, cy - h * 0.5f);
+                }
+                break;
+            }
+            case LiveStyle::veu:     // la veu i els punts on actua la cadena
+            {
+                for (int i = 0; i <= 200; ++i)
+                {
+                    const float t = i / 200.0f, x = x0 + W * t;
+                    const float env = std::sin (t * pi) * (0.5f + 0.5f * lv);
+                    const float y = cy + std::sin (t * 2 * pi * 7.0f + phase * 2) * H * 0.38f * env;
+                    if (i == 0) p2.startNewSubPath (x, y); else p2.lineTo (x, y);
+                }
+                p1.startNewSubPath (x0, cy); p1.lineTo (x0 + W, cy);
+                for (int k = 0; k < 6; ++k)
+                {
+                    const float x = x0 + W * (0.04f + k * 0.184f), r = H * 0.07f;
+                    p1.addEllipse (x - r, cy - r, 2 * r, 2 * r);
+                }
+                break;
+            }
+            case LiveStyle::traca:   // la frase: guions de notes i la regla de passos
+            {
+                const int steps = 16;
+                const float cw = W / steps;
+                for (int s = 0; s < steps; ++s)
+                {
+                    const float n = noiseAt (s * 5 + 3);
+                    if (n < 0.28f) continue;
+                    const float y = y0 + H * (0.12f + 0.62f * noiseAt (s * 11 + 1));
+                    const float len = cw * (n > 0.8f ? 1.5f : 0.6f);
+                    p1.startNewSubPath (x0 + s * cw + 3, y); p1.lineTo (x0 + s * cw + 3 + len, y);
+                    if (s == ((step % steps) + steps) % steps && step >= 0)
+                    { hiStep.startNewSubPath (x0 + s * cw + 3, y); hiStep.lineTo (x0 + s * cw + 3 + len, y); }
+                }
+                for (int s = 0; s <= steps * 2; ++s)
+                {
+                    const float x = x0 + W * s / (steps * 2.0f);
+                    p2.startNewSubPath (x, y0 + H * 0.92f); p2.lineTo (x, y0 + H * (s % 4 == 0 ? 0.84f : 0.88f));
+                }
+                break;
+            }
+            case LiveStyle::bacalla: // dent de serra i l'LFO de l'àcid
+            {
+                const int teeth = 7;
+                for (int k = 0; k <= teeth; ++k)
+                {
+                    const float xa = x0 + W * k / (float) teeth;
+                    const float top = y0 + H * (0.1f + 0.08f * std::sin (phase + k));
+                    if (k == 0) p1.startNewSubPath (xa, y0 + H * 0.9f); else p1.lineTo (xa, top), p1.lineTo (xa, y0 + H * 0.9f);
+                    if (k < teeth) p1.lineTo (x0 + W * (k + 1) / (float) teeth, top);
+                }
+                p1.clear();
+                for (int k = 0; k < teeth; ++k)
+                {
+                    const float xa = x0 + W * k / (float) teeth, xb = x0 + W * (k + 1) / (float) teeth;
+                    const float top = y0 + H * (0.12f + 0.06f * std::sin (phase * 1.5f + k)) * (1.5f - lv * 0.5f);
+                    if (k == 0) p1.startNewSubPath (xa, y0 + H * 0.9f);
+                    p1.lineTo (xb, top); p1.lineTo (xb, y0 + H * 0.9f);
+                }
+                for (int i = 0; i <= 160; ++i)
+                {
+                    const float t = i / 160.0f, x = x0 + W * t, y = cy + std::sin (t * 2 * pi * 1.4f + phase * 0.7f) * H * 0.3f;
+                    if (i == 0) p2.startNewSubPath (x, y); else p2.lineTo (x, y);
+                }
+                break;
+            }
+            case LiveStyle::paella:  // la paella, l'arròs i el mànec
+            {
+                const float cx = b.getCentreX() - W * 0.04f, R = H * 0.46f;
+                p1.addEllipse (cx - R, cy - R, 2 * R, 2 * R);
+                const float r2 = R * 0.84f;
+                p1.addEllipse (cx - r2, cy - r2, 2 * r2, 2 * r2);
+                p1.startNewSubPath (cx + R, cy); p1.lineTo (cx + R + W * 0.2f, cy);
+                for (int i = 0; i < 70; ++i)
+                {
+                    const float ang = noiseAt (i) * 2 * pi + phase * 0.15f;
+                    const float rr = std::sqrt (noiseAt (i + 99)) * r2 * 0.88f;
+                    const float gx = cx + std::cos (ang) * rr, gy = cy + std::sin (ang) * rr;
+                    const float o = noiseAt (i + 7) * pi;
+                    juce::Path gr; gr.addEllipse (-2.6f, -1.1f, 5.2f, 2.2f);
+                    gr.applyTransform (juce::AffineTransform::rotation (o).translated (gx, gy));
+                    p2.addPath (gr);
+                }
+                break;
+            }
+            case LiveStyle::blau:    // la cadena de pedals i la guitarra que hi passa
+            {
+                const float s = juce::jmin (H * 0.52f, W / 6.2f), gap = s * 0.13f;
+                const float total = 5 * s + 4 * gap, sx = x0 + W * 0.05f;
+                juce::ignoreUnused (total);
+                for (int k = 0; k < 5; ++k)
+                    p1.addRectangle (sx + k * (s + gap), y0 + H * 0.06f, s, s);
+                for (int i = 0; i <= 160; ++i)
+                {
+                    const float t = i / 160.0f, x = x0 + W * t;
+                    const float y = y0 + H * 0.86f + std::sin (t * 2 * pi * 3.0f + phase) * H * 0.06f * lv;
+                    if (i == 0) p2.startNewSubPath (x, y); else p2.lineTo (x, y);
+                }
+                p1.startNewSubPath (sx + 5 * (s + gap) - gap, y0 + H * 0.06f + s * 0.5f); p1.lineTo (x0 + W, y0 + H * 0.06f + s * 0.5f);
+                break;
+            }
+        }
+    }
+};
+
+// ------------------------------------------------------------------ editor de targeta
+class CardEditor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    static constexpr int kW = 920, kH = 680;
+
+    CardEditor (juce::AudioProcessor& p, juce::AudioProcessorValueTreeState* state, CardConfig c)
+        : AudioProcessorEditor (p), apvts (state), cfg (std::move (c)), look (cfg.pal), live (cfg.live, cfg.pal)
+    {
+        setLookAndFeel (&look);
+        addAndMakeVisible (live);
+
+        presetBox.getProperties().set ("big", true);
+        presetBox.onChange = [this] { choosePreset (presetBox.getSelectedId() - 1); };
+        addAndMakeVisible (presetBox);
+
+        abBtn.setButtonText ("A/B");
+        abBtn.setClickingTogglesState (true);
+        abBtn.getProperties().set ("solid", true);
+        abBtn.onClick = [this] { toggleAB(); };
+        addAndMakeVisible (abBtn);
+
+        for (int i = 0; i < 3; ++i)
+        {
+            langBtn[i].setButtonText (i == 0 ? "CA" : i == 1 ? "ES" : "EN");
+            langBtn[i].getProperties().set ("flat", true);
+            langBtn[i].onClick = [this, i] { if (cfg.setLang) cfg.setLang ((Lang) i); refreshTexts(); };
+            addAndMakeVisible (langBtn[i]);
+        }
+
+        for (int i = 0; i < 4; ++i) setupKnob (i);
+
+        moreBtn.getProperties().set ("flat", true);
+        moreBtn.setComponentID ("more");
+        moreBtn.onClick = [this] { setMore (! moreOpen); };
+        addAndMakeVisible (moreBtn);
+
+        if (cfg.onAction)
+        {
+            actionBtn.getProperties().set ("solid", true);
+            actionBtn.onClick = [this] { if (cfg.onAction) cfg.onAction(); };
+            addAndMakeVisible (actionBtn);
+        }
+
+        if (! cfg.presetNames && ! cfg.presets.empty() && apvts != nullptr)
+            if (! apvts->state.hasProperty ("cardPreset")) apvts->state.setProperty ("cardPreset", -1, nullptr);
+
+        refreshTexts();
+        setSize (kW, kH);
+        startTimerHz (30);
+    }
+
+    ~CardEditor() override
+    {
+        stopTimer();
+        more.reset();
+        attachments.clear();
+        setLookAndFeel (nullptr);
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        const auto L = lang();
+        card::Bands bd { header, liveBand, descBand, footBand };
+        if (moreOpen)
+        {
+            g.fillAll (cfg.pal.bg);
+            g.setColour (cfg.pal.line.withAlpha (cfg.pal.dark ? 1.0f : 0.5f));
+            g.fillRect (footBand.getX(), footBand.getY(), footBand.getWidth(), 1);
+            auto f = footBand.reduced (40, 0);
+            g.setColour (cfg.pal.ink.withAlpha (0.8f));
+            g.setFont (ui (14.0f, true).withExtraKerningFactor (0.2f));
+            g.drawText (cfg.name.toUpperCase() + juce::String::fromUTF8 ("  ·  CHAMPINAUDIO"), f, juce::Justification::centredLeft, false);
+            g.drawText (cfg.hex.toUpperCase(), f, juce::Justification::centredRight, false);
+            return;
+        }
+        card::paint (g, bd, cfg.pal, cfg.name, tr (cfg.subtitle, L), cfg.hex);
+        juce::Button* lb[] = { &langBtn[0], &langBtn[1], &langBtn[2] };
+        card::paintLangDots (g, lb, 3, cfg.pal);
+
+        g.setColour (cfg.pal.ink);
+        g.setFont (ui (18.5f));
+        auto d = descArea;
+        if (statusText.isNotEmpty())
+        {
+            g.drawFittedText (tr (cfg.description, L), d.removeFromTop (d.getHeight() * 2 / 3), juce::Justification::centredLeft, 2);
+            g.setColour (cfg.pal.ink.withAlpha (0.62f)); g.setFont (ui (14.5f));
+            g.drawFittedText (statusText, d, juce::Justification::centredLeft, 1);
+        }
+        else
+            g.drawFittedText (tr (cfg.description, L), d, juce::Justification::centredLeft, 2);
+    }
+
+    void resized() override
+    {
+        const int px = 40;
+        auto b = getLocalBounds();
+        header = b.removeFromTop (190);
+        footBand = b.removeFromBottom (50);
+        liveBand = b.removeFromTop (200);
+        descBand = b;
+
+        auto lr = juce::Rectangle<int> (getWidth() - px - 156, 40, 156, 30);
+        for (int i = 0; i < 3; ++i) langBtn[i].setBounds (lr.removeFromLeft (52));
+        auto pr = juce::Rectangle<int> (px, 134, getWidth() - 2 * px, 46);
+        abBtn.setBounds (pr.removeFromRight (78)); pr.removeFromRight (14);
+        presetBox.setBounds (pr);
+        moreBtn.setBounds (footBand.withSizeKeepingCentre (130, 30));
+        live.setBounds (liveBand.reduced (px - 8, 8));
+
+        auto d = descBand.reduced (px, 0);
+        d.removeFromTop (14);
+        auto row = d.removeFromTop (62);
+        if (cfg.onAction) { actionBtn.setBounds (row.removeFromRight (190).withSizeKeepingCentre (190, 44)); row.removeFromRight (18); }
+        descArea = row;
+        d.removeFromTop (6); d.removeFromBottom (10);
+        const int kw = d.getWidth() / 4;
+        for (int i = 0; i < 4; ++i)
+        {
+            auto cell = d.removeFromLeft (kw);
+            auto lab = cell.removeFromBottom (30);
+            const int s = juce::jmin (cell.getWidth(), cell.getHeight(), 112);
+            knob[i].setBounds (cell.withSizeKeepingCentre (s, s));
+            label[i].setBounds (lab);
+        }
+        layoutMore();
+    }
+
+private:
+    juce::AudioProcessorValueTreeState* apvts;
+    CardConfig cfg;
+    CardLook look;
+    LiveView live;
+    juce::ComboBox presetBox;
+    juce::TextButton abBtn, moreBtn, actionBtn, langBtn[3];
+    juce::Slider knob[4];
+    juce::Label label[4];
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> attachments;
+    juce::TooltipWindow tips { this, 600 };
+    std::unique_ptr<juce::Component> more;
+    bool moreOpen = false;
+    juce::Rectangle<int> header, liveBand, descBand, footBand, descArea;
+    juce::String statusText;
+    Lang shownLang = (Lang) -1;
+    int shownPreset = -2;
+    std::vector<float> seriesBuf;
+
+    // A/B propi: dos ajustos
+    bool abSideB = false;
+    std::vector<float> abSlot[2];
+    std::vector<double> abCustom[2];
+
+    Lang lang() const { return cfg.getLang ? cfg.getLang() : Lang::ca; }
+
+    void setupKnob (int i)
+    {
+        auto& k = knob[i]; auto& kc = cfg.knobs[i];
+        k.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+        k.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+        k.setPopupDisplayEnabled (true, true, this);
+        k.setRotaryParameters (juce::MathConstants<float>::pi * 1.25f, juce::MathConstants<float>::pi * 2.75f, true);
+        addAndMakeVisible (k);
+        label[i].setJustificationType (juce::Justification::centred);
+        label[i].setFont (ui (19.0f));
+        label[i].setColour (juce::Label::textColourId, cfg.pal.ink);
+        label[i].setInterceptsMouseClicks (false, false);
+        addAndMakeVisible (label[i]);
+
+        if (kc.id != nullptr && apvts != nullptr && apvts->getParameter (kc.id) != nullptr)
+        {
+            attachments.push_back (std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (*apvts, kc.id, k));
+            if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (apvts->getParameter (kc.id)))
+                k.setDoubleClickReturnValue (true, rp->convertFrom0to1 (rp->getDefaultValue()));
+        }
+        else if (kc.get)
+        {
+            k.setRange (kc.lo, kc.hi, kc.step);
+            k.setValue (kc.get(), juce::dontSendNotification);
+            k.setDoubleClickReturnValue (true, kc.def);
+            if (kc.text) k.textFromValueFunction = kc.text;
+            k.onValueChange = [this, i] { if (cfg.knobs[i].set) cfg.knobs[i].set (knob[i].getValue()); };
+        }
+        else
+            k.setEnabled (false);
+    }
+
+    // ---------------------------------------------------------------- presets
+    juce::StringArray presetList (Lang L) const
+    {
+        if (cfg.presetNames) return cfg.presetNames (L);
+        juce::StringArray s;
+        for (auto& p : cfg.presets) s.add (tr (p.name, L));
+        return s;
+    }
+    int currentPreset() const
+    {
+        if (cfg.getPreset) return cfg.getPreset();
+        if (apvts == nullptr) return -1;
+        const int stored = (int) apvts->state.getProperty ("cardPreset", -1);
+        if (stored >= 0) return stored;
+        // cap preset triat: si els valors actuals coincideixen amb algun, mostra'l
+        for (int i = 0; i < (int) cfg.presets.size(); ++i)
+        {
+            bool same = ! cfg.presets[(size_t) i].values.empty();
+            for (auto& [id, v] : cfg.presets[(size_t) i].values)
+                if (auto* raw = apvts->getRawParameterValue (id)) { if (std::abs (raw->load() - v) > 0.01f * (1.0f + std::abs (v))) { same = false; break; } }
+            if (same) return i;
+        }
+        return -1;
+    }
+    void choosePreset (int i)
+    {
+        if (i < 0) return;
+        if (cfg.setPreset) cfg.setPreset (i);
+        else if (i < (int) cfg.presets.size() && apvts != nullptr)
+        {
+            for (auto& [id, v] : cfg.presets[(size_t) i].values)
+                if (auto* prm = apvts->getParameter (id))
+                {
+                    prm->beginChangeGesture();
+                    prm->setValueNotifyingHost (prm->convertTo0to1 (v));
+                    prm->endChangeGesture();
+                }
+            if (cfg.presets[(size_t) i].extra) cfg.presets[(size_t) i].extra();
+            apvts->state.setProperty ("cardPreset", i, nullptr);
+        }
+        shownPreset = currentPreset();
+    }
+
+    // ---------------------------------------------------------------- A/B
+    void captureSlot (int s)
+    {
+        abSlot[s].clear(); abCustom[s].clear();
+        for (auto* prm : getAudioProcessor()->getParameters()) abSlot[s].push_back (prm->getValue());
+        for (auto& kc : cfg.knobs) abCustom[s].push_back (kc.get ? kc.get() : 0.0);
+    }
+    void restoreSlot (int s)
+    {
+        auto& ps = getAudioProcessor()->getParameters();
+        for (int i = 0; i < ps.size() && i < (int) abSlot[s].size(); ++i)
+            if (std::abs (ps[i]->getValue() - abSlot[s][(size_t) i]) > 1.0e-6f)
+            {
+                ps[i]->beginChangeGesture(); ps[i]->setValueNotifyingHost (abSlot[s][(size_t) i]); ps[i]->endChangeGesture();
+            }
+        for (int i = 0; i < 4 && i < (int) abCustom[s].size(); ++i)
+            if (cfg.knobs[i].set && ! cfg.knobs[i].id) cfg.knobs[i].set (abCustom[s][(size_t) i]);
+    }
+    void toggleAB()
+    {
+        if (cfg.setAB) { cfg.setAB (abBtn.getToggleState()); return; }
+        const int from = abSideB ? 1 : 0, to = 1 - from;
+        captureSlot (from);
+        if (abSlot[to].empty()) captureSlot (to);
+        else restoreSlot (to);
+        abSideB = to == 1;
+        abBtn.setButtonText (abSideB ? "B" : "A");
+    }
+
+    // ---------------------------------------------------------------- textos
+    void refreshTexts()
+    {
+        const auto L = lang();
+        shownLang = L;
+        for (int i = 0; i < 3; ++i) langBtn[i].setToggleState (i == (int) L, juce::dontSendNotification);
+        for (int i = 0; i < 4; ++i) label[i].setText (tr (cfg.knobs[i].label, L), juce::dontSendNotification);
+        presetBox.clear (juce::dontSendNotification);
+        auto names = presetList (L);
+        for (int i = 0; i < names.size(); ++i) presetBox.addItem (names[i], i + 1);
+        shownPreset = currentPreset();
+        if (shownPreset >= 0) presetBox.setSelectedId (shownPreset + 1, juce::dontSendNotification);
+        else presetBox.setText (L == Lang::ca ? juce::String::fromUTF8 ("Tria un preset") : L == Lang::es ? "Elige un preset" : "Choose a preset", juce::dontSendNotification);
+        if (cfg.setAB) abBtn.setButtonText ("A/B");
+        else abBtn.setButtonText (abSlot[1].empty() && ! abSideB ? "A/B" : (abSideB ? "B" : "A"));
+        abBtn.setTooltip (tr (cfg.abTip, L));
+        moreBtn.setButtonText (juce::String::fromUTF8 (moreOpen ? (L == Lang::ca ? "Tanca ▴" : L == Lang::es ? "Cerrar ▴" : "Close ▴")
+                                                                 : (L == Lang::ca ? "Més ▾" : L == Lang::es ? "Más ▾" : "More ▾")));
+        if (cfg.onAction) actionBtn.setButtonText (tr (cfg.actionLabel, L));
+        repaint();
+    }
+
+    // ---------------------------------------------------------------- «Més»
+    void setMore (bool open)
+    {
+        moreOpen = open;
+        if (open && more == nullptr && cfg.makeMore)
+        {
+            more = cfg.makeMore();
+            if (more != nullptr) addAndMakeVisible (*more);
+        }
+        else if (! open && more != nullptr)
+        {
+            removeChildComponent (more.get());
+            more.reset();
+        }
+        for (juce::Component* c : { (juce::Component*) &live, (juce::Component*) &presetBox, (juce::Component*) &abBtn, (juce::Component*) &actionBtn,
+                                    (juce::Component*) &langBtn[0], (juce::Component*) &langBtn[1], (juce::Component*) &langBtn[2] })
+            c->setVisible (! open && (c != &actionBtn || cfg.onAction != nullptr));
+        for (int i = 0; i < 4; ++i) { knob[i].setVisible (! open); label[i].setVisible (! open); }
+        layoutMore();
+        refreshTexts();
+        if (! open) { shownLang = (Lang) -1; shownPreset = -2; }
+    }
+    void layoutMore()
+    {
+        if (more == nullptr) return;
+        const int nw = juce::jmax (1, more->getWidth()), nh = juce::jmax (1, more->getHeight());
+        auto area = getLocalBounds().withTrimmedBottom (footBand.getHeight() > 0 ? footBand.getHeight() : 50);
+        const float s = juce::jmin (1.0f, area.getWidth() / (float) nw, area.getHeight() / (float) nh);
+        const float ox = area.getX() + (area.getWidth() - nw * s) * 0.5f, oy = area.getY() + (area.getHeight() - nh * s) * 0.5f;
+        more->setTransform (juce::AffineTransform::scale (s).translated (ox, oy));
+        more->toBack();
+    }
+
+    void timerCallback() override
+    {
+        const auto L = lang();
+        if (L != shownLang) refreshTexts();
+        if (! moreOpen && currentPreset() != shownPreset)
+        {
+            shownPreset = currentPreset();
+            if (shownPreset >= 0) presetBox.setSelectedId (shownPreset + 1, juce::dontSendNotification);
+        }
+        if (cfg.getAB && abBtn.getToggleState() != cfg.getAB()) abBtn.setToggleState (cfg.getAB(), juce::dontSendNotification);
+        for (int i = 0; i < 4; ++i)
+            if (cfg.knobs[i].get && cfg.knobs[i].id == nullptr && ! knob[i].isMouseButtonDown())
+                if (std::abs (knob[i].getValue() - cfg.knobs[i].get()) > 1.0e-6) knob[i].setValue (cfg.knobs[i].get(), juce::dontSendNotification);
+        if (moreOpen) return;
+        if (cfg.series) { seriesBuf.clear(); cfg.series (seriesBuf); }
+        if (cfg.marker) live.markerPos = juce::jlimit (0.05f, 0.95f, cfg.marker());
+        live.update (cfg.level ? cfg.level() : 0.0f, cfg.step ? cfg.step() : -1, cfg.series ? &seriesBuf : nullptr);
+        if (cfg.actionOn) actionBtn.setToggleState (cfg.actionOn(), juce::dontSendNotification);
+        if (cfg.status)
+        {
+            auto s = cfg.status (L);
+            if (s != statusText) { statusText = s; repaint (descBand); }
+        }
+    }
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (CardEditor)
+};
+} // namespace champin

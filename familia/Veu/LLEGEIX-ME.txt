@@ -1,0 +1,27 @@
+ChampinAudio · Veu 2.0
+======================
+
+CATALÀ
+Veu és una cadena de veu completa: neteja, rider, suavitzat de ressonàncies,
+compressió FET i opto, de-esser, saturació, color, doblador, eco i espai.
+1. Obre ChampinAudio-Veu-2.0.0-Mac.dmg i copia Veu.component a ~/Library/Audio/Plug-Ins/Components (clic dret > Obre la primera vegada si macOS es queixa).
+2. A Logic: Audio Units > ChampinAudio > Veu.
+3. Prem ESCOLTA, fes sonar 20-30 s de la veu i torna a prémer: Veu ajusta el nivell,
+   la neteja, el de-esser i la compressió a la teva presa.
+4. Tria un preset i retoca amb els quatre controls grans. «Més» obre cada mòdul.
+5. A/B escolta l'original al mateix volum, per comparar de manera honesta.
+
+CASTELLANO
+Veu es una cadena de voz completa. Instala con «Instal·la Veu.command», pulsa ESCUCHA,
+haz sonar 20-30 s de voz y vuelve a pulsar: Veu propone nivel, limpieza, de-esser y compresión.
+
+ENGLISH
+Veu is a complete vocal chain. Install with «Instal·la Veu.command», press LISTEN,
+play 20-30 s of vocal and press again: Veu suggests level, cleanup, de-esser and compression.
+
+Novetats de la 2.0: motor nou, ESCOLTA, rider, de-esser relatiu de banda partida,
+A/B al mateix volum, 50 presets nous (amb «Paella de diumenge» i «Bacallà amb tomaca»)
+i el disseny nou de la família ChampinAudio.
+Les sessions fetes amb la 1.0 carreguen el preset equivalent.
+
+SI NO APAREIX A LOGIC: tanca Logic del tot (Cmd+Q) i torna'l a obrir. Si segueix sense sortir, reinicia el Mac.

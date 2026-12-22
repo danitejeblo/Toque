@@ -1,0 +1,15 @@
+ChampinAudio · Traca 2.0 — per a beta testers
+==============================================
+
+CATALÀ · Què provar
+- Toca acords diferents (majors, menors, sèptimes, sus) i mira si Traca els reconeix bé.
+- Prova les 72 frases dels 6 estils i digues quines us falten de la vostra música.
+- Arrossega la frase a una pista MIDI i edita-la.
+- Si teniu un Launchkey o un altre controlador amb pads, proveu-los en mode Drum.
+Envia comentaris a Dani amb el preset, l'estil i la frase.
+
+CASTELLANO · Qué probar
+- Acordes distintos, las 72 frases, arrastrar la frase como MIDI, los pads del controlador.
+
+ENGLISH · What to test
+- Different chords, the 72 phrases, dragging the phrase as MIDI, your controller's pads.

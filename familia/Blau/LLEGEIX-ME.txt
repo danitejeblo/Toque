@@ -1,0 +1,58 @@
+ChampinAudio Blau 1.0 — la cadena de guitarra jazz
+
+INSTAL·LACIÓ: doble clic a «Instal·la Blau.command» (si macOS es queixa: clic dret > Obre).
+A Logic: Audio Units > ChampinAudio > Blau. Posa'l a la pista de guitarra (mono o estèreo),
+amb la guitarra entrant en directe (DI) o ja gravada.
+
+QUÈ FA
+Tretze guitarristes, cinquanta sons. Tries el guitarrista a dalt, la variant a sota,
+i Blau munta tota la cadena: guitarra, pedals, ampli, altaveu, micro i sala.
+Després pots obrir qualsevol pedal i tocar-ho tot.
+
+  Freddie Green · Charlie Christian · Wes Montgomery · Joe Pass · Jim Hall · George Benson
+  John Scofield · Bill Frisell · Pat Metheny · Scott Henderson · Kurt Rosenwinkel
+  Lage Lund · Julian Lage
+
+COM ES FA SERVIR
+  A dalt tries el guitarrista (llista o fletxes ‹ ›) i a sota la variant.
+  Sota la variant hi ha la cadena d'aquell so: els pedals foscos estan encesos.
+  Clic en un pedal (o «Més») per obrir-lo i tocar-ne els controls; «Encès» l'encén o l'apaga.
+  «Menys» torna a la vista dels knobs grans.
+
+LA CADENA (d'esquerra a dreta)
+  1 Guitarra    Quina guitarra sona: archtop acústica, archtop de mànec, pastilla de barra
+                (Charlie Christian), semi-hollow, Tele, single coil o archtop moderna.
+                To = el potenciòmetre de to. POLZE = toques sense púa, com Wes: l'atac
+                s'arrodoneix i perd brillantor només al cop.
+  2 Compressor  Iguala i allarga les notes (Benson, Kurt).
+  3 Violí       Cada nota neix des de zero, com un arc (els crescendos de Frisell).
+  4 Drive       Verd (mitjos, tipus Tube Screamer), Rata (distorsió), Fuzz, Boost.
+  5 Octava      Afegeix l'octava de sota, la de dalt o totes dues. Per a línies d'una
+                sola nota (és el truc de Wes i Benson; amb acords sona estrany: és normal).
+  6 Ampli       Directe, Antic 40, Jazz box, Americà gran, Americà petit, Estat sòlid,
+                Californià, Boutique i Britànic. Guany, Greus, Mitjos, Aguts, Presència, Màster.
+  7 Altaveu     1x12, 1x15 jazz, 2x12, 4x12 o Micro de sala (per a l'acústica).
+                Micro: del centre del con (brillant) a la vora (fosc). Sala: la sala on hi ha l'ampli.
+  8 Modulació   Chorus, Doblat (els dos retards desafinats de Metheny), Vibrato i Trèmolo.
+  9 Eco         Digital, Cinta, Analògic, Revers (Frisell) i Ping-pong. Pot anar al tempo de Logic.
+ 10 Espai       Sala petita, Club, Sala de concerts, Placa i Molla.
+ 11 Sortida     Època (el so dels discos antics: banda estreta i mono), Amplada i Volum.
+
+ELS KNOBS GRANS
+  Calidesa  Més greu i menys agut (o al revés), per adaptar-ho a la teva guitarra.
+  Greix     Més o menys guany a l'ampli i al drive. Al mig = el preset tal qual.
+  Ambient   Més o menys eco, espai i modulació. Al mig = el preset tal qual.
+  Volum     Volum de sortida. Tots els presets surten ja igualats de volum.
+Calidesa, Greix i Ambient NO canvien quan canvies de preset: són per a la teva guitarra
+i la teva sala. Doble clic = tornen al mig.
+
+Si toques algun knob, al costat de la descripció hi surt «modificat».
+Els presets també són al menú de presets de Logic («Wes Montgomery - Octaves»...).
+
+NOTES
+- Latència zero: el pots fer servir tocant en directe.
+- Sense senyal no fa cap soroll (no hi ha soroll de fons a cap preset).
+- Els noms dels guitarristes són un homenatge: sons inspirats en els seus discos,
+  sense cap relació amb els artistes ni amb les marques.
+
+Fonts: DM Serif Display i Fira Sans (llicència OFL, vegeu Resources/FONTS-LLICENCIA.txt).

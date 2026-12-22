@@ -1,0 +1,42 @@
+ChampinAudio Genet 1.1 — rider de veu (sense ARA)
+
+INSTAL·LACIÓ: doble clic a «Instal·la Genet.command» (si macOS es queixa: clic dret > Obre).
+A Logic: Audio Units > ChampinAudio > Genet. Posa'l el PRIMER a la pista de veu.
+
+COM FUNCIONA
+Genet aprèn la presa mentre sona: analitza la veu en trossets de 10 ms lligats al
+timeline de Logic (no guarda àudio). Amb tota la presa a la vista, calcula la corba
+de volum mirant el passat i el futur, com si tinguera lookahead infinit.
+Latència zero. L'anàlisi es desa dins del projecte.
+
+ÚS RÀPID
+1. Reprodueix la pista de cap a cap una vegada (o la part que vulgues).
+2. A partir d'ara la corba apresa s'aplica sola. La vista mostra veu, alens,
+   sibilants i silencis, i el guany en taronja.
+3. Ajusta: OBJECTIU (Auto = el nivell mitjà de la presa), RANG (quant pot pujar
+   o baixar), SUAVITAT (lent = més natural), ALENS, PORTA i LLINDAR, SIBILÀNCIA.
+4. Si edites o mous la presa, Genet ho detecta i ho torna a aprendre en sonar.
+   OBLIDA esborra tot el que ha après.
+
+RETOCAR LA CORBA A MÀ (nou a la 1.1)
+- Franja de baix (guany): dibuixa-hi amb el ratolí la corba que vulgues.
+  La línia fina és el que proposa Genet; la taronja gruixuda és el resultat final.
+- Alt (⌥) + arrossegar a la franja, o clic dret: esborra els retocs per on passes.
+- Roda del ratolí sobre una frase (a la zona de dalt): puja o baixa la frase sencera
+  de mig en mig dB.
+- Doble clic sobre una frase: torna-la al que ha calculat Genet.
+- Arrossegar a la zona de dalt: moure't per la presa. ⌘ + roda: zoom.
+  Shift + roda (o lliscar en horitzontal): desplaçar-te.
+- DESFÉS desfà l'últim retoc; ESBORRA RETOCS els lleva tots (també es pot desfer).
+- Els retocs es desen amb el projecte i se sumen a la corba apresa: si canvies
+  Rang, Suavitat, etc., els teus retocs es mantenen per damunt.
+- Els retocs van lligats al temps del timeline: si mous la presa, mou-los tu o
+  esborra'ls.
+
+MODES
+Automàtic — aprèn i aplica (el normal).
+Congelat — ja no aprèn res, només aplica (bo per a la mescla final).
+Escriu automatització — a més, escriu «Guany Genet» a l'automatització de Logic.
+   Posa la pista en Latch o Touch i reprodueix. Després pots editar la corba a Logic.
+Llegeix automatització — Genet aplica la corba «Guany Genet» que tingues a Logic
+   (pista en Read). Així la pots retocar a mà amb els punts de Logic.

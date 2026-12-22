@@ -1,0 +1,52 @@
+ChampinAudio Fusta 3.0 — salva guitarres acústiques mal gravades
+
+INSTAL·LACIÓ: obre Fusta-3.0.0.dmg i copia Fusta.component a ~/Library/Audio/Plug-Ins/Components (i Fusta.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
+A Logic: Audio Units > ChampinAudio > Fusta. Posa'l el PRIMER a la pista de guitarra.
+
+ÚS RÀPID
+1. Prem ESCOLTA i deixa sonar 12 s de la presa (millor si hi ha rasgueig i punteig).
+2. Fusta l'analitza i ajusta els quatre controls principals (Correcció, Greus, Calidesa, Brillantor). A l'esquerra et diu què hi ha trobat.
+3. Retoca a gust. Iguala volum fa que, amb i sense Fusta, soni igual de fort:
+   així el bypass no t'enganya.
+Si no prems ESCOLTA, Fusta va aprenent la presa mentre sona.
+
+ELS CONTROLS
+- Greus: treu el greu que retumba. Una part és fixa i una altra només actua quan
+  una nota greu salta (com un EQ dinàmic).
+- Caixa: treu el so de capsa o d'habitació petita i doma al moment les ressonàncies
+  que es disparen (els punts vermells del gràfic).
+- Claredat: hi posa la presència que falta i suavitza l'atac massa dur de la pua.
+- Aire: brillantor neta a dalt, sense afegir soroll ni distorsió.
+- Calidesa: cos i densitat (una mica de greu ample i saturació suau de cinta).
+- Compressió: òptic suau, iguala la dinàmica sense matar l'atac.
+
+A BAIX
+- Gravada amb: Micròfon, Mòbil o Pastilla piezo. Cada font té la seva correcció pròpia
+  (el mòbil recupera cos i treu el to de llauna; el piezo treu el "quac").
+  ESCOLTA ho detecta sol, però ho pots canviar.
+- Amplada: obre una guitarra gravada en mono. En mono no es perd res.
+- Talla greus: Auto (segons la presa) o la freqüència que vulguis.
+- Brunzit: treu el brunzit elèctric de 50 o 60 Hz.
+- Mescla i Sortida.
+
+NOVETATS DE LA 3.0
+- Motor nou. ESCOLTA aprèn la presa i Correcció l'acosta a una acústica ben gravada amb una
+  corba per mitges octaves (63 Hz – 16 kHz).
+- ESCOLTA mira com de malament està la presa i hi posa la Correcció que toca: en una presa
+  bona o ja mesclada es queda baixa (~20 %) i respecta si la guitarra és més fosca o més
+  brillant a posta. Si ja ve comprimida, no la torna a comprimir.
+- La correcció només s'aplica després d'ESCOLTA: en posar Fusta, el so no canvia.
+- Cinc knobs: Correcció, Greus, Calidesa, Brillantor (centre = neutre, amb excitador) i
+  Control (compressor + atac preservat). Sense reverb: Fusta es dedica només al so.
+- Amplada (apagada per defecte) és un doblador compatible amb mono.
+- 12 presets i botó Abans · Després.
+- Els projectes fets amb la 2.0 cal tornar-los a ESCOLTAR.
+
+NOVETATS DE LA 2.0
+- Sense latència: tot és en temps real, ara també la pots fer servir mentre graves.
+- Sis controls en lloc de deu, i cadascun fa una cosa que se sent.
+- La neteja de soroll i la treta de sala espectrals han desaparegut: feien més mal que bé.
+  Per al soroll de fons, fes servir iZotope RX abans de Fusta.
+- Els projectes fets amb Fusta 1 s'obren amb els valors per defecte: torna a prémer ESCOLTA.
+
+Tipografies: Young Serif i Fira Sans (llicència SIL Open Font License, vegeu Resources/FONTS-LLICENCIA.txt).

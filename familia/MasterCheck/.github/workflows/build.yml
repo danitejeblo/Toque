@@ -1,0 +1,22 @@
+name: Build Master Check (macOS)
+on: [push, workflow_dispatch]
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -G Xcode
+      - name: Build AU + VST3 (universal)
+        run: cmake --build build --config Release --target MasterCheck_AU MasterCheck_VST3 -- -quiet
+      - name: Sign ad-hoc and zip
+        run: |
+          cd build/MasterCheck_artefacts/Release
+          codesign --force --deep -s - "AU/Master Check.component"
+          codesign --force --deep -s - "VST3/Master Check.vst3"
+          ditto -c -k --keepParent "AU/Master Check.component" "$GITHUB_WORKSPACE/MasterCheck-AU.zip"
+          ditto -c -k --keepParent "VST3/Master Check.vst3" "$GITHUB_WORKSPACE/MasterCheck-VST3.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MasterCheck-mac
+          path: "*.zip"

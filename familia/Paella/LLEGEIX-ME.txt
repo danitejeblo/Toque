@@ -1,0 +1,59 @@
+ChampinAudio Paella 1.0 — el màster final
+
+INSTAL·LACIÓ: obre Paella-1.0.1.dmg i copia Paella.component a ~/Library/Audio/Plug-Ins/Components (i Paella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
+A Logic: Audio Units > ChampinAudio > Paella. Posa'l a la SORTIDA ESTÈREO (Stereo Out),
+l'últim de la cadena. Si fas servir Master Check, posa'l darrere de Paella.
+
+QUÈ FA
+Lliga la mescla, l'escalfa i la deixa al volum de publicació, tot en una finestra.
+La cadena va en l'ordre de la recepta:
+
+  1 Sofregit   Tall de greus i balanç tonal (tilt a 800 Hz).
+  2 Brou       Compressor de bus (la cola). Filtre SC: el bombo no fa bombejar la mescla.
+  3 Socarrat   Saturació NOMÉS al greu (per sota de «Fons»). Cinta = suau; Vàlvula = rodona i càlida.
+               No canvia el volum, només el color.
+  4 Safrà      Afegeix harmònics als aguts en lloc d'apujar-los: brilla sense fer mal.
+  5 Paella     Amplada estèreo, i el greu per sota de «Greu mono» al centre.
+  6 Al punt    Limitador true peak: mai no passa del Sostre (−1 dBTP per a les plataformes).
+               Empenta = com de fort. Reposar = release (Auto s'adapta sol).
+  7 Sortida    Guany final.
+
+LA PAELLA (a l'esquerra)
+- La VORA és la Cocció: arrossega-la (o arrossega amunt i avall a dins). Doble clic = 45 %.
+  Al 45 % («Al punt») tot sona tal com està ajustat. Per sota s'aprima; per sobre s'escalfa
+  el Brou, el Socarrat i el Safrà alhora. Per sobre del 80 % ja és un efecte, no un màster.
+- L'arròs es torra segons el que fa el plugin de veritat (compressió, limitació i color).
+  L'anell fosc de la vora és el socarrat.
+- Les NANSES són les mesures: Brou (esquerra) i Limitador (dreta), en dB de reducció.
+- «Fa olor de cremat…»: el limitador treballa massa (més de 4 dB seguits) o la cocció passa del 80 %.
+
+A BAIX
+- LUFS integrats, a curt termini i true peak de sortida. Clic a les xifres = tornar a començar.
+- TASTAR: tria l'objectiu (Spotify −14, Apple −16, YouTube −14, Fort −10), posa la part més
+  forta de la cançó i prem Tastar. En uns 12 segons de música ajusta l'Empenta.
+  Si diu «Això no hi cap a la paella», l'objectiu demana massa limitador: baixa'l o baixa la cocció.
+- MODE DIUMENGE: iguala el volum de la sortida al de l'entrada, perquè l'A/B no t'enganyi.
+  En exportar (bounce fora de temps real) no s'aplica mai. ATENCIÓ: si fas un bounce «en temps
+  real», Logic no avisa el plugin: apaga el Mode Diumenge abans.
+- LLIMONA: +0,1 dB a partir de 10 kHz. Ho respectem, però no ho compartim.
+- APAGAR EL FOC: bypass, amb la mateixa latència (res no es desquadra).
+
+RECEPTES (presets, també al menú de presets de Logic)
+  Paella valenciana   El de cada dia: càlid i clàssic.
+  Arròs del senyoret  Transparent, «tot pelat»: acústica, jazz, cantautor.
+  Arròs negre         Fosc i greu: electrònica, hip-hop.
+  Fideuà              Brillant i obert: pop, indie.
+  Arròs caldós        Més dinàmica: banda en directe, orquestra (objectiu Apple −16).
+  Arròs a banda       Cola forta: rock, bateries, Slap!
+  Arròs al forn       Fort i dens per a club (objectiu Fort −10).
+  Paella de diumenge  Equilibrada, amb un punt de socarrat.
+  Amb xoriço          No ho facis. (Tria una altra recepta per tornar a cuinar.)
+Les receptes no toquen l'Empenta, el Sostre, la Sortida ni la Qualitat.
+
+QUALITAT
+Sobremostreig de la saturació: 2x per treballar, 4x per a l'exportació final.
+Latència a 48 kHz: 79 mostres (1x), 128 (2x), 140 (4x). Logic la compensa sol.
+
+Fonts: DM Serif Display i Fira Sans (llicència OFL, vegeu Resources/FONTS-LLICENCIA.txt).
+
+SI NO APAREIX A LOGIC: tanca Logic del tot (Cmd+Q) i torna'l a obrir. Si segueix sense sortir, reinicia el Mac.

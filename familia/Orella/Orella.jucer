@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="0rellaCh" name="Orella" projectType="audioplug" version="1.1.0"
+              bundleIdentifier="com.champinaudio.orella" companyName="ChampinAudio"
+              companyWebsite="https://danitejedor.com" companyCopyright="ChampinAudio Devices"
+              useAppConfig="0" addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1"
+              displaySplashScreen="0" cppLanguageStandard="17" pluginFormats="buildAU,buildVST3"
+              pluginCharacteristicsValue="" pluginName="Orella" pluginDesc="Correccio d'auriculars"
+              pluginManufacturer="ChampinAudio" pluginManufacturerCode="Chmp"
+              pluginCode="Orel" pluginAUExportPrefix="OrellaAU" pluginAUMainType="'aufx'"
+              pluginVST3Category="Fx|Tools" pluginVSTCategory="kPlugCategEffect">
+  <MAINGROUP id="ORmain" name="Orella">
+    <GROUP id="ORsrc" name="Source">
+      <FILE id="ORf001" name="PluginProcessor.cpp" compile="1" resource="0"
+            file="Source/PluginProcessor.cpp"/>
+      <FILE id="ORf002" name="PluginProcessor.h" compile="0" resource="0"
+            file="Source/PluginProcessor.h"/>
+      <FILE id="ORf003" name="PluginEditor.cpp" compile="1" resource="0"
+            file="Source/PluginEditor.cpp"/>
+      <FILE id="ORf004" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      <FILE id="ORf005" name="OrellaDsp.h" compile="0" resource="0" file="Source/OrellaDsp.h"/>
+      <FILE id="ORf006" name="OrellaStrings.h" compile="0" resource="0" file="Source/OrellaStrings.h"/>
+    </GROUP>
+    <GROUP id="ORres" name="Resources">
+      <FILE id="ORr001" name="DMSerifDisplay-Regular.ttf" compile="0" resource="1" file="Resources/DMSerifDisplay-Regular.ttf"/>
+      <FILE id="ORr002" name="DMSerifDisplay-Italic.ttf" compile="0" resource="1" file="Resources/DMSerifDisplay-Italic.ttf"/>
+      <FILE id="ORr003" name="FiraSans-Regular.ttf" compile="0" resource="1" file="Resources/FiraSans-Regular.ttf"/>
+      <FILE id="ORr004" name="FiraSans-SemiBold.ttf" compile="0" resource="1" file="Resources/FiraSans-SemiBold.ttf"/>
+    </GROUP>
+  </MAINGROUP>
+  <EXPORTFORMATS>
+    <XCODE_MAC targetFolder="Builds/MacOSX">
+      <CONFIGURATIONS>
+        <CONFIGURATION name="Debug" isDebug="1" targetName="Orella"/>
+        <CONFIGURATION name="Release" isDebug="0" optimisation="3" targetName="Orella"
+                       macOSDeploymentTarget="12.0"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="../modules"/>
+        <MODULEPATH id="juce_audio_formats" path="../modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="../modules"/>
+        <MODULEPATH id="juce_audio_processors" path="../modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="../modules"/>
+        <MODULEPATH id="juce_core" path="../modules"/>
+        <MODULEPATH id="juce_data_structures" path="../modules"/>
+        <MODULEPATH id="juce_dsp" path="../modules"/>
+        <MODULEPATH id="juce_events" path="../modules"/>
+        <MODULEPATH id="juce_graphics" path="../modules"/>
+        <MODULEPATH id="juce_gui_basics" path="../modules"/>
+        <MODULEPATH id="juce_gui_extra" path="../modules"/>
+      </MODULEPATHS>
+    </XCODE_MAC>
+  </EXPORTFORMATS>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="0"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="0"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_dsp" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+  </MODULES>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"
+               JUCE_WEB_BROWSER="0"/>
+</JUCERPROJECT>

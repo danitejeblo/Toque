@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="TrcCh2x0" name="Traca" projectType="audioplug" version="2.0.0"
+              bundleIdentifier="com.champinaudio.traca" companyName="ChampinAudio"
+              companyWebsite="https://danitejedor.com" companyCopyright="ChampinAudio Devices"
+              useAppConfig="0" addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1"
+              displaySplashScreen="0" cppLanguageStandard="17" pluginFormats="buildAU,buildVST3"
+              pluginCharacteristicsValue="pluginIsSynth,pluginWantsMidiIn" pluginName="Traca" pluginDesc="Sinte de frases"
+              pluginManufacturer="ChampinAudio" pluginManufacturerCode="Chmp"
+              pluginCode="Trca" pluginAUExportPrefix="TracaAU" pluginAUMainType="'aumu'"
+              pluginVST3Category="Instrument|Synth" pluginVSTCategory="kPlugCategSynth">
+  <MAINGROUP id="TRmain" name="Traca">
+    <GROUP id="VEsrc" name="Source">
+      <FILE id="VEf001" name="PluginProcessor.cpp" compile="1" resource="0" file="Source/PluginProcessor.cpp"/>
+      <FILE id="VEf002" name="PluginProcessor.h" compile="0" resource="0" file="Source/PluginProcessor.h"/>
+      <FILE id="VEf003" name="PluginEditor.cpp" compile="1" resource="0" file="Source/PluginEditor.cpp"/>
+      <FILE id="VEf004" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      <FILE id="VEf005" name="TracaEngine.h" compile="0" resource="0" file="Source/TracaEngine.h"/>
+      <FILE id="VEf006" name="TracaParams.h" compile="0" resource="0" file="Source/TracaParams.h"/>
+      <FILE id="VEf008" name="ChampinLook.h" compile="0" resource="0" file="../ChampinShared/ChampinLook.h"/>
+    </GROUP>
+    <GROUP id="VEres" name="Resources">
+      <FILE id="VEr001" name="DMSerifDisplay-Regular.ttf" compile="0" resource="1" file="Resources/DMSerifDisplay-Regular.ttf"/>
+      <FILE id="VEr002" name="FiraSans-Regular.ttf" compile="0" resource="1" file="Resources/FiraSans-Regular.ttf"/>
+      <FILE id="VEr003" name="FiraSans-SemiBold.ttf" compile="0" resource="1" file="Resources/FiraSans-SemiBold.ttf"/>
+    </GROUP>
+  </MAINGROUP>
+  <EXPORTFORMATS>
+    <XCODE_MAC targetFolder="Builds/MacOSX">
+      <CONFIGURATIONS>
+        <CONFIGURATION name="Debug" isDebug="1" targetName="Traca"/>
+        <CONFIGURATION name="Release" isDebug="0" optimisation="3" targetName="Traca"
+                       macOSDeploymentTarget="12.0"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="../modules"/>
+        <MODULEPATH id="juce_audio_formats" path="../modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="../modules"/>
+        <MODULEPATH id="juce_audio_processors" path="../modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="../modules"/>
+        <MODULEPATH id="juce_core" path="../modules"/>
+        <MODULEPATH id="juce_data_structures" path="../modules"/>
+        <MODULEPATH id="juce_dsp" path="../modules"/>
+        <MODULEPATH id="juce_events" path="../modules"/>
+        <MODULEPATH id="juce_graphics" path="../modules"/>
+        <MODULEPATH id="juce_gui_basics" path="../modules"/>
+        <MODULEPATH id="juce_gui_extra" path="../modules"/>
+      </MODULEPATHS>
+    </XCODE_MAC>
+  </EXPORTFORMATS>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="0"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="0"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_dsp" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="0"/>
+  </MODULES>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"
+               JUCE_WEB_BROWSER="0"/>
+</JUCERPROJECT>

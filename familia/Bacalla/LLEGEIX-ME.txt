@@ -1,0 +1,42 @@
+ChampinAudio Bacallà 1.0 — sinte de la Ruta del Bakalao
+
+INSTAL·LACIÓ: obre Bacallà-1.0.0.dmg i copia Bacallà.component a ~/Library/Audio/Plug-Ins/Components. Si macOS es queixa: clic dret > Obre.
+A Logic: crea una pista d'instrument de programari > AU Instruments > ChampinAudio > Bacallà.
+
+MOTORS (en pots barrejar tants com vulguis amb el Nivell de cada un)
+- Aspiradora: el "hoover" de l'època. Caiguda = quant cau el to en entrar i en deixar la tecla.
+- Àcid: línia de 303 (serra o quadrada). Toca fort i el filtre s'obre més (Accent). Millor en Mono.
+- Estoc: orgue M1, piano rave o serres, amb memòria d'acords: toques una nota i sona l'acord.
+  «Auto» segueix la mà esquerra de la Ruta (menor o major).
+- Orquestra: cops d'orquestra sintetitzats.
+- Crit: cors i crits ("oh!", "hey!"). Vocal = a, e, i, o, u.
+- Sirena: sirena amb pujada de soroll.
+
+HORA DE LA RUTA
+De divendres a les 23 h fins a diumenge al matí. El so passa de new beat fosc a bacalao i acaba
+en màquina: més brillant, més dur, i les frases més plenes. Automatitza-la al llarg del tema.
+
+RUTA · FRASES (24 frases pròpies, diferents de les de Traca)
+Encén «Ruta». Les tecles de sota la Divisió (Do3 per defecte) trien la tonalitat: la nota més greu
+és la tònica i, si hi poses la tercera, sap si és menor o major. Les tecles de dalt disparen frases
+sincronitzades amb el tempo de Logic: 12 a la primera octava i 12 més a la segona.
+«Manté»: la frase continua quan deixes la tecla (torna-la a tocar per aturar-la).
+
+CAIXA DE RITMES
+Bombo, caixa, palmes, xarles, plat, tom i rim, sintetitzats. Sona amb el Play de Logic.
+«Auto (Hora)» tria el patró segons l'Hora de la Ruta. Els pads del Launchkey (canal 10, notes GM:
+36 bombo, 38 caixa, 39 palmes, 42 xarles tancada, 46 oberta…) la toquen sempre.
+
+DILLUNS AL MATÍ
+Encén «Dilluns»: tot va a mig temps (Lentitud ×½ o ×¾), la cinta balla (Ressaca), el so
+s'enfosqueix i hi ha soroll de vinil (Boira). El patró «Dilluns» és el de la ressaca.
+
+EFECTES
+12 bits (gra de sampler), Equip (saturació de discoteca), Chorus, Delay amb puntet,
+Bombeig (el so respira amb el bombo), i Sala: nau industrial, pineda de platja,
+pàrquing a l'alba o sala petita.
+
+Roda de modulació: obre el filtre. Pitch bend: ±2 semitons. Pedal: sosteniment.
+Fonts: DM Serif Display i Fira Sans (llicència OFL, vegeu Resources/FONTS-LLICENCIA.txt).
+
+SI NO APAREIX A LOGIC: tanca Logic del tot (Cmd+Q) i torna'l a obrir. Si segueix sense sortir, reinicia el Mac.

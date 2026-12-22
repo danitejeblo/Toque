@@ -1,0 +1,50 @@
+CHAMPINAUDIO TOQUE — PARA BETA TESTERS
+====================================
+
+QUÉ ENVIAR (según su ordenador):
+- Mac:     «ChampinAudio-Toque-2.0.0-Mac.dmg»
+- Windows: «ChampinAudio-Toque-2.0.0-Windows.exe»
+  («Toque-VST3-Windows.zip» solo si alguien prefiere instalar el VST3 a mano)
+
+QUÉ ES
+Canal flamenco todo en uno para guitarra: espacios mezclables, saturación,
+compresión específica, excitador y envolvente.
+Lo que interesa probar es «Toque» (2.0), con el diseño nuevo de la familia ChampinAudio.
+
+IDIOMA
+La interfaz está en catalán, castellano e inglés: elige el idioma en el selector de la propia ventana del plugin.
+
+COMPATIBILIDAD
+- Mac: AU y VST3, Macs Intel y Apple Silicon.
+- Windows: VST3.
+Funciona en cualquier programa con AU o VST3 (Logic, GarageBand, Ableton Live, Cubase,
+Nuendo, Reaper, Studio One, Bitwig, FL Studio, Cakewalk/Sonar…).
+Pro Tools NO es compatible (necesitaría el formato AAX).
+
+CÓMO INSTALARLO EN MAC
+1. Abre el DMG y haz doble clic en «Instala Toque.command» (la primera vez: clic derecho > Abrir).
+   Si macOS dice que no se puede abrir: Ajustes del Sistema → Privacidad y seguridad,
+   baja hasta el final y pulsa «Abrir igualmente». Vuelve a intentarlo.
+
+CÓMO INSTALARLO EN WINDOWS
+1. Ejecuta el instalador. Si Windows muestra «Windows protegió su PC»:
+   «Más información» → «Ejecutar de todas formas».
+   (VST3 a mano: descomprime el zip en C:\Program Files\Common Files\VST3)
+
+DESPUÉS, EN LOS DOS
+2. Abre tu programa (DAW). La primera vez revisa los plugins nuevos (puede tardar un poco).
+   Búscalo como «Toque» en la lista de Audio Units o de efectos VST3.
+   Si no aparece: en los ajustes de plug-ins de tu programa, vuelve a escanear.
+   (En Ableton, activa antes «Usar carpeta de sistema VST3».)
+
+QUÉ PROBAR
+- Con guitarra flamenca real: golpe, rasgueo, picado, alzapúa, trémolo.
+- ¿Los espacios y la saturación suenan a flamenco o sobran?
+- CPU y posibles cortes.
+
+CÓMO MANDARME LO QUE ENCUENTRES
+- Qué hacías, qué esperabas y qué pasó (si puedes, una captura o un audio corto).
+- Tu ordenador (Mac o Windows), sistema y el programa que usas (y su versión).
+- Si el programa se cuelga o el plugin no aparece, dímelo enseguida.
+
+¡Gracias por probarlo! — Dani · ChampinAudio Devices

@@ -1,0 +1,26 @@
+ChampinAudio · Blau 1.0 — per a beta testers
+============================================
+
+CATALÀ · Què provar
+- Tria cada guitarrista i les seves variants amb la TEVA guitarra (DI o gravada).
+  S'assembla al so que tens al cap d'aquell guitarrista? Quina variant falla més?
+- Els pedals especials: Polze (Wes), Violí (Frisell), Octava, Doblat (Metheny), Eco Revers.
+- Calidesa, Greix i Ambient: s'adapten bé a la teva guitarra?
+- Si falta algun guitarrista o alguna variant que t'agradaria, digues-ho.
+Envia comentaris a Dani amb: la guitarra que fas servir, el preset i què has notat.
+
+CASTELLANO · Qué probar
+- Prueba cada guitarrista y sus variantes con TU guitarra (DI o grabada). ¿Se parece al
+  sonido que tienes en la cabeza? ¿Qué variante falla más?
+- Los pedales especiales: Pulgar (Wes), Violín (Frisell), Octava, Doblado (Metheny), Eco Reverso.
+- Calidez, Grasa y Ambiente. Y si falta algún guitarrista o variante, dilo.
+Envía comentarios a Dani con la guitarra, el preset y lo que has notado.
+
+ENGLISH · What to test
+- Try every guitarist and variant with YOUR guitar (DI or recorded). Does it sound like the
+  tone you hear in your head? Which variant misses most?
+- The special pedals: Thumb (Wes), Swell (Frisell), Octave, Doubler (Metheny), Reverse echo.
+- Warmth, Grit and Ambience. And tell us if a guitarist or variant is missing.
+Send feedback to Dani with your guitar, the preset and what you noticed.
+
+(AU i VST3 per a Mac. Els noms dels guitarristes són un homenatge, sense relació amb els artistes.)

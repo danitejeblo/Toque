@@ -1,0 +1,113 @@
+name: ChampinAudio família · Windows
+
+on:
+  push:
+    branches: [ familia ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { key: volta, dir: Volta, target: Volta, product: "Volta", show: "Volta", ver: "1.2.0", id: "{{E92081A0-A568-54E0-B449-349F8145C56C}", extra: "-DJUCE_DIR=@WS@/JUCE" }
+          - { key: fusta, dir: Fusta, target: Fusta, product: "Fusta", show: "Fusta", ver: "3.0.0", id: "{{F91A1A8D-AC63-5082-A41C-FF4476E60780}", extra: "" }
+          - { key: orella, dir: Orella, target: Orella, product: "Orella", show: "Orella", ver: "1.1.0", id: "{{7CB780D6-49DA-5245-A3D5-D2C02EB14596}", extra: "" }
+          - { key: abismo, dir: Abismo, target: Abismo, product: "Abismo", show: "Abismo", ver: "1.0.0", id: "{{70788166-A2CB-5DE7-AC02-ECF3FB86412C}", extra: "-DJUCE_PATH=@WS@/JUCE" }
+          - { key: genet, dir: Genet, target: Genet, product: "Genet", show: "Genet", ver: "1.2.0", id: "{{68EED8A1-29EA-5F2D-8583-314F065B373D}", extra: "" }
+          - { key: mastercheck, dir: MasterCheck, target: MasterCheck, product: "Master Check", show: "Master Check", ver: "1.0.0", id: "{{0053365F-38B3-5E09-B43F-7DE5F067D5B1}", extra: "" }
+          - { key: toque, dir: Toque, target: Toque, product: "Toque", show: "Toque", ver: "2.0.0", id: "{{6C1E2A47-9B1D-4C8E-A0F3-70C2D1E5B7A1}", extra: "-DJUCE_DIR=@WS@/JUCE" }
+          - { key: veu, dir: Veu, target: Veu, product: "Veu", show: "Veu", ver: "2.0.0", id: "{{566750FF-B208-50AE-9224-98CCC048DE71}", extra: "" }
+          - { key: traca, dir: Traca, target: Traca, product: "Traca", show: "Traca", ver: "2.0.0", id: "{{BCC07CA9-AE8A-51CD-8327-F01536BE3824}", extra: "" }
+          - { key: bacalla, dir: Bacalla, target: Bacalla, product: "Bacalla", show: "Bacallà", ver: "1.0.0", id: "{{CE99AE4A-5AD8-51B3-8409-27A02545DB1F}", extra: "" }
+          - { key: paella, dir: Paella, target: Paella, product: "Paella", show: "Paella", ver: "1.0.1", id: "{{6741E477-6A3C-5C9D-BA64-4A717D203814}", extra: "" }
+          - { key: blau, dir: Blau, target: Blau, product: "Blau", show: "Blau", ver: "1.0.0", id: "{{8B07BFDD-5C84-5929-9C14-8B358CF72D7F}", extra: "" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JUCE 9.0.6 (la mateixa versió que al Mac)
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 9.0.6 https://github.com/juce-framework/JUCE.git JUCE
+          cp -R familia/ChampinShared JUCE/
+          cp -R "familia/${{ matrix.dir }}" JUCE/
+
+      - name: Configurar
+        shell: bash
+        run: |
+          WS=$(pwd -W)
+          EXTRA="${{ matrix.extra }}"; EXTRA="${EXTRA//@WS@/$WS}"
+          cmake -S "JUCE/${{ matrix.dir }}" -B "build/${{ matrix.key }}" -A x64 -DCMAKE_CXX_FLAGS_INIT="/utf-8 /D_USE_MATH_DEFINES /DNOMINMAX" $EXTRA
+
+      - name: Compilar VST3
+        shell: bash
+        run: cmake --build "build/${{ matrix.key }}" --config Release --target "${{ matrix.target }}_VST3" -- /m /v:minimal
+
+      - name: Recollir el VST3
+        shell: bash
+        run: |
+          src=$(find "build/${{ matrix.key }}" -type d -name "${{ matrix.product }}.vst3" -path "*Release*" | head -1)
+          echo "VST3: $src"
+          mkdir -p "vst3/${{ matrix.key }}"
+          cp -R "$src" "vst3/${{ matrix.key }}/"
+
+      - name: Instal·lador (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          $src = "..\vst3\${{ matrix.key }}\${{ matrix.product }}.vst3"
+          & $iscc "/DName=${{ matrix.show }}" "/DProduct=${{ matrix.product }}" "/DVer=${{ matrix.ver }}" "/DId=${{ matrix.id }}" "/DSrc=$src" installer\plugin.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-${{ matrix.key }}
+          path: |
+            vst3/${{ matrix.key }}
+            installer/Output/*.exe
+
+  familia:
+    needs: build
+    if: always()
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Ajuntar i fer l'instal·lador de la família
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path vst3, out | Out-Null
+          Get-ChildItem art -Directory | ForEach-Object {
+            if (Test-Path "$($_.FullName)\vst3") { Copy-Item "$($_.FullName)\vst3\*" vst3 -Recurse -Force }
+            Get-ChildItem $_.FullName -Recurse -Filter *.exe | Copy-Item -Destination out -Force
+          }
+          $have = Get-ChildItem vst3 -Directory | ForEach-Object { $_.Name }
+          $list = Get-Content installer\familia.json -Raw -Encoding UTF8 | ConvertFrom-Json | Where-Object { $have -contains $_.key }
+          $list | ConvertTo-Json | Set-Content installer\familia-ok.json -Encoding UTF8
+          python installer\gen_familia.py installer\familia-ok.json installer\familia.iss
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc installer\familia.iss
+          Copy-Item installer\Output\*.exe out -Force
+          Get-ChildItem out
+      - name: Publicar a la branca dist-windows
+        shell: bash
+        run: |
+          git config user.name "ChampinAudio CI"
+          git config user.email "ci@champinaudio.local"
+          mkdir -p /tmp/w && cp out/*.exe /tmp/w/
+          git checkout --orphan dist-windows-tmp
+          git rm -rq --cached . || true
+          rm -rf familia installer .github
+          cp /tmp/w/*.exe .
+          git add -f *.exe
+          git commit -qm "Instal·ladors Windows ${GITHUB_SHA::7}"
+          git push -f origin HEAD:dist-windows

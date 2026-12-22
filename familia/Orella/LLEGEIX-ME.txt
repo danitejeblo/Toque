@@ -1,0 +1,45 @@
+ChampinAudio Orella 1.1 — correcció d'auriculars per mesclar
+
+INSTAL·LACIÓ: obre Orella-1.1.0.dmg i copia Orella.component a ~/Library/Audio/Plug-Ins/Components (i Orella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
+A Logic: Audio Units > ChampinAudio > Orella. Posa'l a la SORTIDA ESTÈREO (Stereo Out),
+l'últim de la cadena, després del limitador.
+
+QUÈ FA
+Cada model d'auriculars sona diferent: uns tenen massa greu, d'altres els aguts tapats…
+Orella aplica la corba inversa, mesurada en laboratori, perquè sentis la mescla com si
+els auriculars fossin neutres (objectiu Harman, el més utilitzat per mesclar amb auriculars).
+
+AURICULARS
+- Sennheiser HD 280 Pro — mesura d'oratory1990.
+- Steven Slate VSX — mesura d'oratory1990 SENSE el plugin VSX. Si fas servir el plugin
+  VSX, no hi posis Orella al damunt: el VSX ja fa la seva correcció.
+- Sony WF-C700N — mesura de Rtings. Bluetooth: per mesclar sí, per gravar no (latència).
+  Fes-los servir sempre amb el mateix mode de cancel·lació de soroll.
+- Cap — sense correcció (només crossfeed, mono, greus i aguts).
+
+CONTROLS
+- Correcció: quant de la corba s'aplica (100 % = completa). Prova un 70–80 % si et sona estrany al principi.
+- Greus / Aguts: ajust fi a 105 Hz i 10 kHz. 0 = objectiu Harman. Si vols un greu més "d'estudi", baixa'l a −2/−3 dB.
+- Crossfeed: passa una mica de greu d'un costat a l'altre perquè la imatge surti del cap,
+  com amb altaveus. Un senyal en mono no canvia gens. Al voltant del 30 % és un bon punt.
+- Iguala volum: amb i sense Orella sona igual de fort, perquè l'A/B (Bypass) no enganyi.
+- Mono: escolta la mescla en mono.
+- Bypass en exportar: quan fas un bounce (exportació fora de temps real), Orella no toca res.
+  ATENCIÓ: si fas el bounce "en temps real", Logic no avisa el plugin. En aquest cas desactiva
+  Orella (o posa Bypass) abans d'exportar.
+- LIMITANT (en vermell): la correcció empeny algun pic per damunt de 0 dBFS i un limitador
+  de seguretat l'atura. Passa amb màsters molt forts: desactiva «Iguala volum» i desapareix.
+
+AL TREN
+El soroll del tren tapa els greus: aprofita per equilibrar nivells, veu, efectes i panorama,
+i decideix els greus a casa.
+
+Corbes: projecte AutoEQ (Jaakko Pasanen), mesures d'oratory1990 i Rtings.
+
+
+NOVETATS DE LA 1.1
+- Objectiu a triar: Harman (el de sempre) o Estudi, que és el Harman sense el realç de greus,
+  exactament com el defineix AutoEQ (−6 dB a 105 Hz en auriculars de diadema, −9 dB en els de botó).
+  Estudi és més pla i honest per mesclar.
+- Interfície nova: clara, amb targetes per triar l'auricular.
+- Fonts: DM Serif Display i Fira Sans (llicència OFL, vegeu Resources/FONTS-LLICENCIA.txt).

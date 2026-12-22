@@ -1,0 +1,105 @@
+// ChampinAudio Orella — textos en català, castellà i anglès
+#pragma once
+#include <JuceHeader.h>
+
+namespace orella
+{
+enum class S
+{
+    subtitle, headphones, hpNone, hpVsx,
+    note0, note1, note2, note3,
+    amount, bass, treble, xfeed,
+    match, mono, bypass, renderBypass,
+    curve, curveHint, gainOut, limiting, credits,
+    tipMatch, tipRender, tipXfeed, tipAmount, tipBass, tipTreble,
+    legCorr, legRaw, legLive, bandSub, bandLow, bandMid, bandHigh,
+    target, tHarman, tStudio, tipHarman, tipStudio, measuredBy, overEar, inEar, live,
+    count
+};
+
+inline const char* tr (int lang, S key)
+{
+    static const char* const t[(int) S::count][3] =
+    {
+        { u8"Correcció d'auriculars per mesclar", u8"Corrección de auriculares para mezclar", u8"Headphone correction for mixing" },
+        { u8"Auriculars", u8"Auriculares", u8"Headphones" },
+        { u8"Cap (sense correcció)", u8"Ninguno (sin corrección)", u8"None (no correction)" },
+        { u8"Steven Slate VSX (sense el plugin VSX)", u8"Steven Slate VSX (sin el plugin VSX)", u8"Steven Slate VSX (without the VSX plugin)" },
+
+        { u8"Mesura d'oratory1990. Tancats i aïllen bé: bons per al tren.",
+          u8"Medición de oratory1990. Cerrados y aíslan bien: buenos para el tren.",
+          u8"Measured by oratory1990. Closed and well isolating: good for the train." },
+        { u8"Mesura d'oratory1990, sense el plugin VSX. Si fas servir el plugin VSX, no hi posis Orella al davant (o tria «Cap»).",
+          u8"Medición de oratory1990, sin el plugin VSX. Si usas el plugin VSX, no pongas Orella delante (o elige «Ninguno»).",
+          u8"Measured by oratory1990, VSX plugin off. If you use the VSX plugin, don't stack Orella on it (or pick \"None\")." },
+        { u8"Mesura de Rtings. Bluetooth: per mesclar sí, per gravar no (latència). Fes-los servir sempre amb el mateix mode de cancel·lació.",
+          u8"Medición de Rtings. Bluetooth: para mezclar sí, para grabar no (latencia). Úsalos siempre con el mismo modo de cancelación.",
+          u8"Measured by Rtings. Bluetooth: fine for mixing, not for tracking (latency). Always use the same noise-cancelling mode." },
+        { u8"Sense correcció: només crossfeed, mono i els ajustos de greus i aguts.",
+          u8"Sin corrección: solo crossfeed, mono y los ajustes de graves y agudos.",
+          u8"No correction: only crossfeed, mono and the bass/treble trims." },
+
+        { u8"Correcció", u8"Corrección", u8"Correction" },
+        { u8"Greus", u8"Graves", u8"Bass" },
+        { u8"Aguts", u8"Agudos", u8"Treble" },
+        { u8"Crossfeed", u8"Crossfeed", u8"Crossfeed" },
+
+        { u8"Iguala volum", u8"Iguala volumen", u8"Match level" },
+        { u8"Mono", u8"Mono", u8"Mono" },
+        { u8"Bypass", u8"Bypass", u8"Bypass" },
+        { u8"Bypass en exportar", u8"Bypass al exportar", u8"Bypass on bounce" },
+
+        { u8"CORBA DE CORRECCIÓ", u8"CURVA DE CORRECCIÓN", u8"CORRECTION CURVE" },
+        { u8"taronja = el que aplica Orella · gris = com sonen els auriculars sense corregir",
+          u8"naranja = lo que aplica Orella · gris = cómo suenan los auriculares sin corregir",
+          u8"orange = what Orella applies · grey = how the headphones sound uncorrected" },
+        { u8"Sortida", u8"Salida", u8"Output" },
+        { u8"LIMITANT", u8"LIMITANDO", u8"LIMITING" },
+        { u8"Corbes: AutoEQ · mesures d'oratory1990 i Rtings", u8"Curvas: AutoEQ · mediciones de oratory1990 y Rtings", u8"Curves: AutoEQ · measurements by oratory1990 and Rtings" },
+
+        { u8"Iguala la sonoritat amb i sense Orella, perquè el volum no t'enganyi en fer bypass",
+          u8"Iguala la sonoridad con y sin Orella, para que el volumen no te engañe al hacer bypass",
+          u8"Matches loudness with and without Orella so level doesn't fool you when bypassing" },
+        { u8"Quan exportes (bounce) Orella no fa res: la correcció és només per escoltar",
+          u8"Al exportar (bounce) Orella no hace nada: la corrección es solo para escuchar",
+          u8"Orella passes audio untouched when bouncing: correction is for listening only" },
+        { u8"Passa una mica de greu d'un costat a l'altre: la imatge surt del cap, com amb altaveus. El mono no canvia.",
+          u8"Pasa un poco de grave de un lado al otro: la imagen sale de la cabeza, como con altavoces. El mono no cambia.",
+          u8"Feeds some low end across channels so the image leaves your head, like speakers. Mono is unchanged." },
+        { u8"Quant de la correcció s'aplica (100 % = corba completa)",
+          u8"Cuánta corrección se aplica (100 % = curva completa)",
+          u8"How much of the correction is applied (100% = full curve)" },
+        { u8"Prestatge a 105 Hz per afinar el greu al teu gust, damunt de l'objectiu triat",
+          u8"Estantería a 105 Hz para afinar el grave a tu gusto, sobre el objetivo elegido",
+          u8"Shelf at 105 Hz to fine-tune the lows on top of the chosen target" },
+        { u8"Prestatge a 10 kHz, per al teu gust o les teves orelles",
+          u8"Estantería a 10 kHz, a tu gusto o para tus oídos",
+          u8"Shelf at 10 kHz, to taste or for your ears" },
+
+        { u8"Correcció d'Orella", u8"Corrección de Orella", u8"Orella correction" },
+        { u8"Auriculars sense corregir", u8"Auriculares sin corregir", u8"Uncorrected headphones" },
+        { u8"Sortida en directe", u8"Salida en directo", u8"Live output" },
+        { u8"SUB", u8"SUB", u8"SUB" },
+        { u8"GREUS", u8"GRAVES", u8"LOWS" },
+        { u8"MITJOS", u8"MEDIOS", u8"MIDS" },
+        { u8"AGUTS", u8"AGUDOS", u8"HIGHS" },
+
+        { u8"Objectiu", u8"Objetivo", u8"Target" },
+        { u8"Harman", u8"Harman", u8"Harman" },
+        { u8"Estudi", u8"Estudio", u8"Studio" },
+        { u8"Harman: la corba que la majoria de gent prefereix, amb greus generosos.",
+          u8"Harman: la curva que prefiere la mayoría de gente, con graves generosos.",
+          u8"Harman: the curve most listeners prefer, with generous lows." },
+        { u8"Estudi: Harman sense el realç de greus (com AutoEQ). Més pla i honest per mesclar.",
+          u8"Estudio: Harman sin el realce de graves (como AutoEQ). Más plano y honesto para mezclar.",
+          u8"Studio: Harman without the bass lift (as in AutoEQ). Flatter and more honest for mixing." },
+        { u8"mesura de", u8"medición de", u8"measured by" },
+        { u8"De diadema", u8"De diadema", u8"Over-ear" },
+        { u8"De botó", u8"De botón", u8"In-ear" },
+        { u8"EN DIRECTE", u8"EN DIRECTO", u8"LIVE" },
+    };
+    return t[(int) key][juce::jlimit (0, 2, lang)];
+}
+
+inline juce::String trS (int lang, S key) { return juce::String::fromUTF8 (tr (lang, key)); }
+} // namespace orella

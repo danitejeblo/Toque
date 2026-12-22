@@ -1,0 +1,74 @@
+[
+ {
+  "key": "volta",
+  "show": "Volta",
+  "product": "Volta",
+  "src": "..\\vst3\\volta\\Volta.vst3"
+ },
+ {
+  "key": "fusta",
+  "show": "Fusta",
+  "product": "Fusta",
+  "src": "..\\vst3\\fusta\\Fusta.vst3"
+ },
+ {
+  "key": "orella",
+  "show": "Orella",
+  "product": "Orella",
+  "src": "..\\vst3\\orella\\Orella.vst3"
+ },
+ {
+  "key": "abismo",
+  "show": "Abismo",
+  "product": "Abismo",
+  "src": "..\\vst3\\abismo\\Abismo.vst3"
+ },
+ {
+  "key": "genet",
+  "show": "Genet",
+  "product": "Genet",
+  "src": "..\\vst3\\genet\\Genet.vst3"
+ },
+ {
+  "key": "mastercheck",
+  "show": "Master Check",
+  "product": "Master Check",
+  "src": "..\\vst3\\mastercheck\\Master Check.vst3"
+ },
+ {
+  "key": "toque",
+  "show": "Toque",
+  "product": "Toque",
+  "src": "..\\vst3\\toque\\Toque.vst3"
+ },
+ {
+  "key": "veu",
+  "show": "Veu",
+  "product": "Veu",
+  "src": "..\\vst3\\veu\\Veu.vst3"
+ },
+ {
+  "key": "traca",
+  "show": "Traca",
+  "product": "Traca",
+  "src": "..\\vst3\\traca\\Traca.vst3"
+ },
+ {
+  "key": "bacalla",
+  "show": "Bacallà",
+  "product": "Bacalla",
+  "src": "..\\vst3\\bacalla\\Bacalla.vst3"
+ },
+ {
+  "key": "paella",
+  "show": "Paella",
+  "product": "Paella",
+  "src": "..\\vst3\\paella\\Paella.vst3"
+ },
+ {
+  "key": "blau",
+  "show": "Blau",
+  "product": "Blau",
+  "src": "..\\vst3\\blau\\Blau.vst3"
+ }
+]

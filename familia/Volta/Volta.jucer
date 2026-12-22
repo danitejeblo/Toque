@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="VoLtA7" name="Volta" projectType="audioplug" version="1.2.0"
+              companyName="ChampinAudio" companyWebsite="https://danitejedor.com"
+              bundleIdentifier="cat.danitejedor.volta" jucerFormatVersion="1"
+              pluginFormats="buildAU,buildStandalone,buildVST3" pluginCharacteristicsValue=""
+              pluginName="Volta" pluginDesc="Cambres d'eco dels Paisos Catalans"
+              pluginManufacturer="ChampinAudio" pluginManufacturerCode="Dtej"
+              pluginCode="Volt" pluginAUMainType="'aufx'" pluginVST3Category="Fx|Reverb"
+              pluginAUExportPrefix="VoltaAU" cppLanguageStandard="20" displaySplashScreen="0"
+              defines="JUCE_DISPLAY_SPLASH_SCREEN=0">
+  <MAINGROUP id="VoltaMain" name="Volta">
+    <GROUP id="VoltaSrc" name="Source">
+      <FILE id="vf00" name="PluginProcessor.cpp" compile="1" resource="0"
+            file="Source/PluginProcessor.cpp"/>
+      <FILE id="vf01" name="PluginProcessor.h" compile="0" resource="0" file="Source/PluginProcessor.h"/>
+      <FILE id="vf02" name="PluginEditor.cpp" compile="1" resource="0" file="Source/PluginEditor.cpp"/>
+      <FILE id="vf03" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
+      <FILE id="vf04" name="DSP.h" compile="0" resource="0" file="Source/DSP.h"/>
+      <FILE id="vf05" name="Spaces.h" compile="0" resource="0" file="Source/Spaces.h"/>
+      <FILE id="vf06" name="Presets.h" compile="0" resource="0" file="Source/Presets.h"/>
+      <FILE id="vf07" name="Lang.h" compile="0" resource="0" file="Source/Lang.h"/>
+    </GROUP>
+    <GROUP id="VoltaRes" name="Resources">
+      <FILE id="VoR001" name="DMSerifDisplay-Regular.ttf" compile="0" resource="1" file="Resources/DMSerifDisplay-Regular.ttf"/>
+      <FILE id="VoR002" name="DMSerifDisplay-Italic.ttf" compile="0" resource="1" file="Resources/DMSerifDisplay-Italic.ttf"/>
+      <FILE id="VoR003" name="FiraSans-Regular.ttf" compile="0" resource="1" file="Resources/FiraSans-Regular.ttf"/>
+      <FILE id="VoR004" name="FiraSans-SemiBold.ttf" compile="0" resource="1" file="Resources/FiraSans-SemiBold.ttf"/>
+    </GROUP>
+  </MAINGROUP>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_VST3_CAN_REPLACE_VST2="0"
+               JUCE_WEB_BROWSER="0" JUCE_USE_CURL="0"/>
+  <EXPORTFORMATS>
+    <XCODE_MAC targetFolder="Builds/MacOSX">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="Volta"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="Volta" osxArchitecture="64BitUniversal"
+                       macOSDeploymentTarget="12.0"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="/Users/dani/JUCE/modules"/>
+      </MODULEPATHS>
+    </XCODE_MAC>
+    <VS2022 targetFolder="Builds/VisualStudio2022" extraCompilerFlags="/utf-8">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="Volta"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="Volta"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_audio_basics" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_devices" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_formats" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_plugin_client" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_utils" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_core" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="/Users/dani/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_processors_headless" path="/Users/dani/JUCE/modules"/>
+      </MODULEPATHS>
+    </VS2022>
+  </EXPORTFORMATS>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_devices" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_plugin_client" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_audio_processors_headless" showAllCode="1" useLocalCopy="0"
+            useGlobalPath="1"/>
+    <MODULE id="juce_audio_utils" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+  </MODULES>
+</JUCERPROJECT>

@@ -1,0 +1,23 @@
+ChampinAudio · Traca 2.0
+========================
+
+CATALÀ
+Traca és un sinte de frases: tu toques l'acord amb la mà esquerra i Traca hi posa la frase.
+1. Obre «Instal·la Traca.command» (clic dret > Obre la primera vegada).
+2. A Logic, crea una pista d'instrument: Instrument AU > ChampinAudio > Traca.
+3. Mà esquerra (C2-B3): acords. C1-B1 o els pads del Launchkey (mode Drum): frases.
+   De C4 amunt toques directe.
+4. Tria estil i frase, ajusta Cos, Brillo, Moviment i Espai, i l'energia (Suau, Base, Plena).
+5. «Arrossega la frase a Logic»: deixa dos compassos de MIDI a la pista que vulguis.
+
+CASTELLANO
+Traca es un sinte de frases: tocas el acorde con la izquierda y Traca pone la frase.
+C1-B1 o los pads del Launchkey eligen frase; arrastra la frase a Logic como MIDI.
+
+ENGLISH
+Traca is a phrase synth: play a chord with your left hand and Traca plays the phrase.
+C1-B1 or Launchkey pads choose the phrase; drag the phrase into Logic as MIDI.
+
+Novetats de la 2.0: motor nou (analògic, corda i FM), 72 frases en 6 estils, detecció d'acords
+millorada, la frase com a MIDI arrossegable, volum igualat entre presets i el disseny nou de la
+família ChampinAudio. Presets nous: «Bacallà de matinada», «Paella a la terrassa» i «Fogueres».
