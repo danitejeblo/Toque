@@ -1,0 +1,15 @@
+ChampinAudio Mascletà 1.0 — efectes al tempo
+
+INSTAL·LACIÓ: obre el DMG i fes doble clic a «Instal·la Mascletà.pkg».
+A Logic: Audio Units > ChampinAudio > Mascleta (a qualsevol pista o bus).
+
+QUÈ FA
+Tot va a passos del tempo del projecte (Ritme). A cada pas pot passar alguna cosa:
+  Petards     el pas queda apagat (porta rítmica).
+  Repetidor   repeteix el tros que acaba de sonar (stutter).
+  Revers      fa sonar el pas anterior a l'inrevés.
+  Coet        cada repetició puja o baixa uns semitons (puja de coet o caiguda).
+  Eco         delay al tempo, amb ping-pong. «Fum» en controla la quantitat i la cua.
+  Filtre      de DJ: a l'esquerra pas baix, a la dreta pas alt.
+Pólvora mou totes les probabilitats a la vegada: a 0 no explota res; a 100, traca final.
+Llavor canvia la tirada: la mateixa llavor sempre fa la mateixa seqüència, i cada passada sona igual.

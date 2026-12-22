@@ -70,5 +70,11 @@
   "show": "Blau",
   "product": "Blau",
   "src": "..\\vst3\\blau\\Blau.vst3"
+ },
+ {
+  "key": "mascleta",
+  "show": "Mascletà",
+  "product": "Mascleta",
+  "src": "..\\vst3\\mascleta\\Mascleta.vst3"
  }
 ]

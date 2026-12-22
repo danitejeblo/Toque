@@ -27,6 +27,7 @@ jobs:
           - { key: bacalla, dir: Bacalla, target: Bacalla, product: "Bacalla", show: "Bacallà", ver: "1.0.0", id: "{{CE99AE4A-5AD8-51B3-8409-27A02545DB1F}", extra: "" }
           - { key: paella, dir: Paella, target: Paella, product: "Paella", show: "Paella", ver: "1.0.1", id: "{{6741E477-6A3C-5C9D-BA64-4A717D203814}", extra: "" }
           - { key: blau, dir: Blau, target: Blau, product: "Blau", show: "Blau", ver: "1.0.0", id: "{{8B07BFDD-5C84-5929-9C14-8B358CF72D7F}", extra: "" }
+          - { key: mascleta, dir: Mascleta, target: Mascleta, product: "Mascleta", show: "Mascletà", ver: "1.0.0", id: "{{E33A8443-0FBC-5756-B28B-BE4E42B3E2C5}", extra: "" }
     steps:
       - uses: actions/checkout@v4
 

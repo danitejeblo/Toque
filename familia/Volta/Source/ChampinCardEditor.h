@@ -7,7 +7,7 @@
 
 namespace champin
 {
-enum class LiveStyle { volta, orella, abismo, genet, mirall, master, toque, veu, traca, bacalla, paella, blau };
+enum class LiveStyle { volta, orella, abismo, genet, mirall, master, toque, veu, traca, bacalla, paella, blau, mascleta };
 
 // Un knob de la portada: o bé un paràmetre de l'APVTS (id), o bé valors propis (get/set)
 struct CardKnob
@@ -142,6 +142,11 @@ public:
             case LiveStyle::blau:
                 g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.1f));
                 g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 1.1f, juce::PathStrokeType::curved));
+                break;
+            case LiveStyle::mascleta:
+                g.setColour (ink.withAlpha (0.25f)); g.strokePath (p2, juce::PathStrokeType (w * 0.8f));
+                g.setColour (a2); g.strokePath (hiStep, juce::PathStrokeType (w * 0.9f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
                 break;
         }
     }
@@ -341,6 +346,34 @@ private:
                 }
                 break;
             }
+            case LiveStyle::mascleta: // la tira de petards: cada pas que explota fa una estrella
+            {
+                const int steps = 16;
+                const float cw = W / steps, baseY = y0 + H * 0.92f;
+                p2.startNewSubPath (x0, baseY); p2.lineTo (x0 + W, baseY);
+                for (int s = 0; s < steps; ++s)
+                {
+                    const float cx = x0 + cw * (s + 0.5f);
+                    p2.startNewSubPath (cx, baseY); p2.lineTo (cx, baseY - H * 0.06f);
+                    int ev = series.empty() ? (noiseAt (s * 13 + (int) (phase * 0.6f)) > 0.6f ? 3 : 0)
+                                            : juce::roundToInt (series[(size_t) (s % (int) series.size())] * 3.0f);
+                    if (ev == 0) continue;
+                    const bool now = (s == step);
+                    const float cy2 = y0 + H * (0.25f + 0.35f * noiseAt (s * 7 + 2));
+                    const float R = juce::jmin (cw * 0.55f, H * 0.26f) * (ev == 3 ? 1.0f : ev == 2 ? 0.75f : 0.5f) * (now ? 1.0f + 0.35f * level : 0.85f);
+                    auto& path = now ? hiStep : p1;
+                    const int rays = ev == 3 ? 10 : ev == 2 ? 7 : 5;
+                    for (int k = 0; k < rays; ++k)
+                    {
+                        const float a = k * 2.0f * pi / rays + 0.3f * s;
+                        path.startNewSubPath (cx + std::cos (a) * R * 0.3f, cy2 + std::sin (a) * R * 0.3f);
+                        path.lineTo (cx + std::cos (a) * R, cy2 + std::sin (a) * R);
+                    }
+                    // la metxa que puja fins a l'esclat
+                    p2.startNewSubPath (cx, baseY - H * 0.06f); p2.lineTo (cx, cy2 + R * 0.35f);
+                }
+                break;
+            }
             case LiveStyle::blau:    // la cadena de pedals i la guitarra que hi passa
             {
                 const float s = juce::jmin (H * 0.52f, W / 6.2f), gap = s * 0.13f;
@@ -433,7 +466,7 @@ public:
             auto f = footBand.reduced (40, 0);
             g.setColour (cfg.pal.ink.withAlpha (0.8f));
             g.setFont (ui (14.0f, true).withExtraKerningFactor (0.2f));
-            g.drawText (cfg.name.toUpperCase() + juce::String::fromUTF8 ("  ·  CHAMPINAUDIO"), f, juce::Justification::centredLeft, false);
+            g.drawText (upper (cfg.name) + juce::String::fromUTF8 ("  ·  CHAMPINAUDIO"), f, juce::Justification::centredLeft, false);
             g.drawText (cfg.hex.toUpperCase(), f, juce::Justification::centredRight, false);
             return;
         }
@@ -514,6 +547,13 @@ private:
     std::vector<double> abCustom[2];
 
     Lang lang() const { return cfg.getLang ? cfg.getLang() : Lang::ca; }
+    static juce::String upper (const juce::String& t)
+    {
+        auto u = t.toUpperCase();
+        const char* lo[] = { "à", "è", "é", "í", "ï", "ò", "ó", "ú", "ü", "ç" }; const char* up[] = { "À", "È", "É", "Í", "Ï", "Ò", "Ó", "Ú", "Ü", "Ç" };
+        for (int i = 0; i < 10; ++i) u = u.replace (juce::String::fromUTF8 (lo[i]), juce::String::fromUTF8 (up[i]));
+        return u;
+    }
 
     void setupKnob (int i)
     {

@@ -44,6 +44,9 @@ namespace palettes
     inline Palette paella() { Palette p; p.bg = juce::Colour (0xfff8f2e4); p.ink = juce::Colour (0xff3a2412); p.accent = juce::Colour (0xffd88a07); p.accent2 = juce::Colour (0xffb8401e);
                               p.line = juce::Colour (0x263a2412); p.chip = juce::Colour (0xfffffaf0); p.stage = juce::Colour (0x99ffffff); p.onAccent = juce::Colour (0xff2a1708); return p; }
     // Bacallà: de nit, rosa de neó i groc de matinada (làmina de la família)
+    // Mascletà: paper de coet, pólvora vermella i or de les espurnes
+    inline Palette mascleta() { Palette p; p.bg = juce::Colour (0xfffff1e2); p.ink = juce::Colour (0xff2a140c); p.accent = juce::Colour (0xffe8401c); p.accent2 = juce::Colour (0xffe9a80b);
+                              p.line = juce::Colour (0x262a140c); p.chip = juce::Colour (0xffffffff); p.stage = juce::Colour (0x99ffffff); p.knob = juce::Colour (0xffffffff); p.onAccent = juce::Colour (0xffffffff); return p; }
     // Bacallà, panell complet («Més»): la versió de dia, clara
     inline Palette bacallaDia() { Palette p; p.bg = juce::Colour (0xfff3f1e4); p.ink = juce::Colour (0xff1a1830); p.accent = juce::Colour (0xff6f9a00); p.accent2 = juce::Colour (0xffd9a400);
                               p.line = juce::Colour (0x241a1830); p.chip = juce::Colour (0xffffffff); p.stage = juce::Colour (0xfffbfaf3); p.knob = juce::Colour (0xffffffff); p.onAccent = juce::Colour (0xffffffff); return p; }
