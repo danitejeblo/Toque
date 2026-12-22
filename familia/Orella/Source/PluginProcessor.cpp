@@ -11,7 +11,7 @@ APVTS::ParameterLayout OrellaProcessor::createLayout()
     std::vector<std::unique_ptr<RangedAudioParameter>> p;
     StringArray hpNames;
     for (const auto& h : orella::headphones()) hpNames.add (h.name);
-    hpNames.set (hpNames.size() - 1, "None");
+    hpNames.set (orella::kNoneIndex, "None");
 
     p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "hp", 1 }, "Headphones", hpNames, 0));
     p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "target", 1 }, "Target", StringArray { "Harman", "Studio" }, 0));

@@ -57,8 +57,12 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
     int lang = 0;
 private:
-    juce::Rectangle<float> cardRect (int i) const;
+    static constexpr int kSlots = 5, kMoreSlot = 4;
+    juce::Rectangle<float> cardRect (int slot) const;
     int hit (juce::Point<float>) const;
+    void choose (int index);
+    void showMenu();
+    static juce::String modelName (int index);
     juce::ParameterAttachment att;
     int selected = 0, hover = -1;
 };

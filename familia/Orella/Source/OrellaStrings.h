@@ -7,13 +7,14 @@ namespace orella
 enum class S
 {
     subtitle, headphones, hpNone, hpVsx,
-    note0, note1, note2, note3,
+    note0, note1, note2, note3, note4, note5,
     amount, bass, treble, xfeed,
     match, mono, bypass, renderBypass,
     curve, curveHint, gainOut, limiting, credits,
     tipMatch, tipRender, tipXfeed, tipAmount, tipBass, tipTreble,
     legCorr, legRaw, legLive, bandSub, bandLow, bandMid, bandHigh,
     target, tHarman, tStudio, tipHarman, tipStudio, measuredBy, overEar, inEar, live,
+    moreModels, moreSub, moreTip,
     count
 };
 
@@ -38,6 +39,12 @@ inline const char* tr (int lang, S key)
         { u8"Sense correcció: només crossfeed, mono i els ajustos de greus i aguts.",
           u8"Sin corrección: solo crossfeed, mono y los ajustes de graves y agudos.",
           u8"No correction: only crossfeed, mono and the bass/treble trims." },
+        { u8"Estàndard d'estudi, mesura d'oratory1990. Comprova que el model coincideix exactament (versió, coixinets).",
+          u8"Estándar de estudio, medición de oratory1990. Comprueba que el modelo coincide exactamente (versión, almohadillas).",
+          u8"Studio standard, measured by oratory1990. Check the model matches exactly (version, earpads)." },
+        { u8"K141 Monitor antic de 600 Ω, no el MKII de 55 Ω. Mesura de DIY-Audio-Heaven amb coixinets de vellut: corba aproximada.",
+          u8"K141 Monitor antiguo de 600 Ω, no el MKII de 55 Ω. Medición de DIY-Audio-Heaven con almohadillas de terciopelo: curva aproximada.",
+          u8"Old 600 Ω K141 Monitor, not the 55 Ω MKII. Measured by DIY-Audio-Heaven with velour pads: approximate curve." },
 
         { u8"Correcció", u8"Corrección", u8"Correction" },
         { u8"Greus", u8"Graves", u8"Bass" },
@@ -55,7 +62,7 @@ inline const char* tr (int lang, S key)
           u8"orange = what Orella applies · grey = how the headphones sound uncorrected" },
         { u8"Sortida", u8"Salida", u8"Output" },
         { u8"LIMITANT", u8"LIMITANDO", u8"LIMITING" },
-        { u8"Corbes: AutoEQ · mesures d'oratory1990 i Rtings", u8"Curvas: AutoEQ · mediciones de oratory1990 y Rtings", u8"Curves: AutoEQ · measurements by oratory1990 and Rtings" },
+        { u8"Corbes: AutoEQ · mesures d'oratory1990, Rtings i DIY-Audio-Heaven · 22 auriculars", u8"Curvas: AutoEQ · mediciones de oratory1990, Rtings y DIY-Audio-Heaven · 22 auriculares", u8"Curves: AutoEQ · measurements by oratory1990, Rtings and DIY-Audio-Heaven · 22 headphones" },
 
         { u8"Iguala la sonoritat amb i sense Orella, perquè el volum no t'enganyi en fer bypass",
           u8"Iguala la sonoridad con y sin Orella, para que el volumen no te engañe al hacer bypass",
@@ -97,6 +104,11 @@ inline const char* tr (int lang, S key)
         { u8"De diadema", u8"De diadema", u8"Over-ear" },
         { u8"De botó", u8"De botón", u8"In-ear" },
         { u8"EN DIRECTE", u8"EN DIRECTO", u8"LIVE" },
+        { u8"Més models", u8"Más modelos", u8"More models" },
+        { u8"Estàndards d'estudi", u8"Estándares de estudio", u8"Studio standards" },
+        { u8"Tria un auricular estàndard d'estudi (Sony, Beyerdynamic, AKG, Sennheiser…)",
+          u8"Elige un auricular estándar de estudio (Sony, Beyerdynamic, AKG, Sennheiser…)",
+          u8"Pick a studio-standard headphone (Sony, Beyerdynamic, AKG, Sennheiser…)" },
     };
     return t[(int) key][juce::jlimit (0, 2, lang)];
 }

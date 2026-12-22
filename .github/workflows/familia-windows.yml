@@ -17,7 +17,7 @@ jobs:
         include:
           - { key: volta, dir: Volta, target: Volta, product: "Volta", show: "Volta", ver: "1.2.0", id: "{{E92081A0-A568-54E0-B449-349F8145C56C}", extra: "-DJUCE_DIR=@WS@/JUCE" }
           - { key: fusta, dir: Fusta, target: Fusta, product: "Fusta", show: "Fusta", ver: "3.0.0", id: "{{F91A1A8D-AC63-5082-A41C-FF4476E60780}", extra: "" }
-          - { key: orella, dir: Orella, target: Orella, product: "Orella", show: "Orella", ver: "1.1.0", id: "{{7CB780D6-49DA-5245-A3D5-D2C02EB14596}", extra: "" }
+          - { key: orella, dir: Orella, target: Orella, product: "Orella", show: "Orella", ver: "1.2.0", id: "{{7CB780D6-49DA-5245-A3D5-D2C02EB14596}", extra: "" }
           - { key: abismo, dir: Abismo, target: Abismo, product: "Abismo", show: "Abismo", ver: "1.0.0", id: "{{70788166-A2CB-5DE7-AC02-ECF3FB86412C}", extra: "-DJUCE_PATH=@WS@/JUCE" }
           - { key: genet, dir: Genet, target: Genet, product: "Genet", show: "Genet", ver: "1.2.0", id: "{{68EED8A1-29EA-5F2D-8583-314F065B373D}", extra: "" }
           - { key: mastercheck, dir: MasterCheck, target: MasterCheck, product: "Master Check", show: "Master Check", ver: "1.0.0", id: "{{0053365F-38B3-5E09-B43F-7DE5F067D5B1}", extra: "" }

@@ -20,6 +20,20 @@ int main()
         for (int f : { 30, 60, 100, 200, 500, 1000, 2000, 4000, 8000, 12000 })
             std::printf ("   %5d Hz %+5.1f dB\n", f, responseDb (s, f));
     }
+    // 1b) 1.2: estàndards d'estudi — el marge calculat ha de coincidir amb el preamp d'AutoEQ
+    {
+        const double pre[] = { -5.8, -4.1, -5.1, -6.4, -6.7, -4.6, -3.1, -6.3, -6.1, -6.2, -6.5, -5.6, -6.1, -5.8, -6.2, -6.7, -6.5, -5.8, -10.2 };
+        const int n = (int) headphones().size() - kFirstExtra;
+        CHECK (n == 19, "nombre d'estàndards %d", n);
+        for (int k = 0; k < n && k < 19; ++k)
+        {
+            Settings s; s.headphone = kFirstExtra + k;
+            const double g = outputGainDb (s, false);
+            std::printf ("%-28s marge %.2f dB (AutoEQ %.1f)\n", headphones()[(size_t) s.headphone].name, g, pre[k]);
+            CHECK (std::abs (g - pre[k]) < 0.8, "marge estàndard %d", k);
+        }
+        CHECK (headphones()[(size_t) kNoneIndex].numBands == 0, "Cap a l'índex 3");
+    }
     // 2) Cap correcció → resposta plana
     { Settings s; s.headphone = 3; CHECK (std::abs (responseDb (s, 1000)) < 1e-6, "cap"); }
     // 3) Quantitat 0 → plana
@@ -50,7 +64,7 @@ int main()
 
     // 5) Motor: estable, sense NaN, el limitador no deixa passar res per damunt de 0 dBFS
     for (double fs : { 44100.0, 48000.0, 96000.0, 192000.0 })
-    for (int h = 0; h < 4; ++h)
+    for (int h = 0; h < (int) headphones().size(); ++h)
     {
         Engine e; e.prepare (fs);
         Settings s; s.headphone = h; s.bassDb = 6; s.trebleDb = 6;

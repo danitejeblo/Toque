@@ -1,6 +1,6 @@
-ChampinAudio Orella 1.1 — correcció d'auriculars per mesclar
+ChampinAudio Orella 1.2 — correcció d'auriculars per mesclar
 
-INSTAL·LACIÓ: obre Orella-1.1.0.dmg i copia Orella.component a ~/Library/Audio/Plug-Ins/Components (i Orella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
+INSTAL·LACIÓ: obre Orella-1.2.0.dmg i copia Orella.component a ~/Library/Audio/Plug-Ins/Components (i Orella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
 A Logic: Audio Units > ChampinAudio > Orella. Posa'l a la SORTIDA ESTÈREO (Stereo Out),
 l'últim de la cadena, després del limitador.
 
@@ -16,6 +16,12 @@ AURICULARS
 - Sony WF-C700N — mesura de Rtings. Bluetooth: per mesclar sí, per gravar no (latència).
   Fes-los servir sempre amb el mateix mode de cancel·lació de soroll.
 - Cap — sense correcció (només crossfeed, mono, greus i aguts).
+- Més models (nou a la 1.2) — 19 auriculars estàndard d'estudi, en un menú per marques:
+  Sony MDR-7506, MDR-MV1 · Beyerdynamic DT 770 Pro, DT 880, DT 990 Pro, DT 700 Pro X ·
+  Audio-Technica ATH-M50x · Sennheiser HD 600, HD 650 · AKG K240 Studio, K271 MKII, K371,
+  K702, K712, K141 Monitor (600 Ω, l'antic) · Neumann NDH 20 · Austrian Audio Hi-X55, Hi-X65 ·
+  Shure SRH840. Tots mesurats per oratory1990 (corbes AutoEQ), menys el K141 Monitor. Comprova que el teu model és exactament
+  aquest (versió, impedància, coixinets): un altre model o uns coixinets gastats canvien la corba.
 
 CONTROLS
 - Correcció: quant de la corba s'aplica (100 % = completa). Prova un 70–80 % si et sona estrany al principi.
@@ -43,3 +49,14 @@ NOVETATS DE LA 1.1
   Estudi és més pla i honest per mesclar.
 - Interfície nova: clara, amb targetes per triar l'auricular.
 - Fonts: DM Serif Display i Fira Sans (llicència OFL, vegeu Resources/FONTS-LLICENCIA.txt).
+
+
+NOVETATS DE LA 1.2
+- 19 auriculars nous: 18 estàndards d'estudi i l'AKG K141 Monitor antic (targeta «Més models», amb menú per marques).
+  Les sessions i presets antics continuen igual: els tres auriculars propis i «Cap» no han canviat de lloc.
+- Correcció: canviar l'objectiu (Harman / Estudi) ara s'aplica a l'instant al so
+  (abans, a vegades no es notava fins que movies un altre control).
+- AKG K141 Monitor (600 Ω, l'antic): mesura de DIY-Audio-Heaven amb coixinets de vellut,
+  passada a filtres amb el mètode d'AutoEQ. És aproximada i el realç de greus està limitat a +10 dB.
+- AKG K141 MKII / K141 Studio (55 Ω): encara no hi són. No n'hi ha cap mesura pública;
+  porten un altaveu diferent (Varimotion), així que la corba de l'antic no els serveix.

@@ -24,9 +24,12 @@ struct Headphone
     int numBands;
     std::array<Band, kMaxBands> bands;
     bool inEar = false;    // els de botó tenen un altre objectiu (Harman in-ear 2019)
+    const char* brand = ""; // marca (per al menú «Més models»); buit = auricular propi
 };
 
-// Presets paramètrics d'AutoEQ (10 filtres, objectiu Harman)
+// Presets paramètrics d'AutoEQ (10 filtres, objectiu Harman over-ear 2018 / in-ear 2019)
+constexpr int kNoneIndex = 3;     // «Cap»
+constexpr int kFirstExtra = 4;    // primer dels estàndards d'estudi
 inline const std::vector<Headphone>& headphones()
 {
     using F = FType;
@@ -66,6 +69,220 @@ inline const std::vector<Headphone>& headphones()
             { F::Peak,      3992, -0.6, 3.63 },
             { F::Peak,      5588,  0.9, 4.62 } }}, true },
         { "-", "", 3, 0, {} },
+        // ---- 1.2: estàndards d'estudi (índex 4 en endavant; «Cap» es queda a l'índex 3
+        //      perquè les sessions i presets antics continuïn apuntant al mateix auricular)
+        { "Sony MDR-7506", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,  10.3, 0.70 },
+            { F::Peak,       5435,  -3.8, 0.90 },
+            { F::Peak,        847,   1.9, 0.70 },
+            { F::Peak,        230,   3.7, 2.08 },
+            { F::Peak,         48,  -9.5, 0.52 },
+            { F::HighShelf, 10000,   3.8, 0.70 },
+            { F::Peak,       7530,  -1.4, 3.26 },
+            { F::Peak,       2916,  -1.9, 5.57 },
+            { F::Peak,       3748,   2.6, 5.91 },
+            { F::Peak,       4456,  -1.6, 6.00 } }}, false, "Sony" },
+        { "Sony MDR-MV1", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   9.7, 0.70 },
+            { F::Peak,         46,  -9.2, 0.37 },
+            { F::Peak,       1722,   2.8, 0.95 },
+            { F::Peak,       4643,   9.2, 1.99 },
+            { F::Peak,       5779,  -9.2, 1.50 },
+            { F::HighShelf, 10000,  -2.2, 0.70 },
+            { F::Peak,        705,   0.8, 2.45 },
+            { F::Peak,        242,  -0.7, 2.04 },
+            { F::Peak,        128,   0.5, 2.09 },
+            { F::Peak,       2955,  -0.9, 4.58 } }}, false, "Sony" },
+        { "Beyerdynamic DT 770 Pro", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,  -3.0, 0.70 },
+            { F::Peak,       6430,  -4.2, 0.97 },
+            { F::Peak,       3684,   6.8, 2.88 },
+            { F::Peak,        213,   3.5, 2.46 },
+            { F::Peak,        139,  -3.9, 4.92 },
+            { F::HighShelf, 10000,  -5.4, 0.70 },
+            { F::Peak,         93,   3.5, 3.00 },
+            { F::Peak,       9561,   2.3, 1.86 },
+            { F::Peak,         45,  -1.3, 1.74 },
+            { F::Peak,        119,  -2.1, 5.83 } }}, false, "Beyerdynamic" },
+        { "Beyerdynamic DT 880", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   7.4, 0.70 },
+            { F::Peak,        112,  -3.4, 0.30 },
+            { F::Peak,       1320,   2.1, 0.54 },
+            { F::Peak,       5760,  -6.1, 4.97 },
+            { F::Peak,       4480,   3.9, 4.24 },
+            { F::HighShelf, 10000,  -3.1, 0.70 },
+            { F::Peak,        480,   0.5, 2.40 },
+            { F::Peak,        234,  -0.4, 2.41 },
+            { F::Peak,        940,  -0.6, 4.04 },
+            { F::Peak,       2939,  -0.5, 4.92 } }}, false, "Beyerdynamic" },
+        { "Beyerdynamic DT 990 Pro", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,  10.1, 0.70 },
+            { F::Peak,        541,   3.1, 0.52 },
+            { F::Peak,         64,  -7.4, 0.38 },
+            { F::Peak,       7731,  -4.6, 1.06 },
+            { F::Peak,        640,   0.6, 2.47 },
+            { F::HighShelf, 10000,  -9.8, 0.70 },
+            { F::Peak,       7136,   3.1, 2.08 },
+            { F::Peak,       5897,  -4.8, 5.30 },
+            { F::Peak,       4193,   1.1, 1.51 },
+            { F::Peak,       9436,   2.7, 3.53 } }}, false, "Beyerdynamic" },
+        { "Beyerdynamic DT 700 Pro X", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   1.0, 0.70 },
+            { F::Peak,        131,  -4.1, 1.24 },
+            { F::Peak,       2692,  -2.6, 0.37 },
+            { F::Peak,        265,   4.2, 1.71 },
+            { F::Peak,       3557,   6.8, 2.70 },
+            { F::HighShelf, 10000,  -0.2, 0.70 },
+            { F::Peak,       5709,  -2.0, 3.38 },
+            { F::Peak,         62,   1.5, 3.47 },
+            { F::Peak,         88,  -0.8, 3.25 },
+            { F::Peak,       4028,   1.4, 5.91 } }}, false, "Beyerdynamic" },
+        { "Audio-Technica ATH-M50x", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   0.6, 0.70 },
+            { F::Peak,        156,  -5.2, 0.73 },
+            { F::Peak,        326,   5.3, 1.59 },
+            { F::Peak,       7077,   2.8, 2.22 },
+            { F::Peak,       3483,   2.1, 5.82 },
+            { F::HighShelf, 10000,  -4.1, 0.70 },
+            { F::Peak,         45,  -1.1, 1.90 },
+            { F::Peak,         66,   1.4, 3.59 },
+            { F::Peak,        787,  -0.5, 1.79 },
+            { F::Peak,       1640,   0.9, 3.41 } }}, false, "Audio-Technica" },
+        { "Sennheiser HD 600", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   6.5, 0.70 },
+            { F::Peak,        125,  -2.7, 0.55 },
+            { F::Peak,       8445,   3.3, 1.61 },
+            { F::Peak,        522,   0.7, 1.02 },
+            { F::Peak,       1298,  -1.2, 2.14 },
+            { F::HighShelf, 10000,  -3.1, 0.70 },
+            { F::Peak,       3158,  -1.8, 3.67 },
+            { F::Peak,       2166,   0.9, 3.32 },
+            { F::Peak,       6639,   2.2, 5.82 },
+            { F::Peak,       5433,  -1.2, 5.70 } }}, false, "Sennheiser" },
+        { "Sennheiser HD 650", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   6.4, 0.70 },
+            { F::Peak,       8800,   5.1, 1.42 },
+            { F::Peak,        118,  -3.1, 0.50 },
+            { F::Peak,         37,   0.7, 3.96 },
+            { F::Peak,       3169,  -1.7, 3.89 },
+            { F::HighShelf, 10000,  -2.1, 0.70 },
+            { F::Peak,       1227,  -1.2, 2.53 },
+            { F::Peak,       2055,   1.2, 3.23 },
+            { F::Peak,        587,   0.4, 1.19 },
+            { F::Peak,       5332,  -1.1, 5.75 } }}, false, "Sennheiser" },
+        { "AKG K240 Studio", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   6.3, 0.70 },
+            { F::Peak,        204,  -3.2, 0.33 },
+            { F::Peak,       4207,   5.2, 3.07 },
+            { F::Peak,       1585,   5.4, 3.15 },
+            { F::Peak,         75,   2.9, 1.48 },
+            { F::HighShelf, 10000,   1.8, 0.70 },
+            { F::Peak,       6459,  -2.3, 2.56 },
+            { F::Peak,       5428,   2.7, 3.81 },
+            { F::Peak,       2689,  -1.7, 4.63 },
+            { F::Peak,       9322,  -2.0, 2.55 } }}, false, "AKG" },
+        { "AKG K271 MKII", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   6.2, 0.70 },
+            { F::Peak,        812,  -3.2, 0.18 },
+            { F::Peak,       4439,   8.0, 1.08 },
+            { F::Peak,        145,   6.6, 1.69 },
+            { F::Peak,       8134,  -4.5, 0.99 },
+            { F::HighShelf, 10000,   2.3, 0.70 },
+            { F::Peak,       1771,  -3.4, 2.92 },
+            { F::Peak,        830,   3.3, 2.86 },
+            { F::Peak,       2453,   2.0, 2.96 },
+            { F::Peak,        650,  -2.9, 5.06 } }}, false, "AKG" },
+        { "AKG K371", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,  -2.7, 0.70 },
+            { F::Peak,        182,  -2.3, 1.23 },
+            { F::Peak,       4038,   5.0, 3.60 },
+            { F::Peak,         67,   3.1, 1.41 },
+            { F::Peak,       1066,  -0.8, 2.57 },
+            { F::HighShelf, 10000,   2.4, 0.70 },
+            { F::Peak,       5564,  -1.6, 3.89 },
+            { F::Peak,       4232,   0.9, 5.03 },
+            { F::Peak,        524,   0.3, 1.66 },
+            { F::Peak,       2048,   0.5, 4.67 } }}, false, "AKG" },
+        { "AKG K702", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   7.1, 0.70 },
+            { F::Peak,        119,  -2.7, 0.23 },
+            { F::Peak,       9459,   3.2, 3.19 },
+            { F::Peak,        730,   3.2, 1.22 },
+            { F::Peak,       2241,  -3.5, 3.80 },
+            { F::HighShelf, 10000,  -1.7, 0.70 },
+            { F::Peak,       3721,   3.4, 2.02 },
+            { F::Peak,       5483,  -4.7, 4.79 },
+            { F::Peak,       2633,  -2.0, 5.29 },
+            { F::Peak,         56,  -0.6, 2.62 } }}, false, "AKG" },
+        { "AKG K712", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   6.9, 0.70 },
+            { F::Peak,        143,  -3.6, 0.23 },
+            { F::Peak,       1217,   5.0, 1.43 },
+            { F::Peak,       3049,   4.8, 3.18 },
+            { F::Peak,       2178,  -3.4, 3.30 },
+            { F::HighShelf, 10000,  -0.3, 0.70 },
+            { F::Peak,       5868,  -2.6, 5.87 },
+            { F::Peak,         67,  -0.6, 1.75 },
+            { F::Peak,        157,   0.9, 1.87 },
+            { F::Peak,        243,  -0.5, 2.27 } }}, false, "AKG" },
+        { "Neumann NDH 20", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,  -2.7, 0.70 },
+            { F::Peak,        194,  -3.7, 0.86 },
+            { F::Peak,       2307,   6.0, 1.68 },
+            { F::Peak,       3430,  -4.7, 2.52 },
+            { F::Peak,       1753,   2.5, 2.42 },
+            { F::HighShelf, 10000,   3.0, 0.70 },
+            { F::Peak,        797,  -0.8, 1.69 },
+            { F::Peak,         83,   1.2, 3.07 },
+            { F::Peak,         40,  -0.6, 1.43 },
+            { F::Peak,       7033,   2.7, 5.90 } }}, false, "Neumann" },
+        { "Austrian Audio Hi-X55", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   1.6, 0.70 },
+            { F::Peak,        138,  -7.0, 1.32 },
+            { F::Peak,       2373,   7.7, 1.17 },
+            { F::Peak,       1284,  -7.8, 2.01 },
+            { F::Peak,         53,   2.7, 0.80 },
+            { F::HighShelf, 10000,  -0.9, 0.70 },
+            { F::Peak,        472,   2.6, 1.22 },
+            { F::Peak,        234,  -1.7, 2.33 },
+            { F::Peak,        946,  -1.7, 3.22 },
+            { F::Peak,       6612,  -1.8, 6.00 } }}, false, "Austrian Audio" },
+        { "Austrian Audio Hi-X65", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   5.4, 0.70 },
+            { F::Peak,        236,  -2.4, 0.53 },
+            { F::Peak,       1659,   6.9, 1.76 },
+            { F::Peak,        592,  -1.5, 1.17 },
+            { F::Peak,       5982,  -4.0, 3.16 },
+            { F::HighShelf, 10000,  -1.5, 0.70 },
+            { F::Peak,       3426,   2.9, 5.91 },
+            { F::Peak,       2858,  -1.9, 5.45 },
+            { F::Peak,       4145,  -1.5, 6.00 },
+            { F::Peak,         54,  -0.2, 1.78 } }}, false, "Austrian Audio" },
+        { "Shure SRH840", "oratory1990", 4, 10, {{
+            { F::LowShelf,    105,   6.2, 0.70 },
+            { F::Peak,        107,  -8.3, 0.80 },
+            { F::Peak,        279,   2.9, 0.36 },
+            { F::Peak,         58,   2.4, 4.17 },
+            { F::Peak,       5991,  -1.8, 2.60 },
+            { F::HighShelf, 10000,  -2.0, 0.70 },
+            { F::Peak,       1946,  -0.7, 2.63 },
+            { F::Peak,         39,  -0.4, 3.26 },
+            { F::Peak,        261,   0.6, 3.14 },
+            { F::Peak,        332,  -0.8, 4.70 } }}, false, "Shure" },
+        // AKG K141 Monitor antic (600 ohm), no el MKII de 55 ohm. Mesura de DIY-Audio-Heaven (Solderdude,
+        // coixinets de vellut, corba ja compensada a "pla percebut"), digitalitzada i ajustada a 10 filtres
+        // amb el mateix mètode que AutoEQ; realç de greus limitat a +10 dB. Aproximada.
+        { "AKG K141 Monitor (600 ohm)", "DIY-Audio-Heaven", 5, 10, {{
+            { F::LowShelf,    105,  10.2, 0.70 },
+            { F::Peak,         64,   1.8, 2.59 },
+            { F::Peak,        135,  -1.6, 1.00 },
+            { F::Peak,        450,  -2.8, 0.62 },
+            { F::Peak,        778,  -2.3, 1.98 },
+            { F::Peak,       1334,   3.3, 0.74 },
+            { F::Peak,       2065,   1.7, 3.93 },
+            { F::Peak,       5303,   3.4, 2.90 },
+            { F::Peak,       7194,  -2.5, 4.00 },
+            { F::HighShelf, 10000,   3.8, 0.70 } }}, false, "AKG" },
     };
     return list;
 }
@@ -261,7 +478,8 @@ public:
     void setSettings (const Settings& s, bool levelMatch)
     {
         if (! dirty && s.headphone == cur.headphone && s.amount == cur.amount
-            && s.bassDb == cur.bassDb && s.trebleDb == cur.trebleDb && levelMatch == curMatch)
+            && s.bassDb == cur.bassDb && s.trebleDb == cur.trebleDb && s.target == cur.target
+            && levelMatch == curMatch)
             return;
         cur = s; curMatch = levelMatch; dirty = false;
         const auto st = stagesFor (s);

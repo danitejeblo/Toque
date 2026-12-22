@@ -161,22 +161,23 @@ void OrellaLook::drawButtonText (Graphics& g, juce::TextButton& b, bool, bool)
 }
 
 // ===================================================================== Targetes d'auricular
+// 1.2: cinc targetes. Les quatre primeres són els auriculars propis i «Cap» (índexs 0–3);
+// la cinquena, «Més models», obre un menú per marques amb els estàndards d'estudi (índex 4…).
 HeadphoneCards::HeadphoneCards (juce::RangedAudioParameter& p)
     : att (p, [this] (float v) { selected = (int) std::lround (v); repaint(); })
 {
     att.sendInitialUpdate();
 }
 
-juce::Rectangle<float> HeadphoneCards::cardRect (int i) const
+juce::Rectangle<float> HeadphoneCards::cardRect (int slot) const
 {
-    const int n = (int) headphones().size();
-    const float gap = 12.f, w = (getWidth() - gap * (n - 1)) / (float) n;
-    return { i * (w + gap), 0.f, w, (float) getHeight() };
+    const float gap = 12.f, w = (getWidth() - gap * (kSlots - 1)) / (float) kSlots;
+    return { slot * (w + gap), 0.f, w, (float) getHeight() };
 }
 
 int HeadphoneCards::hit (juce::Point<float> p) const
 {
-    for (int i = 0; i < (int) headphones().size(); ++i) if (cardRect (i).contains (p)) return i;
+    for (int i = 0; i < kSlots; ++i) if (cardRect (i).contains (p)) return i;
     return -1;
 }
 
@@ -185,48 +186,114 @@ void HeadphoneCards::mouseExit (const juce::MouseEvent&)    { hover = -1; repain
 void HeadphoneCards::mouseUp (const juce::MouseEvent& e)
 {
     const int h = hit (e.position);
-    if (h >= 0) { att.setValueAsCompleteGesture ((float) h); selected = h; repaint(); }
+    if (h < 0) return;
+    if (h < kMoreSlot) { choose (h); return; }
+    showMenu();
+}
+
+void HeadphoneCards::choose (int index)
+{
+    att.setValueAsCompleteGesture ((float) index);
+    selected = index;
+    repaint();
+}
+
+void HeadphoneCards::showMenu()
+{
+    const auto& list = headphones();
+    juce::PopupMenu menu;
+    juce::StringArray brands; // per ordre d'aparició, encara que un model nou quedi al final de la llista
+    for (int i = kFirstExtra; i < (int) list.size(); ++i) brands.addIfNotAlreadyThere (list[(size_t) i].brand);
+    for (const auto& brand : brands)
+    {
+        juce::PopupMenu sub;
+        bool hasSel = false;
+        for (int i = kFirstExtra; i < (int) list.size(); ++i)
+            if (brand == list[(size_t) i].brand) { sub.addItem (i + 1, modelName (i), true, i == selected); hasSel |= i == selected; }
+        menu.addSubMenu (brand, sub, true, nullptr, hasSel);
+    }
+    juce::Component::SafePointer<HeadphoneCards> safe (this);
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
+                            .withTargetScreenArea (localAreaToGlobal (cardRect (kMoreSlot).toNearestInt()))
+                            .withMinimumWidth (220),
+                        [safe] (int r) { if (safe != nullptr && r > 0) safe->choose (r - 1); });
+}
+
+juce::String HeadphoneCards::modelName (int index)
+{
+    const auto& hp = headphones()[(size_t) index];
+    const juce::String name (hp.name), brand (hp.brand);
+    if (brand.isNotEmpty() && name.startsWith (brand + " ")) return name.fromFirstOccurrenceOf (brand + " ", false, false);
+    return name;
 }
 
 void HeadphoneCards::paint (Graphics& g)
 {
     const auto& list = headphones();
-    for (int i = 0; i < (int) list.size(); ++i)
+    const int selSlot = selected >= kFirstExtra ? kMoreSlot : selected;
+    for (int slot = 0; slot < kSlots; ++slot)
     {
-        auto r = cardRect (i).reduced (0.5f);
-        const bool sel = i == selected, hov = i == hover;
+        auto r = cardRect (slot).reduced (0.5f);
+        const bool sel = slot == selSlot, hov = slot == hover;
         { juce::Path sh; sh.addRoundedRectangle (r, 14.f); juce::DropShadow (col::shadow.withAlpha (sel ? 0.16f : 0.07f), sel ? 18 : 12, { 0, 4 }).drawForPath (g, sh); }
         g.setColour (sel ? col::selFill : (hov ? col::hovFill : col::card));
         g.fillRoundedRectangle (r, 14.f);
         g.setColour (sel ? col::accent : col::line);
         g.drawRoundedRectangle (r, 14.f, sel ? 2.f : 1.f);
 
-        const auto& hp = list[(size_t) i];
-        const bool none = hp.numBands == 0;
-        const int kind = none ? 2 : (hp.inEar ? 1 : 0);
-        auto icon = juce::Rectangle<float> (r.getX() + 14, r.getY() + 14, 46, r.getHeight() - 28);
-        g.setColour (sel ? col::accent.withAlpha (0.10f) : col::bg);
-        g.fillEllipse (juce::Rectangle<float> (50, 50).withCentre (icon.getCentre()));
-        drawHeadphone (g, icon.reduced (8.f), kind, sel ? col::accent : (none ? col::dim : col::ink));
+        const bool more = slot == kMoreSlot;
+        const int idx = more ? (selected >= kFirstExtra ? selected : -1) : slot;
+        const bool none = ! more && list[(size_t) slot].numBands == 0;
+        const int kind = none ? 2 : (idx >= 0 && list[(size_t) idx].inEar ? 1 : 0);
 
-        auto t = r.withTrimmedLeft (72).reduced (6, 14);
-        juce::String name = hp.name;
-        if (i == 1) name = "Slate VSX";
-        if (none) name = trS (lang, S::hpNone).upToFirstOccurrenceOf (" (", false, false);
-        g.setColour (col::ink);
-        g.setFont (fonts::ui (14.5f, true));
-        g.drawFittedText (name, t.removeFromTop (38).toNearestInt(), juce::Justification::bottomLeft, 2, 0.9f);
-        t.removeFromTop (4);
-        g.setColour (col::dim);
-        g.setFont (fonts::ui (11.5f));
-        if (! none)
+        auto icon = juce::Rectangle<float> (r.getX() + 10, r.getY() + 14, 38, r.getHeight() - 28);
+        g.setColour (sel ? col::accent.withAlpha (0.10f) : col::bg);
+        g.fillEllipse (juce::Rectangle<float> (40, 40).withCentre (icon.getCentre()));
+        drawHeadphone (g, icon.reduced (7.f), kind, sel ? col::accent : (none || (more && idx < 0) ? col::dim : col::ink));
+
+        auto t = r.withTrimmedLeft (54).reduced (4, 14);
+        juce::String name, line1, line2;
+        if (more && idx < 0)
         {
-            g.drawText (trS (lang, hp.inEar ? S::inEar : S::overEar), t.removeFromTop (15), juce::Justification::topLeft);
-            g.drawText (trS (lang, S::measuredBy) + " " + hp.source, t.removeFromTop (15), juce::Justification::topLeft);
+            name  = trS (lang, S::moreModels);
+            line1 = trS (lang, S::moreSub);
+            line2 = juce::String ((int) list.size() - kFirstExtra) + (lang == 2 ? " models" : (lang == 1 ? " modelos" : " models"));
+        }
+        else if (more)
+        {
+            name  = modelName (idx);
+            line1 = list[(size_t) idx].brand;
+            line2 = trS (lang, S::measuredBy) + " " + list[(size_t) idx].source;
+        }
+        else if (none)
+        {
+            name = trS (lang, S::hpNone).upToFirstOccurrenceOf (" (", false, false);
+            auto sub = trS (lang, S::hpNone).fromFirstOccurrenceOf ("(", false, false).upToFirstOccurrenceOf (")", false, false);
+            line1 = sub.substring (0, 1).toUpperCase() + sub.substring (1);
         }
         else
-            { auto sub = trS (lang, S::hpNone).fromFirstOccurrenceOf ("(", false, false).upToFirstOccurrenceOf (")", false, false);
-              g.drawText (sub.substring (0, 1).toUpperCase() + sub.substring (1), t.removeFromTop (15), juce::Justification::topLeft); }
+        {
+            const auto& hp = list[(size_t) slot];
+            name = slot == 1 ? juce::String ("Slate VSX") : juce::String (hp.name);
+            line1 = trS (lang, hp.inEar ? S::inEar : S::overEar);
+            line2 = trS (lang, S::measuredBy) + " " + hp.source;
+        }
+        g.setColour (col::ink);
+        g.setFont (fonts::ui (14.f, true));
+        g.drawFittedText (name, t.removeFromTop (38).toNearestInt(), juce::Justification::bottomLeft, 2, 0.85f);
+        t.removeFromTop (4);
+        g.setColour (col::dim);
+        g.setFont (fonts::ui (11.f));
+        if (line1.isNotEmpty()) g.drawFittedText (line1, t.removeFromTop (15).toNearestInt(), juce::Justification::topLeft, 1, 0.75f);
+        if (line2.isNotEmpty()) g.drawFittedText (line2, t.removeFromTop (15).toNearestInt(), juce::Justification::topLeft, 1, 0.75f);
+
+        if (more)
+        {   // fletxa del menú
+            const juce::Point<float> c (r.getRight() - 16, r.getBottom() - 16);
+            juce::Path ch; ch.startNewSubPath (c.x - 4, c.y - 2); ch.lineTo (c.x, c.y + 2); ch.lineTo (c.x + 4, c.y - 2);
+            g.setColour (sel || hov ? col::accent : col::dim);
+            g.strokePath (ch, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        }
         if (sel)
         {
             const juce::Point<float> c (r.getRight() - 16, r.getY() + 16);
