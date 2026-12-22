@@ -42,11 +42,11 @@ jobs:
         run: |
           WS=$(pwd -W)
           EXTRA="${{ matrix.extra }}"; EXTRA="${EXTRA//@WS@/$WS}"
-          cmake -S "JUCE/${{ matrix.dir }}" -B "build/${{ matrix.key }}" -A x64 -DCMAKE_CXX_FLAGS_INIT="/utf-8 /D_USE_MATH_DEFINES /DNOMINMAX" $EXTRA
+          cmake -S "JUCE/${{ matrix.dir }}" -B "build/${{ matrix.key }}" -A x64 -DCMAKE_CXX_FLAGS_INIT="-utf-8 -D_USE_MATH_DEFINES -DNOMINMAX" $EXTRA
 
       - name: Compilar VST3
         shell: bash
-        run: cmake --build "build/${{ matrix.key }}" --config Release --target "${{ matrix.target }}_VST3" -- /m /v:minimal
+        run: cmake --build "build/${{ matrix.key }}" --config Release --target "${{ matrix.target }}_VST3" -- -m -v:minimal
 
       - name: Recollir el VST3
         shell: bash
