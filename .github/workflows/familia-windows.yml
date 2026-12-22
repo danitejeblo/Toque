@@ -62,7 +62,7 @@ jobs:
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
           $src = "..\vst3\${{ matrix.key }}\${{ matrix.product }}.vst3"
-          & $iscc "/DName=${{ matrix.show }}" "/DProduct=${{ matrix.product }}" "/DVer=${{ matrix.ver }}" "/DId=${{ matrix.id }}" "/DSrc=$src" installer\plugin.iss
+          & $iscc "/DPName=${{ matrix.show }}" "/DPProduct=${{ matrix.product }}" "/DPVer=${{ matrix.ver }}" "/DPId=${{ matrix.id }}" "/DPSrc=$src" installer\plugin.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - uses: actions/upload-artifact@v4
