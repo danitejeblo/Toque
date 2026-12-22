@@ -28,6 +28,8 @@ jobs:
           - { key: paella, dir: Paella, target: Paella, product: "Paella", show: "Paella", ver: "1.0.1", id: "{{6741E477-6A3C-5C9D-BA64-4A717D203814}", extra: "" }
           - { key: blau, dir: Blau, target: Blau, product: "Blau", show: "Blau", ver: "1.0.0", id: "{{8B07BFDD-5C84-5929-9C14-8B358CF72D7F}", extra: "" }
           - { key: mascleta, dir: Mascleta, target: Mascleta, product: "Mascleta", show: "Mascletà", ver: "1.0.0", id: "{{E33A8443-0FBC-5756-B28B-BE4E42B3E2C5}", extra: "" }
+          - { key: pinca, dir: Pinca, target: Pinca, product: "Pinca", show: "Pinça", ver: "1.0.0", id: "{{24D27CF4-421C-54F0-8FA6-48F3786479EC}", extra: "" }
+          - { key: mocadors, dir: Mocadors, target: Mocadors, product: "Mocadors", show: "Mocadors", ver: "1.0.0", id: "{{61123312-1152-5AD1-9BC0-D243F0B9EDB7}", extra: "" }
     steps:
       - uses: actions/checkout@v4
 

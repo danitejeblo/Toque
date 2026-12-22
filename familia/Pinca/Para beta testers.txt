@@ -1,0 +1,53 @@
+CHAMPINAUDIO PINÇA — PARA BETA TESTERS
+========================================
+
+QUÉ ENVIAR: (según su ordenador)
+- Mac:     «Pinca-1.0.0.dmg»
+- Windows: «ChampinAudio-Pinça-1.0.0-Windows.exe»
+
+QUÉ ES
+Compresor con carácter. «Pinza» dice cuánto aprieta y «Mano» cómo: Suave (VCA amable), Opto (lento y musical),
+FET (rápido y con mordida) y Bus (pegamento para la mezcla). «Color» añade saturación y «Mezcla» permite compresión en paralelo.
+
+DÓNDE PONERLO: Inserto en voces, bajo, batería, guitarras, o en el bus de mezcla.
+
+CÓMO SE USA
+La ventana es igual en toda la familia ChampinAudio: arriba el nombre, los presets y A/B;
+en medio, el dibujo que muestra qué hace con el sonido; abajo, los cuatro controles principales.
+«Más», abajo en el centro, abre el panel completo con todos los ajustes.
+
+IDIOMA
+La portada está en catalán, castellano e inglés (CA · ES · EN, arriba a la derecha).
+
+COMPATIBILIDAD
+- Mac: AU y VST3. Macs Intel y Apple Silicon (M1, M2, M3…).
+- Windows: VST3 (Windows 10 u 11 de 64 bits).
+
+CÓMO INSTALARLO
+1. EN MAC: Abre el DMG y haz doble clic en «Instal·la Pinça.pkg». Sigue el instalador: pide la contraseña del Mac
+   y deja los plugins en la carpeta del sistema (para todos los programas).
+   Si macOS dice que no se puede abrir: Ajustes del Sistema → Privacidad y seguridad,
+   baja hasta el final y pulsa «Abrir igualmente». Vuelve a intentarlo.
+   EN WINDOWS: ejecuta el instalador .exe. Si aparece «Windows protegió su PC»,
+   pulsa «Más información» → «Ejecutar de todas formas». Se instala en la carpeta VST3 del sistema.
+2. Abre tu programa (DAW). La primera vez revisa los plugins nuevos (puede tardar un poco).
+   - Programas con Audio Units (Logic, GarageBand, Digital Performer, Luna…):
+     búscalo en la lista de Audio Units, en «ChampinAudio».
+   - Programas con VST3 (Ableton Live, Cubase, Nuendo, Reaper, Studio One, Bitwig,
+     FL Studio, Cakewalk/Sonar…): búscalo en la lista de efectos o instrumentos como «Pinça».
+   - Si no aparece: en los ajustes de plug-ins de tu programa, vuelve a escanear.
+     (En Ableton, activa antes «Usar carpeta de sistema VST3».)
+   - Pro Tools NO es compatible (necesitaría el formato AAX).
+
+QUÉ PROBAR
+- Prueba las cuatro manos con el mismo ajuste: ¿se nota la diferencia?
+- Con «Ganancia automática» activa el volumen debería mantenerse más o menos igual al apretar.
+- Presets: Voz que no se escapa, Batería aplastada, Pegamento de bus, Radio de la abuela…
+- ¿Algún bombeo o distorsión que no esperabas?
+
+CÓMO MANDARME LO QUE ENCUENTRES
+- Qué hacías, qué esperabas y qué pasó (si puedes, una captura o un audio corto).
+- Tu Mac (Intel o Apple M1/M2/M3…), versión de macOS y programa que usas (Logic, Ableton, Nuendo…) y su versión.
+- Si el programa se cuelga o el plugin no aparece, dímelo enseguida.
+
+¡Gracias por probarlo! — Dani · ChampinAudio Devices

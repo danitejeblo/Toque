@@ -1,0 +1,14 @@
+ChampinAudio Mocadors 1.0 — multibanda de quatre mocadors
+
+INSTAL·LACIÓ: obre el DMG i fes doble clic a «Instal·la Mocadors.pkg».
+A Logic: Audio Units > ChampinAudio > Mocadors.
+
+QUÈ FA
+Parteix el so en quatre bandes (greus, mitjos, presència i aire) amb filtres Linkwitz-Riley:
+amb tot a zero, la suma surt plana. Cada banda té el seu compressor.
+  Força          estreny totes les bandes.
+  Domar greus    compressor més fort només als greus.
+  Sibilants      desesser a la banda d'aire.
+  Mescla         barreja amb el so sense comprimir (en fase).
+A «Més»: per banda, quant estreny, pes (volum) i Solo; els tres creuaments; guany automàtic i sortida.
+El mocador que més estreny surt de l'altre color.

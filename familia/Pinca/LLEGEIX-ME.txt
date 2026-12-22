@@ -1,0 +1,13 @@
+ChampinAudio Pinça 1.0 — compressor amb caràcter
+
+INSTAL·LACIÓ: obre el DMG i fes doble clic a «Instal·la Pinça.pkg».
+A Logic: Audio Units > ChampinAudio > Pinca.
+
+QUÈ FA
+  Pinça      quant estreny (llindar i ràtio alhora). A 0 no comprimeix.
+  Mà         com estreny: Suau (VCA de genoll ample), Opto (lent, de dues etapes),
+             FET (ràpid i amb mossegada) i Bus (cola amb alliberament automàtic).
+  Color      saturació; el volum es manté.
+  Mescla     compressió en paral·lel (a 100 %, tot comprimit).
+A «Més»: força (ràtio), atac, alliberament, filtre de la cadena lateral (perquè el bombo no faci bombejar),
+enllaç estèreo, guany automàtic i volum de sortida.

@@ -7,7 +7,7 @@
 
 namespace champin
 {
-enum class LiveStyle { volta, orella, abismo, genet, mirall, master, toque, veu, traca, bacalla, paella, blau, mascleta };
+enum class LiveStyle { volta, orella, abismo, genet, mirall, master, toque, veu, traca, bacalla, paella, blau, mascleta, pinca, mocadors };
 
 // Un knob de la portada: o bé un paràmetre de l'APVTS (id), o bé valors propis (get/set)
 struct CardKnob
@@ -147,6 +147,17 @@ public:
                 g.setColour (ink.withAlpha (0.25f)); g.strokePath (p2, juce::PathStrokeType (w * 0.8f));
                 g.setColour (a2); g.strokePath (hiStep, juce::PathStrokeType (w * 0.9f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
                 g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                break;
+            case LiveStyle::pinca:
+                g.setColour (ink.withAlpha (0.22f)); g.strokePath (p2, juce::PathStrokeType (w * 0.8f));
+                g.setColour (a2); g.strokePath (hiStep, juce::PathStrokeType (w * 1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.6f, juce::PathStrokeType::mitered, juce::PathStrokeType::rounded));
+                break;
+            case LiveStyle::mocadors:
+                g.setColour (ink.withAlpha (0.55f)); g.strokePath (p2, juce::PathStrokeType (w * 1.0f, juce::PathStrokeType::curved));
+                g.setColour (a1.withAlpha (0.16f)); g.fillPath (p1);
+                g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                if (! hiStep.isEmpty()) { g.setColour (a2.withAlpha (0.25f)); g.fillPath (hiStep); g.setColour (a2); g.strokePath (hiStep, juce::PathStrokeType (w * 1.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded)); }
                 break;
         }
     }
@@ -371,6 +382,72 @@ private:
                     }
                     // la metxa que puja fins a l'esclat
                     p2.startNewSubPath (cx, baseY - H * 0.06f); p2.lineTo (cx, cy2 + R * 0.35f);
+                }
+                break;
+            }
+            case LiveStyle::pinca:   // la pinça que s'estreny amb la reducció, i la història de la reducció
+            {
+                // level = reducció actual (0..1); series = història (0..1)
+                const float gr = juce::jlimit (0.0f, 1.0f, level);
+                const float px = x0 + W * 0.22f, py = cy;               // pivot (la molla)
+                const float L = juce::jmin (W * 0.2f, H * 0.9f);
+                const float jawOpen = H * (0.30f * (1.0f - gr) + 0.015f), tailOpen = H * (0.10f + 0.16f * gr);
+                for (int sgn = -1; sgn <= 1; sgn += 2)
+                {
+                    const float jx = px + L, jy = py + sgn * jawOpen;
+                    const float tx = px - L * 0.6f, ty = py - sgn * tailOpen * -1.0f;
+                    p1.startNewSubPath (tx, ty); p1.lineTo (px, py + sgn * H * 0.05f); p1.lineTo (jx, jy);
+                    p1.startNewSubPath (jx, jy); p1.lineTo (jx - L * 0.14f, jy - sgn * H * 0.035f);
+                }
+                // la molla
+                const float rs = H * 0.07f;
+                p1.addEllipse (px - rs, py - rs, 2 * rs, 2 * rs);
+                // la corda on penja
+                p2.startNewSubPath (x0, y0 + H * 0.08f); p2.lineTo (x0 + W * 0.45f, y0 + H * 0.08f);
+                p2.startNewSubPath (px + L * 0.6f, y0 + H * 0.08f); p2.lineTo (px + L * 0.6f, py - H * 0.06f);
+                // història de la reducció (cap avall = més pinça)
+                const float hx = x0 + W * 0.50f, hw = W * 0.48f, top = y0 + H * 0.12f, bot = y0 + H * 0.92f;
+                p2.startNewSubPath (hx, top); p2.lineTo (hx + hw, top);
+                for (int k = 1; k <= 3; ++k) { const float yy = top + (bot - top) * k / 4.0f; p2.startNewSubPath (hx, yy); p2.lineTo (hx + hw, yy); }
+                const int n = series.empty() ? 64 : (int) series.size();
+                for (int i = 0; i < n; ++i)
+                {
+                    const float v = series.empty() ? 0.25f + 0.2f * std::sin (i * 0.3f + phase) : juce::jlimit (0.0f, 1.0f, series[(size_t) i]);
+                    const float xx = hx + hw * i / (float) juce::jmax (1, n - 1), yy = top + (bot - top) * v;
+                    if (i == 0) hiStep.startNewSubPath (xx, yy); else hiStep.lineTo (xx, yy);
+                }
+                break;
+            }
+            case LiveStyle::mocadors: // la corda i quatre mocadors, cada un una banda
+            {
+                const float ropeY = y0 + H * 0.12f;
+                auto rope = [&] (float x) { const float t = (x - x0) / W; return ropeY + H * 0.10f * 4.0f * t * (1.0f - t); };
+                for (int i = 0; i <= 80; ++i) { const float x = x0 + W * i / 80.0f; if (i == 0) p2.startNewSubPath (x, rope (x)); else p2.lineTo (x, rope (x)); }
+                const int nb = 4; const float slot = W / nb, mw = slot * 0.66f;
+                for (int b2 = 0; b2 < nb; ++b2)
+                {
+                    const float lvB = series.size() >= (size_t) nb ? juce::jlimit (0.0f, 1.0f, series[(size_t) b2]) : 0.5f + 0.3f * std::sin (phase + b2);
+                    const float cx = x0 + slot * (b2 + 0.5f), lx = cx - mw * 0.5f, rx = cx + mw * 0.5f;
+                    const float yl = rope (lx), yr = rope (rx);
+                    const float len = H * (0.30f + 0.50f * lvB);
+                    const float sway = std::sin (phase * 1.3f + b2 * 1.7f) * mw * 0.08f * (0.4f + lvB);
+                    juce::Path m;
+                    m.startNewSubPath (lx, yl); m.lineTo (rx, yr);
+                    m.quadraticTo (rx + sway * 0.5f, yr + len * 0.55f, rx + sway, yr + len * 0.9f);
+                    // la vora de baix fa ones
+                    const float bx0 = rx + sway, bx1 = lx + sway, by = yr + len * 0.9f;
+                    for (int k = 1; k <= 6; ++k)
+                    {
+                        const float t = k / 6.0f, xx = bx0 + (bx1 - bx0) * t;
+                        const float yy = by + std::sin (t * juce::MathConstants<float>::pi * 3 + phase * 2 + b2) * H * 0.025f + (k == 3 ? H * 0.04f : 0);
+                        m.lineTo (xx, yy);
+                    }
+                    m.quadraticTo (lx + sway * 0.5f, yl + len * 0.55f, lx, yl);
+                    m.closeSubPath();
+                    // pinces petites a la corda
+                    p2.startNewSubPath (lx + mw * 0.1f, yl - H * 0.03f); p2.lineTo (lx + mw * 0.1f, yl + H * 0.04f);
+                    p2.startNewSubPath (rx - mw * 0.1f, yr - H * 0.03f); p2.lineTo (rx - mw * 0.1f, yr + H * 0.04f);
+                    (b2 == step ? hiStep : p1).addPath (m);
                 }
                 break;
             }

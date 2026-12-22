@@ -1,0 +1,54 @@
+CHAMPINAUDIO MOCADORS — PARA BETA TESTERS
+========================================
+
+QUÉ ENVIAR: (según su ordenador)
+- Mac:     «Mocadors-1.0.0.dmg»
+- Windows: «ChampinAudio-Mocadors-1.0.0-Windows.exe»
+
+QUÉ ES
+Compresor multibanda de cuatro bandas (graves, medios, presencia y aire), dibujadas como pañuelos tendidos.
+«Fuerza» aprieta todas las bandas, «Domar graves» controla el bajo que baila, «Sibilantes» quita las eses y «Mezcla» lo combina con el original.
+En «Más» cada banda tiene su cantidad, su peso (volumen) y un botón Solo, y se pueden mover los tres cruces.
+
+DÓNDE PONERLO: Inserto en voces, bajo o guitarras, o en el bus de mezcla/máster.
+
+CÓMO SE USA
+La ventana es igual en toda la familia ChampinAudio: arriba el nombre, los presets y A/B;
+en medio, el dibujo que muestra qué hace con el sonido; abajo, los cuatro controles principales.
+«Más», abajo en el centro, abre el panel completo con todos los ajustes.
+
+IDIOMA
+La portada está en catalán, castellano e inglés (CA · ES · EN, arriba a la derecha).
+
+COMPATIBILIDAD
+- Mac: AU y VST3. Macs Intel y Apple Silicon (M1, M2, M3…).
+- Windows: VST3 (Windows 10 u 11 de 64 bits).
+
+CÓMO INSTALARLO
+1. EN MAC: Abre el DMG y haz doble clic en «Instal·la Mocadors.pkg». Sigue el instalador: pide la contraseña del Mac
+   y deja los plugins en la carpeta del sistema (para todos los programas).
+   Si macOS dice que no se puede abrir: Ajustes del Sistema → Privacidad y seguridad,
+   baja hasta el final y pulsa «Abrir igualmente». Vuelve a intentarlo.
+   EN WINDOWS: ejecuta el instalador .exe. Si aparece «Windows protegió su PC»,
+   pulsa «Más información» → «Ejecutar de todas formas». Se instala en la carpeta VST3 del sistema.
+2. Abre tu programa (DAW). La primera vez revisa los plugins nuevos (puede tardar un poco).
+   - Programas con Audio Units (Logic, GarageBand, Digital Performer, Luna…):
+     búscalo en la lista de Audio Units, en «ChampinAudio».
+   - Programas con VST3 (Ableton Live, Cubase, Nuendo, Reaper, Studio One, Bitwig,
+     FL Studio, Cakewalk/Sonar…): búscalo en la lista de efectos o instrumentos como «Mocadors».
+   - Si no aparece: en los ajustes de plug-ins de tu programa, vuelve a escanear.
+     (En Ableton, activa antes «Usar carpeta de sistema VST3».)
+   - Pro Tools NO es compatible (necesitaría el formato AAX).
+
+QUÉ PROBAR
+- Con todo a cero tiene que sonar igual que sin el plugin.
+- Prueba «Sibilantes» en una voz con eses fuertes y «Domar graves» en un bajo o una mezcla.
+- Usa Solo en cada banda para oír qué hay dentro.
+- Presets: Mezcla que respira, Voz sin eses, Máster de fiesta, Radio AM…
+
+CÓMO MANDARME LO QUE ENCUENTRES
+- Qué hacías, qué esperabas y qué pasó (si puedes, una captura o un audio corto).
+- Tu Mac (Intel o Apple M1/M2/M3…), versión de macOS y programa que usas (Logic, Ableton, Nuendo…) y su versión.
+- Si el programa se cuelga o el plugin no aparece, dímelo enseguida.
+
+¡Gracias por probarlo! — Dani · ChampinAudio Devices

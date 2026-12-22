@@ -47,6 +47,12 @@ namespace palettes
     // Mascletà: paper de coet, pólvora vermella i or de les espurnes
     inline Palette mascleta() { Palette p; p.bg = juce::Colour (0xfffff1e2); p.ink = juce::Colour (0xff2a140c); p.accent = juce::Colour (0xffe8401c); p.accent2 = juce::Colour (0xffe9a80b);
                               p.line = juce::Colour (0x262a140c); p.chip = juce::Colour (0xffffffff); p.stage = juce::Colour (0x99ffffff); p.knob = juce::Colour (0xffffffff); p.onAccent = juce::Colour (0xffffffff); return p; }
+    // Pinça: verd de pinça de fusta i taronja de molla
+    inline Palette pinca() { Palette p; p.bg = juce::Colour (0xffeef2e6); p.ink = juce::Colour (0xff17251c); p.accent = juce::Colour (0xff2f8a57); p.accent2 = juce::Colour (0xffe2643a);
+                              p.line = juce::Colour (0x2417251c); p.chip = juce::Colour (0xffffffff); p.stage = juce::Colour (0x99ffffff); p.knob = juce::Colour (0xffffffff); p.onAccent = juce::Colour (0xffffffff); return p; }
+    // Mocadors: morat de mocador de festa i turquesa
+    inline Palette mocadors() { Palette p; p.bg = juce::Colour (0xfff3eef9); p.ink = juce::Colour (0xff221a35); p.accent = juce::Colour (0xff7340cf); p.accent2 = juce::Colour (0xff17a594);
+                              p.line = juce::Colour (0x24221a35); p.chip = juce::Colour (0xffffffff); p.stage = juce::Colour (0x99ffffff); p.knob = juce::Colour (0xffffffff); p.onAccent = juce::Colour (0xffffffff); return p; }
     // Bacallà, panell complet («Més»): la versió de dia, clara
     inline Palette bacallaDia() { Palette p; p.bg = juce::Colour (0xfff3f1e4); p.ink = juce::Colour (0xff1a1830); p.accent = juce::Colour (0xff6f9a00); p.accent2 = juce::Colour (0xffd9a400);
                               p.line = juce::Colour (0x241a1830); p.chip = juce::Colour (0xffffffff); p.stage = juce::Colour (0xfffbfaf3); p.knob = juce::Colour (0xffffffff); p.onAccent = juce::Colour (0xffffffff); return p; }
@@ -75,6 +81,15 @@ inline juce::Font ui (float h, bool bold = false)
 enum class Lang { ca = 0, es = 1, en = 2 };
 struct Tr { const char* ca; const char* es; const char* en; };
 inline juce::String tr (const Tr& t, Lang l) { return juce::String::fromUTF8 (l == Lang::ca ? t.ca : l == Lang::es ? t.es : t.en); }
+// majúscules que també giren els accents (toUpperCase no ho fa amb tots)
+inline juce::String upperAll (const juce::String& t)
+{
+    auto u = t.toUpperCase();
+    const char* lo[] = { "\xc3\xa0", "\xc3\xa8", "\xc3\xa9", "\xc3\xad", "\xc3\xaf", "\xc3\xb2", "\xc3\xb3", "\xc3\xba", "\xc3\xbc", "\xc3\xa7", "\xc3\xb1", "\xc3\xa1" };
+    const char* up[] = { "\xc3\x80", "\xc3\x88", "\xc3\x89", "\xc3\x8d", "\xc3\x8f", "\xc3\x92", "\xc3\x93", "\xc3\x9a", "\xc3\x9c", "\xc3\x87", "\xc3\x91", "\xc3\x81" };
+    for (int i = 0; i < 12; ++i) u = u.replace (juce::String::fromUTF8 (lo[i]), juce::String::fromUTF8 (up[i]));
+    return u;
+}
 
 // ------------------------------------------------------------------ aparença
 // carrega les fonts integrades una sola vegada (DM Serif Display per al nom, Fira Sans per al text)

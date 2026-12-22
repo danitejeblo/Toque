@@ -76,5 +76,17 @@
   "show": "Mascletà",
   "product": "Mascleta",
   "src": "..\\vst3\\mascleta\\Mascleta.vst3"
+ },
+ {
+  "key": "pinca",
+  "show": "Pinça",
+  "product": "Pinca",
+  "src": "..\\vst3\\pinca\\Pinca.vst3"
+ },
+ {
+  "key": "mocadors",
+  "show": "Mocadors",
+  "product": "Mocadors",
+  "src": "..\\vst3\\mocadors\\Mocadors.vst3"
  }
 ]

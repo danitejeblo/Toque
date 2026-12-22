@@ -66,7 +66,7 @@ public:
             g.setColour (pal.line); g.drawRoundedRectangle (c.reduced (0.5f), 12.0f, 1.0f);
             g.setColour (pal.accent); g.fillEllipse (c.getX() + 16, c.getY() + 18, 7, 7);
             g.setColour (pal.ink); g.setFont (ui (14.0f, true).withExtraKerningFactor (0.12f));
-            g.drawText (tr (groups[gi].title, L).toUpperCase(), (int) c.getX() + 30, (int) c.getY() + 10, (int) c.getWidth() - 140, 24, juce::Justification::centredLeft);
+            g.drawText (upperAll (tr (groups[gi].title, L)), (int) c.getX() + 30, (int) c.getY() + 10, (int) c.getWidth() - 140, 24, juce::Justification::centredLeft);
         }
         g.setColour (pal.ink.withAlpha (0.8f)); g.setFont (ui (12.5f));
         for (auto& it : items)
