@@ -12,6 +12,8 @@ public:
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     using AudioProcessor::processBlock;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    using AudioProcessor::processBlockBypassed;
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
@@ -43,5 +45,6 @@ private:
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     std::vector<std::atomic<float>*> raw;
     std::atomic<float> hist[64] {}; std::atomic<int> histPos { 0 }; int histAcc = 0; float histMin = 0; double fs = 48000;
+    float bypD[2][pinca::Engine::latency()] {}; int bypP = 0;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PincaProcessor)
 };

@@ -186,7 +186,7 @@ struct Brou
         const double mix = clampd (s.mix * h.brouMix, 0, 1);
         const double aC  = coef (s.attackMs * h.attackMul * 1.0e-3, fs);
         const double rC  = coef (s.releaseMs * 1.0e-3, fs);
-        const double fR  = coef (0.100, fs), sA = coef (0.400, fs), sR = coef (1.200, fs);
+        const double fR  = coef (0.600, fs), sA = coef (0.400, fs), sR = coef (1.200, fs);
         double maxGr = 0;
         for (int i = 0; i < n; ++i)
         {
@@ -261,7 +261,7 @@ struct Color
         }
         const double soc = clampd (s.soc * h.h, 0, 1);
         const double saf = clampd (s.safra * h.h, 0, 1);
-        const double wSoc = soc;
+        const double wSoc = 0.5 * std::pow (soc, 1.75);   // de fàbrica ~4 % d'harmònic, amb més recorregut a dalt
         const double wSaf = saf;
         double act = 0;
         float* ch[2] { l, r };
@@ -396,7 +396,8 @@ struct Limiter
     std::array<double, kMax> box {}; double boxSum = 0; int boxPos = 0;
     std::array<float, kMax> dl {}, dr {}; int dPos = 0, dLen = 0;
     long long idx = 0;
-    double grel = 1, prevPeak = 0;
+    double grel = 1, gslow = 1, prevPeak = 0;
+    int hold = 0;
     double grAvg = 0, avgCoef = 0;
     double grNow = 0;
 
@@ -411,18 +412,21 @@ struct Limiter
     void reset()
     {
         tp.reset(); qHead = qTail = 0; box.fill (1.0); boxSum = L; boxPos = 0;
-        dl.fill (0); dr.fill (0); dPos = 0; idx = 0; grel = 1; prevPeak = 0; grAvg = 0; grNow = 0;
+        dl.fill (0); dr.fill (0); dPos = 0; idx = 0; grel = 1; gslow = 1; hold = 0; prevPeak = 0; grAvg = 0; grNow = 0;
     }
     int latency() const { return dLen; }
 
     double process (float* l, float* r, int n, const Settings& s)
     {
-        const double ceil = dbToGain (s.ceilingDb - 0.12);
+        const double ceil = dbToGain (s.ceilingDb - 0.30);
         const double ceilHard = dbToGain (s.ceilingDb);
         const double pre = dbToGain (s.empentaDb);
         double relSec = s.releaseMs * 1.0e-3;
-        if (s.autoRelease) relSec = 0.08 + 0.5 * clampd (grAvg / 6.0, 0, 1);
+        if (s.autoRelease) relSec = 0.03;                      // ràpida: pics curts
         const double relC = std::exp (-1.0 / (relSec * fs));
+        const double slowA = std::exp (-1.0 / (0.1 * fs));
+        const double slowR = std::exp (-1.0 / ((0.3 + 0.5 * clampd (grAvg / 6.0, 0, 1)) * fs));   // lenta: reducció sostinguda
+        const int holdLen = (int) (0.010 * fs);
         double maxGr = 0;
         for (int i = 0; i < n; ++i)
         {
@@ -438,10 +442,14 @@ struct Limiter
             const double smin = gq[(size_t) qHead];
 
             // release (l'atac és instantani: ja el fa la mitjana)
-            grel = smin < grel ? smin : smin + (grel - smin) * relC;
+            if (smin <= grel) { grel = smin; hold = s.autoRelease ? holdLen : 0; }
+            else if (hold > 0) --hold;                  // aguanta mig cicle de greu: menys distorsió
+            else grel = smin + (grel - smin) * relC;
+            gslow = smin + (gslow - smin) * (smin < gslow ? slowA : slowR);
+            const double gr2 = s.autoRelease ? std::min (grel, gslow) : grel;
 
             // mitjana mòbil de longitud L
-            boxSum += grel - box[(size_t) boxPos]; box[(size_t) boxPos] = grel; boxPos = (boxPos + 1) % L;
+            boxSum += gr2 - box[(size_t) boxPos]; box[(size_t) boxPos] = gr2; boxPos = (boxPos + 1) % L;
             const double g = std::min (1.0, boxSum / L);
 
             // retard de l'àudio

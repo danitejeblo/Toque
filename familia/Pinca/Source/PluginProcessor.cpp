@@ -57,6 +57,9 @@ void PincaProcessor::prepareToPlay (double sampleRate, int)
 {
     fs = sampleRate;
     engine.prepare (sampleRate);
+    setLatencySamples (pinca::Engine::latency());   // el sobremostreig del color
+    for (auto& d : bypD) for (auto& v : d) v = 0;
+    bypP = 0;
 }
 
 void PincaProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -74,6 +77,23 @@ void PincaProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
         hist[p].store (juce::jlimit (0.0f, 1.0f, -histMin / 24.0f));
         histPos.store ((p + 1) % 64);
         histAcc = 0; histMin = 0;
+    }
+}
+
+// amb el bypass de Logic també cal el mateix retard
+void PincaProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    constexpr int D = pinca::Engine::latency();
+    const int n = buffer.getNumSamples(), nch = juce::jmin (2, buffer.getNumChannels());
+    if (getTotalNumInputChannels() == 1 && nch > 1) buffer.copyFrom (1, 0, buffer, 0, 0, n);
+    for (int i = 0; i < n; ++i)
+    {
+        for (int ch = 0; ch < nch; ++ch)
+        {
+            float* x = buffer.getWritePointer (ch);
+            const float v = x[i]; x[i] = bypD[ch][bypP]; bypD[ch][bypP] = v;
+        }
+        bypP = (bypP + 1) % D;
     }
 }
 

@@ -186,55 +186,145 @@ struct Suau
     float maxCut() const { float m = 0; for (float g : gain) m = std::max (m, g); return m; }
 };
 
+// temps i color ajustats mesurant contra un 1176 i un LA-2A (v2.1)
+constexpr float FET_AK = 3.7f;
+constexpr float FET_RK = 4.06f;
+constexpr float FET_SA = 200.0f;
+constexpr float FET_SR = 9.5f;
+constexpr float FET_SH = 0.62f;
+constexpr float FET_CMIN = 0.3f;
+constexpr float OP_THR = -2.0f;
+constexpr float OP_ATT = 0.35f;
+constexpr float OP_REL = 182.0f;
+constexpr float OP_SR = 968.0f;
+constexpr float OP_SH = 0.34f;
+constexpr float OP_RMS = 2.86f;
+constexpr float OP_K3 = 0.2f;
+
+// sobremostreig 4x (FIR lineal) perquè el color no faci aliàsing; sempre afegeix Over4::kDelay mostres
+struct Over4
+{
+    static constexpr int kN = 129, kDelay = 32;   // retard total (pujada + baixada) a la freqüència base
+    float h[kN] {};
+    float in[64] {}, out[256] {};
+    int ip = 0, op = 0;
+    Over4()
+    {
+        auto bessel = [] (double x) { double s = 1, t = 1; for (int k = 1; k < 30; ++k) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; };
+        double sum = 0;
+        for (int i = 0; i < kN; ++i)
+        {
+            const double t = i - (kN - 1) * 0.5, fc = 0.48 / 4.0, r = 2.0 * i / (kN - 1) - 1.0;
+            const double sinc = t == 0 ? 2 * fc : std::sin (2 * 3.14159265358979323846 * fc * t) / (3.14159265358979323846 * t);
+            h[i] = (float) (sinc * bessel (8.0 * std::sqrt (std::max (0.0, 1 - r * r))) / bessel (8.0));
+            sum += h[i];
+        }
+        for (auto& v : h) v = (float) (v / sum);
+    }
+    void reset() { for (auto& v : in) v = 0; for (auto& v : out) v = 0; ip = op = 0; }
+    template <class Fn> float process (float x, Fn&& shape)
+    {
+        in[ip] = x;
+        float result = 0;
+        for (int ph = 0; ph < 4; ++ph)
+        {
+            float u = 0;
+            for (int k = 0; 4 * k + ph < kN; ++k) u += h[4 * k + ph] * in[(ip - k) & 63];
+            out[op] = shape (4.0f * u);
+            if (ph == 0) for (int j = 0; j < kN; ++j) result += h[j] * out[(op - j) & 255];
+            op = (op + 1) & 255;
+        }
+        ip = (ip + 1) & 63;
+        return result;
+    }
+};
+
 struct FetComp
 {
-    float env = 0, gr = 0, sr = 48000;
-    void prepare (float s) { sr = s; env = 0; gr = 0; }
-    void process (float* L, float* R, int n, const Params& p)
+    float fast = 0, slow = 0, gr = 0, sr = 48000;
+    Over4 over[2]; float dry[2][64] {}; int wp = 0;
+    static constexpr int latency() { return Over4::kDelay; }
+    void prepare (float s) { sr = s; fast = slow = gr = 0; wp = 0; for (int c = 0; c < 2; ++c) { over[c].reset(); for (auto& v : dry[c]) v = 0; } }
+    void process (float* L, float* R, int n, const Params& p)   // s'ha de cridar sempre: amb el mòdul apagat només retarda
     {
-        float ca = coefMs (p.fetAtt, sr), cr = coefMs (p.fetRel, sr), knee = 6;
+        const bool on = p.fetOn;
+        // dues etapes, com l'1176: una de ràpida i una de lenta que hi pesa menys
+        float ca = coefMs (p.fetAtt * FET_AK, sr), cr = coefMs (p.fetRel * FET_RK, sr), knee = 6;
+        float sa = coefMs (FET_SA, sr), srl = coefMs (std::min (p.fetRel * FET_SR, 4000.0f), sr);
         float makeup = p.fetMakeup + (p.fetAuto ? -p.fetThr * (1 - 1 / p.fetRatio) * 0.6f : 0.0f);
-        float mk = dbToLin (makeup), drive = 1 + 3 * p.fetColor;
+        const float col = on ? p.fetColor * (FET_CMIN + (1 - FET_CMIN) * p.fetColor) : 0.0f;   // més suau a la meitat baixa
+        float mk = on ? dbToLin (makeup) : 1.0f, drive = 1 + 3 * p.fetColor, mix = on ? p.fetMix : 1.0f;
         for (int i = 0; i < n; ++i)
         {
-            float x = std::max (std::abs (L[i]), std::abs (R[i]));
-            float xd = linToDb (x), over = xd - p.fetThr, want;
-            if (over <= -knee / 2) want = 0;
-            else if (over >= knee / 2) want = over * (1 - 1 / p.fetRatio);
-            else { float t = over + knee / 2; want = (1 - 1 / p.fetRatio) * t * t / (2 * knee); }
-            float c = want > env ? ca : cr; env = want + c * (env - want); gr = env;
-            float g = dbToLin (-env) * mk;
+            float g = 1.0f;
+            if (on)
+            {
+                float x = std::max (std::abs (L[i]), std::abs (R[i]));
+                float xd = linToDb (x), over_ = xd - p.fetThr, want;
+                if (over_ <= -knee / 2) want = 0;
+                else if (over_ >= knee / 2) want = over_ * (1 - 1 / p.fetRatio);
+                else { float t = over_ + knee / 2; want = (1 - 1 / p.fetRatio) * t * t / (2 * knee); }
+                fast = want + (want > fast ? ca : cr) * (fast - want);
+                slow = want + (want > slow ? sa : srl) * (slow - want);
+                gr = std::max (fast, FET_SH * slow);
+                g = dbToLin (-gr) * mk;
+            }
+            else fast = slow = gr = 0;
+            int c = 0;
             for (float* ch : { L, R })
             {
-                float d = ch[i], y = d * g;
-                if (p.fetColor > 0) { float sat = std::tanh (y * drive) / drive + 0.06f * p.fetColor * y * y; y = y + p.fetColor * (sat - y); }
-                ch[i] = d + p.fetMix * (y - d);
+                const float d = ch[i];
+                dry[c][wp] = d;
+                const float y = over[c].process (d * g, [&] (float v)
+                { if (col <= 0) return v; float sat = std::tanh (v * drive) / drive + 0.06f * p.fetColor * v * v; return v + col * (sat - v); });
+                const float dd = dry[c][(wp - Over4::kDelay) & 63];
+                ch[i] = dd + mix * (y - dd);
+                ++c;
             }
+            wp = (wp + 1) & 63;
         }
     }
 };
 
-// Opto: atac de 10 ms i alliberament en dues fases (ràpid i després lent), com un LA-2A
+// Opto: atac curt i alliberament en dues fases (ràpid i després lent), com un LA-2A
 struct OptoComp
 {
-    float env = 0, mem = 0, gr = 0, sr = 48000;
-    void prepare (float s) { sr = s; env = mem = gr = 0; }
+    float fast = 0, slow = 0, ms2 = 0, gr = 0, sr = 48000;
+    Over4 over[2]; float dry[2][64] {}; int wp = 0;
+    static constexpr int latency() { return Over4::kDelay; }
+    void prepare (float s) { sr = s; fast = slow = ms2 = gr = 0; wp = 0; for (int c = 0; c < 2; ++c) { over[c].reset(); for (auto& v : dry[c]) v = 0; } }
     void process (float* L, float* R, int n, const Params& p)
     {
-        float thr = -6 - 34 * p.optoAmt, ratio = p.optoLimit ? 20.0f : 3.0f;
-        float ca = coefMs (10, sr), cmem = coefMs (2000, sr);
-        float makeup = p.optoGain + (p.optoAuto ? (34 * p.optoAmt) * (1 - 1 / ratio) * 0.55f : 0.0f), mk = dbToLin (makeup);
+        const bool on = p.optoOn;
+        float thr = -6 - 34 * p.optoAmt + OP_THR, ratio = p.optoLimit ? 20.0f : 3.0f;
+        float ca = coefMs (OP_ATT, sr), cr = coefMs (OP_REL, sr), sa = coefMs (200, sr), srl = coefMs (OP_SR, sr), rc = coefMs (OP_RMS, sr);
+        float makeup = p.optoGain + (p.optoAuto ? (34 * p.optoAmt) * (1 - 1 / ratio) * 0.55f : 0.0f), mk = on ? dbToLin (makeup) : 1.0f;
+        const float mix = on ? p.optoMix : 1.0f, k3 = on ? OP_K3 : 0.0f;
         for (int i = 0; i < n; ++i)
         {
-            float x = std::max (std::abs (L[i]), std::abs (R[i]));
-            float over = linToDb (x) - thr, want = over > 0 ? over * (1 - 1 / ratio) : 0.0f;
-            mem = want + cmem * (mem - want);
-            float relMs = 60 + 1500 * clampf (mem / 6.0f, 0, 1);
-            float c = want > env ? ca : coefMs (relMs, sr);
-            env = want + c * (env - want); gr = env;
-            float g = dbToLin (-env) * mk;
-            L[i] = L[i] + p.optoMix * (L[i] * g - L[i]);
-            R[i] = R[i] + p.optoMix * (R[i] * g - R[i]);
+            float g = 1.0f;
+            if (on)
+            {
+                float x = std::max (std::abs (L[i]), std::abs (R[i]));
+                ms2 = x * x + rc * (ms2 - x * x);
+                float over_ = 10.0f * std::log10 (ms2 + 1.0e-18f) - thr, want = over_ > 0 ? over_ * (1 - 1 / ratio) : 0.0f;
+                fast = want + (want > fast ? ca : cr) * (fast - want);
+                slow = want + (want > slow ? sa : srl) * (slow - want);
+                gr = std::max (fast, OP_SH * slow);
+                g = dbToLin (-gr) * mk;
+            }
+            else fast = slow = ms2 = gr = 0;
+            int c = 0;
+            for (float* ch : { L, R })
+            {
+                const float d = ch[i];
+                dry[c][wp] = d;
+                const float y = over[c].process (d * g, [&] (float v) { const float z = clampf (v, -1.2f, 1.2f); return v - k3 * z * z * z; });
+                const float dd = dry[c][(wp - Over4::kDelay) & 63];
+                ch[i] = dd + mix * (y - dd);
+                ++c;
+            }
+            wp = (wp + 1) & 63;
         }
     }
 };
@@ -503,9 +593,9 @@ public:
         for (int c = 0; c < 2; ++c) { hp1[c].reset(); hp2[c].reset(); cut1[c].reset(); cut2[c].reset(); }
         gate.prepare (sr); ride.prepare (sr); ds.prepare (sr); su.prepare (sr); fet.prepare (sr); opto.prepare (sr);
         sat.prepare (sr); eq.prepare (sr); dbl.prepare (sr); echo.prepare (sr); space.prepare (sr); lim.prepare (sr); listener.prepare (sr);
-        dryDelay[0].prepare (lim.latency() + 8); dryDelay[1].prepare (lim.latency() + 8);
+        dryDelay[0].prepare (latency() + 8); dryDelay[1].prepare (latency() + 8);
     }
-    int latency() const { return lim.latency(); }
+    int latency() const { return lim.latency() + FetComp::latency() + OptoComp::latency(); }
     std::atomic<bool> listening { false };
     float dryOutL = 0, dryOutR = 0;
     Listener listener;
@@ -538,8 +628,8 @@ public:
         }
         if (p.rideOn) ride.process (L, R, n, p);
         if (p.suOn) { su.process (L, R, n, p); grSu = su.maxCut(); } else grSu = 0;
-        auto runFet  = [&] { if (p.fetOn) { fet.process (L, R, n, p); grFet = fet.gr; } else grFet = 0; };
-        auto runOpto = [&] { if (p.optoOn) { opto.process (L, R, n, p); grOpto = opto.gr; } else grOpto = 0; };
+        auto runFet  = [&] { fet.process (L, R, n, p); grFet = fet.gr; };
+        auto runOpto = [&] { opto.process (L, R, n, p); grOpto = opto.gr; };
         if (p.compOrder == 0) { runFet(); runOpto(); } else { runOpto(); runFet(); }
         if (p.dsOn) { ds.process (L, R, n, p); grDs = ds.red; } else grDs = 0;
         if (p.satOn) sat.process (L, R, n, p);
@@ -557,12 +647,12 @@ public:
         float og = dbToLin (p.outGain);
         for (int i = 0; i < n; ++i) { L[i] *= og; R[i] *= og; }
         lim.process (L, R, n, p.outLim ? p.outCeil : 24.0f); grLim = p.outLim ? lim.gr : 0.0f;
-        // mescla global (paral·lel de tota la cadena); el sec va retardat la latència del limitador
+        // mescla global (paral·lel de tota la cadena); el sec va retardat la latència total
         float pout = 0;
         for (int i = 0; i < n; ++i)
         {
             dryDelay[0].push (dryL[(size_t) i]); dryDelay[1].push (dryR[(size_t) i]);
-            float dl = dryDelay[0].read ((float) lim.latency()), dr = dryDelay[1].read ((float) lim.latency());
+            float dl = dryDelay[0].read ((float) latency()), dr = dryDelay[1].read ((float) latency());
             dryOutL = dl; dryOutR = dr;
             if (! dryOut.empty()) { dryOut[0][(size_t) i] = dl; dryOut[1][(size_t) i] = dr; }
             L[i] = dl + p.outMix * (L[i] - dl); R[i] = dr + p.outMix * (R[i] - dr);
