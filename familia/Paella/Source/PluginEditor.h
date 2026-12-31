@@ -32,10 +32,33 @@ namespace fonts
     juce::Font ui (float h, bool bold = false);
 }
 
+// Paleta de nit: la paella al foc de llenya
+namespace night
+{
+    const juce::Colour bg     { 0xff17100c };
+    const juce::Colour bg2    { 0xff2a1a11 };
+    const juce::Colour card   { 0xff251a13 };
+    const juce::Colour line   { 0xff48342a };
+    const juce::Colour ink    { 0xfffbeedb };
+    const juce::Colour dim    { 0xffb59c85 };
+    const juce::Colour saffron{ 0xffffb52e };
+    const juce::Colour ember  { 0xffff6a1f };
+    const juce::Colour flame  { 0xffff3d14 };
+}
+
+inline champin::Palette nightPalette()
+{
+    champin::Palette p = champin::palettes::paella();
+    p.bg = night::bg; p.ink = night::ink; p.accent = night::saffron; p.accent2 = night::ember;
+    p.line = night::line; p.chip = night::card; p.stage = night::bg2; p.knob = juce::Colour (0xff2e2019);
+    p.onAccent = juce::Colour (0xff231204); p.dark = true;
+    return p;
+}
+
 class PaellaLook : public champin::CardLook
 {
 public:
-    PaellaLook() : champin::CardLook (champin::palettes::paella()) {}
+    PaellaLook() : champin::CardLook (nightPalette()) {}
 };
 
 // Interruptor de 2 o més opcions lligat a un paràmetre de tipus llista
@@ -54,18 +77,20 @@ private:
     juce::Rectangle<float> seg (int i) const;
 };
 
-// La paella vista des de dalt: l'arròs es torra segons el que fa el plugin. La vora és la Cocció.
+// La paella vista des de dalt, al foc: l'arròs es torra segons la Cocció i les flames segueixen la Llenya.
+// Tot el que costa de dibuixar es pinta una vegada en resized(); paint() només col·loca imatges.
 class PaellaView : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     explicit PaellaView (PaellaProcessor& p);
     struct Live
     {
-        float brouGr = 0, limGr = 0, color = 0, soc = 0, saf = 0, heat = 1;
-        bool cremat = false, llimona = false, xorico = false;
+        float brouGr = 0, limGr = 0, color = 0, heat = 1, llenya = 0.45f, punch = 0, lift = 0, level = -100;
+        bool cremat = false, llimona = false, xorico = false, off = false;
     };
     void setLive (const Live& l);
     void paint (juce::Graphics&) override;
+    void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
@@ -73,24 +98,25 @@ public:
     int lang = 0;
     float coccioValue() const { return value; }
 private:
-    struct Grain { float x, y, a, shade; };
-    struct Bit   { float x, y, a; int kind; };
-    std::vector<Grain> grains;
-    std::vector<Bit> bits;
+    struct Spark { float x = 0, y = 0, vx = 0, vy = 0, life = 0; };
     juce::ParameterAttachment att;
     float value = 45.f, dragStart = 45.f;
     bool ringDrag = false;
-    float cook = 0.3f;
+    float cook = 0.45f, fire = 0.45f, kick = 0.f;
     Live live;
     double phase = 0;
+    juce::Random rnd { 1979 };
+    std::array<Spark, 48> sparks {};
+    juce::Image bedImg, panImg, riceImg, toastImg, flameImg, coreImg, steamImg, xoricoImg, lemonImg;
+    juce::Path ringTrack;
 
     juce::Point<float> centre() const;
     float radius() const;
     float angleFor (float v) const;
     float valueForPoint (juce::Point<float>) const;
-    static juce::Colour riceColour (float cook);
-    void drawHandle (juce::Graphics&, juce::Point<float> c, float R, int side, float gr, const juce::String& name);
-    void drawHandleLabel (juce::Graphics&, juce::Point<float> c, float R, int side, float gr, const juce::String& name);
+    void renderImages();
+    void drawFlames (juce::Graphics&, int count, float r0, float len, float width, const juce::Image&, float alpha, float speed, float offset);
+    void drawMeter (juce::Graphics&, float x, float gr, const juce::String& name);
 };
 
 class PaellaEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -106,8 +132,6 @@ private:
     void applyLanguage();
     void setupKnob (juce::Slider&, juce::Label&, double defaultValue);
     void setupLed (juce::TextButton&);
-    void drawCard (juce::Graphics&, juce::Rectangle<int>, S title, S desc);
-    static void drawLogo (juce::Graphics&, juce::Point<float> c, float r);
     void layoutKnobs (juce::Rectangle<int> area, std::initializer_list<juce::Slider*> ks, std::initializer_list<juce::Label*> ls);
     juce::String statusText (juce::Colour& c) const;
 
@@ -115,12 +139,14 @@ private:
     PaellaLook look;
     juce::TooltipWindow tooltip { this, 700 };
     int lang = 0;
+    float nameWidth = 0, punchHold = 0;
+    juce::Rectangle<int> punchArea;
 
     PaellaView pan;
     juce::Slider kCoccio; juce::Label lCoccio;
     juce::ValueTree abOther;
-    juce::Slider kHpf, kTilt, kBrou, kRatio, kAttack, kSc, kMix, kSoc, kSocHz, kSafra, kSafraHz, kWidth, kMono, kEmpenta, kCeiling, kReposar, kOut;
-    juce::Label  lHpf, lTilt, lBrou, lRatio, lAttack, lSc, lMix, lSoc, lSocHz, lSafra, lSafraHz, lWidth, lMono, lEmpenta, lCeiling, lReposar, lOut;
+    juce::Slider kLlenya, kHpf, kTilt, kBrou, kRatio, kAttack, kSc, kMix, kSoc, kSocHz, kSafra, kSafraHz, kWidth, kMono, kEmpenta, kCeiling, kReposar, kOut;
+    juce::Label  lLlenya, lHpf, lTilt, lBrou, lRatio, lAttack, lSc, lMix, lSoc, lSocHz, lSafra, lSafraHz, lWidth, lMono, lEmpenta, lCeiling, lReposar, lOut;
     SegSwitch charSw;
     juce::TextButton autoBtn, diumengeBtn, llimonaBtn, focBtn, tastarBtn;
     juce::ComboBox targetBox, qualityBox;

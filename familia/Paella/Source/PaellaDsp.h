@@ -109,6 +109,7 @@ struct Settings
     double releaseMs = 300;
     bool   autoRelease = true;
     double outDb    = 0;
+    double llenya   = 0.45;   // la màgia: cop, detall i obertura (0 = transparent)
     bool   llimona  = false;
     bool   diumenge = false;
 };
@@ -261,7 +262,7 @@ struct Color
         }
         const double soc = clampd (s.soc * h.h, 0, 1);
         const double saf = clampd (s.safra * h.h, 0, 1);
-        const double wSoc = 0.5 * std::pow (soc, 1.75);   // de fàbrica ~4 % d'harmònic, amb més recorregut a dalt
+        const double wSoc = std::pow (soc, 1.6);   // de fàbrica ~4 % d'harmònic, amb més recorregut a dalt
         const double wSaf = saf;
         double act = 0;
         float* ch[2] { l, r };
@@ -295,6 +296,141 @@ struct Color
             }
         }
         activity = clampd (0.5 * (soc + saf) + act, 0, 1);
+    }
+};
+
+// ============================================================================ La llenya (la màgia)
+// Un sol control amb quatre coses alhora: cop (realça els atacs de cada banda), detall (puja el que
+// queda amagat en mitjos i aguts), obertura (aguts més amples) i un punt de cos i brillantor.
+// Només suma diferències sobre el senyal: amb la llenya a 0 el so passa exactament igual.
+struct Llenya
+{
+    struct Env   // seguidor d'envolupant amb atac i release
+    {
+        double v = 0, a = 0, r = 0;
+        void set (double sr, double atk, double rel) { a = 1.0 - std::exp (-1.0 / (atk * sr)); r = 1.0 - std::exp (-1.0 / (rel * sr)); }
+        double operator() (double x) { v += (x > v ? a : r) * (x - v); return v; }
+    };
+    struct Band
+    {
+        Env fast, slow, now, ref;
+        double g = 1, smooth = 0;
+        double kPunch = 0, maxPunch = 0, maxLift = 0, shelfDb = 0;
+        void reset() { fast.v = slow.v = now.v = ref.v = 0; g = 1; }
+    };
+    double fs = 48000, a1 = 0, a2 = 0;
+    double lpA[2][2] {}, lpB[2][2] {};
+    std::array<Band, 3> band;
+    double punchNow = 0, liftNow = 0;   // dB, per a la interfície
+    double eIn = 0, eOut = 0, eCoef = 0, trim = 1;   // compensació de volum: la llenya no "sona millor" només per sonar més fort
+
+    void prepare (double sr)
+    {
+        fs = sr;
+        a1 = 1.0 - std::exp (-2.0 * kPi * 150.0 / fs);
+        a2 = 1.0 - std::exp (-2.0 * kPi * 3800.0 / fs);
+        eCoef = 1.0 - std::exp (-1.0 / (3.0 * fs));
+        auto setup = [this] (Band& b, double fa, double fr, double sa, double k, double mp, double ml, double sh)
+        {
+            b.fast.set (fs, fa, fr); b.slow.set (fs, sa, fr);
+            b.now.set (fs, 0.005, 0.080); b.ref.set (fs, 0.40, 1.50);
+            b.kPunch = k; b.maxPunch = mp; b.maxLift = ml; b.shelfDb = sh;
+            b.smooth = 1.0 - std::exp (-1.0 / (0.0012 * fs));
+        };
+        setup (band[0], 0.003,  0.120, 0.045, 0.70, 5.0, 0.0, 1.2);   // greu: el bombo
+        setup (band[1], 0.0008, 0.070, 0.025, 0.50, 3.5, 2.5, 0.0);   // mitjos: la caixa, la veu
+        setup (band[2], 0.0004, 0.050, 0.018, 0.45, 3.0, 4.5, 1.6);   // aguts: plats, aire
+        reset();
+    }
+    void reset()
+    {
+        for (auto& c : lpA) c[0] = c[1] = 0;
+        for (auto& c : lpB) c[0] = c[1] = 0;
+        for (auto& b : band) b.reset();
+        punchNow = liftNow = 0; eIn = eOut = 0; trim = 1;
+    }
+    void process (float* l, float* r, int n, const Settings& s)
+    {
+        const double amt = clampd (s.llenya, 0, 1);
+        double maxPunch = 0, maxLift = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            double x[2] { l[i], r ? r[i] : l[i] };
+            double sp[3][2];
+            for (int c = 0; c < 2; ++c)
+            {
+                lpA[c][0] += a1 * (x[c] - lpA[c][0]);      lpA[c][1] += a1 * (lpA[c][0] - lpA[c][1]);
+                lpB[c][0] += a2 * (x[c] - lpB[c][0]);      lpB[c][1] += a2 * (lpB[c][0] - lpB[c][1]);
+                sp[0][c] = lpA[c][1];
+                sp[1][c] = lpB[c][1] - lpA[c][1];
+                sp[2][c] = x[c] - lpB[c][1];
+            }
+            double add[2] { 0, 0 };
+            for (int k = 0; k < 3; ++k)
+            {
+                auto& b = band[(size_t) k];
+                const double mag = std::max (std::abs (sp[k][0]), std::abs (sp[k][1]));
+                const double f = b.fast (mag), sl = b.slow (mag);
+                // cop: quan l'envolupant ràpida avança la lenta, hi ha un atac
+                const double punch = clampd (b.kPunch * (gainToDb (f + 1e-9) - gainToDb (sl + 1e-9)), 0.0, b.maxPunch)
+                                     * clampd ((gainToDb (f + 1e-9) + 55.0) / 10.0, 0.0, 1.0);
+                // detall: el que queda per davall del nivell habitual de la banda puja una mica (mai el soroll de fons)
+                double lift = 0;
+                if (b.maxLift > 0)
+                {
+                    const double now = gainToDb (b.now (mag) + 1e-9), ref = gainToDb (b.ref (mag) + 1e-9);
+                    lift = clampd (0.45 * (ref - 3.0 - now), 0.0, b.maxLift) * clampd ((now + 62.0) / 12.0, 0.0, 1.0);
+                }
+                const double target = dbToGain (amt * (punch + lift + b.shelfDb));
+                b.g += b.smooth * (target - b.g);
+                for (int c = 0; c < 2; ++c) add[c] += (b.g - 1.0) * sp[k][c];
+                maxPunch = std::max (maxPunch, amt * punch);
+                maxLift = std::max (maxLift, amt * lift);
+            }
+            // obertura: els aguts del costat creixen; el centre (bombo, veu) no es toca
+            if (r)
+            {
+                const double side = 0.5 * (sp[2][0] - sp[2][1]) * 0.55 * amt;
+                add[0] += side; add[1] -= side;
+            }
+            const double yl = x[0] + add[0], yr = x[1] + add[1];
+            const double in2 = x[0] * x[0] + x[1] * x[1];
+            if (in2 > 1.0e-6) { eIn += eCoef * (in2 - eIn); eOut += eCoef * (yl * yl + yr * yr - eOut); }
+            if (eOut > 1.0e-9) trim = clampd (std::sqrt (eIn / eOut), 0.6, 1.0);
+            l[i] = (float) (yl * trim);
+            if (r) r[i] = (float) (yr * trim);
+        }
+        punchNow = maxPunch; liftNow = maxLift;
+    }
+};
+
+// ============================================================================ Retall suau abans del limitador
+// Retalla només la punta dels cops perquè el limitador no els aixafi. Antialiàsing per primitiva (ADAA)
+// aplicat només a la diferència: per davall del llindar el senyal no canvia gens.
+struct SoftClip
+{
+    double x1[2] {}, f1[2] {};
+    void reset() { x1[0] = x1[1] = f1[0] = f1[1] = 0; }
+    static double delta (double x, double k, double d)
+    {
+        const double u = std::abs (x) - k;
+        if (u <= 0) return 0;
+        const double v = d * std::tanh (u / d) - u;
+        return x < 0 ? -v : v;
+    }
+    static double prim (double x, double k, double d)
+    {
+        const double u = std::abs (x) - k;
+        if (u <= 0) return 0;
+        const double z = u / d;
+        return d * d * (z + std::log1p (std::exp (-2.0 * z)) - 0.69314718055994531) - 0.5 * u * u;
+    }
+    inline double process (double x, int c, double k, double d)
+    {
+        const double f = prim (x, k, d), dx = x - x1[c];
+        const double y = x + (std::abs (dx) > 1.0e-5 ? (f - f1[c]) / dx : delta (0.5 * (x + x1[c]), k, d));
+        x1[c] = x; f1[c] = f;
+        return y;
     }
 };
 
@@ -399,7 +535,8 @@ struct Limiter
     double grel = 1, gslow = 1, prevPeak = 0;
     int hold = 0;
     double grAvg = 0, avgCoef = 0;
-    double grNow = 0;
+    double grNow = 0, clipNow = 0;
+    SoftClip clip;
 
     void prepare (double sr)
     {
@@ -411,14 +548,14 @@ struct Limiter
     }
     void reset()
     {
-        tp.reset(); qHead = qTail = 0; box.fill (1.0); boxSum = L; boxPos = 0;
+        clip.reset(); clipNow = 0; tp.reset(); qHead = qTail = 0; box.fill (1.0); boxSum = L; boxPos = 0;
         dl.fill (0); dr.fill (0); dPos = 0; idx = 0; grel = 1; gslow = 1; hold = 0; prevPeak = 0; grAvg = 0; grNow = 0;
     }
     int latency() const { return dLen; }
 
     double process (float* l, float* r, int n, const Settings& s)
     {
-        const double ceil = dbToGain (s.ceilingDb - 0.30);
+        const double ceil = dbToGain (s.ceilingDb - 0.30 - 0.55 * clampd (s.llenya, 0, 1));   // amb llenya hi ha més marge entre mostres
         const double ceilHard = dbToGain (s.ceilingDb);
         const double pre = dbToGain (s.empentaDb);
         double relSec = s.releaseMs * 1.0e-3;
@@ -427,10 +564,19 @@ struct Limiter
         const double slowA = std::exp (-1.0 / (0.1 * fs));
         const double slowR = std::exp (-1.0 / ((0.3 + 0.5 * clampd (grAvg / 6.0, 0, 1)) * fs));   // lenta: reducció sostinguda
         const int holdLen = (int) (0.010 * fs);
-        double maxGr = 0;
+        double maxGr = 0, maxClip = 0;
+        const double amt = clampd (s.llenya, 0, 1);
+        const double ck = ceil * (1.0 - 0.22 * amt), cd = std::max (1.0e-6, ceil * 1.05 - ck);
         for (int i = 0; i < n; ++i)
         {
-            const double xl = l[i] * pre, xr = (r ? r[i] : l[i]) * pre;
+            double xl = l[i] * pre, xr = (r ? r[i] : l[i]) * pre;
+            if (amt > 0.001)
+            {
+                const double pl = std::max (std::abs (xl), std::abs (xr));
+                xl = clip.process (xl, 0, ck, cd); xr = clip.process (xr, 1, ck, cd);
+                const double pc = std::max (std::abs (xl), std::abs (xr));
+                if (pl > ck && pc > 0) maxClip = std::max (maxClip, gainToDb (pl / pc));
+            }
             const double pk = tp.push (xl, xr);
             const double peak = std::max (pk, prevPeak); prevPeak = pk;
             const double req = peak > ceil ? ceil / peak : 1.0;
@@ -464,7 +610,7 @@ struct Limiter
             grAvg += avgCoef * (grDb - grAvg);
             ++idx;
         }
-        grNow = maxGr;
+        grNow = maxGr; clipNow = maxClip;
         return maxGr;
     }
 };
@@ -556,7 +702,7 @@ struct Loudness
 struct Engine
 {
     double fs = 48000;
-    Sofregit sofregit; Brou brou; Color color; Width width; Limiter limiter;
+    Sofregit sofregit; Brou brou; Color color; Llenya llenya; Width width; Limiter limiter;
     Loudness inMeter, outMeter;
     TruePeak outTp;
     Biquad llimona;
@@ -567,12 +713,13 @@ struct Engine
 
     // mesures per a la interfície
     std::atomic<float> mBrouGr { 0 }, mLimGr { 0 }, mColor { 0 }, mLufsI { -100 }, mLufsS { -100 }, mTp { -100 }, mDiumenge { 0 };
+    std::atomic<float> mPunch { 0 }, mLift { 0 }, mClip { 0 }, mLevel { -100 };
     double tpHold = 0;
 
     void prepare (double sr, double colorRate)
     {
         fs = sr;
-        sofregit.prepare (sr); brou.prepare (sr); color.prepare (colorRate); width.prepare (sr); limiter.prepare (sr);
+        sofregit.prepare (sr); brou.prepare (sr); color.prepare (colorRate); llenya.prepare (sr); width.prepare (sr); limiter.prepare (sr);
         inMeter.prepare (sr); outMeter.prepare (sr);
         llimona.highShelf (sr, 10000, 0.1, 0.7071);
         reset();
@@ -580,7 +727,7 @@ struct Engine
     void setColorRate (double colorRate) { color.prepare (colorRate); }
     void reset()
     {
-        sofregit.reset(); brou.reset(); color.reset(); width.reset(); limiter.reset();
+        sofregit.reset(); brou.reset(); color.reset(); llenya.reset(); width.reset(); limiter.reset();
         inMeter.reset(); outMeter.reset(); outTp.reset(); llimona.reset();
         diumengeDb = 0; outGainState = 1; tpHold = 0;
     }
@@ -611,8 +758,12 @@ struct Engine
     // Després del sobremostreig: Paella, Al punt, Sortida
     void processPost (float* l, float* r, int n, const Settings& s, bool offline)
     {
+        llenya.process (l, r, n, s);
+        mPunch = (float) llenya.punchNow; mLift = (float) llenya.liftNow;
         width.process (l, r, n, s);
         mLimGr = (float) limiter.process (l, r, n, s);
+
+        mClip = (float) limiter.clipNow;
 
         const double target = dbToGain (s.outDb);
         const double step = (target - outGainState) / std::max (1, n);
@@ -629,6 +780,7 @@ struct Engine
         double pk = 0;
         for (int i = 0; i < n; ++i) pk = std::max (pk, outTp.push (l[i], r ? r[i] : l[i]));
         tpHold = std::max (tpHold, pk);
+        mLevel = (float) gainToDb (pk);
         mLufsI = (float) outMeter.integrated; mLufsS = (float) outMeter.shortTerm; mTp = (float) gainToDb (tpHold);
 
         // Mode Diumenge: iguala la sonoritat de la sortida a la de l'entrada (mai no s'aplica en exportar)

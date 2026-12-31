@@ -88,7 +88,7 @@ private:
 
     std::atomic<float>* p[32] {};
     enum Id { coccio, hpf, tilt, brou, ratio, attack, sc, mix, soc, socHz, socChar, safra, safraHz, width, mono,
-              empenta, ceiling, objectiu, reposar, reposarAuto, out, quality, llimona, diumenge, foc, numIds };
+              empenta, ceiling, objectiu, reposar, reposarAuto, out, quality, llimona, diumenge, foc, llenya, numIds };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PaellaProcessor)
 };

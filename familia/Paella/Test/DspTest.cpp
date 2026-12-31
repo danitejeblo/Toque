@@ -169,6 +169,44 @@ int main()
         check (sec < 6.0, "Temps per processar 60 s (s, 1x; al Mac es molt menys)", sec);
     }
 
+    // 9. La llenya: més cop en un bombo sobre fons, i no embruta un greu sostingut
+    {
+        double ratio[2], h3[2];
+        for (int k = 0; k < 2; ++k)
+        {
+            Llenya ll; ll.prepare (fs); Settings s; s.llenya = k ? 1.0 : 0.0;
+            const size_t N = (size_t) fs * 4; std::vector<float> l (N), r (N);
+            for (size_t i = 0; i < N; ++i)
+            {
+                const double t = i / fs, tk = std::fmod (t, 0.5);
+                l[i] = r[i] = (float) (0.4 * std::sin (2 * kPi * 55 * tk) * std::exp (-tk / 0.08) * std::min (1.0, tk / 0.002)
+                                       + 0.05 * std::sin (2 * kPi * 220 * t));
+            }
+            ll.process (l.data(), r.data(), (int) N, s);
+            double att = 0, body = 0;
+            for (int b = 2; b < 8; ++b)
+            {
+                const size_t at = (size_t) (fs * 0.5 * b);
+                for (size_t i = 0; i < 960; ++i) att += (double) l[at + i] * l[at + i];
+                for (size_t i = 0; i < 960; ++i) body += (double) l[at + 14400 + i] * l[at + 14400 + i];
+            }
+            ratio[k] = 10 * std::log10 (att / body);
+
+            Llenya l2; l2.prepare (fs);
+            for (size_t i = 0; i < N; ++i) l[i] = r[i] = (float) (0.3 * std::sin (2 * kPi * 50 * i / fs));
+            l2.process (l.data(), r.data(), (int) N, s);
+            double re1 = 0, im1 = 0, re3 = 0, im3 = 0;
+            for (size_t i = N - 48000; i < N; ++i)
+            {
+                re1 += l[i] * std::cos (2 * kPi * 50 * i / fs);  im1 += l[i] * std::sin (2 * kPi * 50 * i / fs);
+                re3 += l[i] * std::cos (2 * kPi * 150 * i / fs); im3 += l[i] * std::sin (2 * kPi * 150 * i / fs);
+            }
+            h3[k] = 100 * std::hypot (re3, im3) / std::hypot (re1, im1);
+        }
+        check (ratio[1] - ratio[0] > 2.0, "Llenya al 100 %: el cop guanya (dB sobre el cos)", ratio[1] - ratio[0]);
+        check (h3[1] < 1.0, "Llenya al 100 %: distorsio d'un greu de 50 Hz (%)", h3[1]);
+    }
+
     std::printf ("\n%s\n", failures == 0 ? "Totes les proves han passat." : "HI HA PROVES QUE FALLEN.");
     return failures == 0 ? 0 : 1;
 }

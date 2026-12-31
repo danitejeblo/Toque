@@ -25,7 +25,7 @@ jobs:
           - { key: veu, dir: Veu, target: Veu, product: "Veu", show: "Veu", ver: "2.1.0", id: "{{566750FF-B208-50AE-9224-98CCC048DE71}", extra: "" }
           - { key: traca, dir: Traca, target: Traca, product: "Traca", show: "Traca", ver: "2.0.0", id: "{{BCC07CA9-AE8A-51CD-8327-F01536BE3824}", extra: "" }
           - { key: bacalla, dir: Bacalla, target: Bacalla, product: "Bacalla", show: "Bacallà", ver: "1.0.0", id: "{{CE99AE4A-5AD8-51B3-8409-27A02545DB1F}", extra: "" }
-          - { key: paella, dir: Paella, target: Paella, product: "Paella", show: "Paella", ver: "1.0.2", id: "{{6741E477-6A3C-5C9D-BA64-4A717D203814}", extra: "" }
+          - { key: paella, dir: Paella, target: Paella, product: "Paella", show: "Paella", ver: "1.1.0", id: "{{6741E477-6A3C-5C9D-BA64-4A717D203814}", extra: "" }
           - { key: blau, dir: Blau, target: Blau, product: "Blau", show: "Blau", ver: "1.0.0", id: "{{8B07BFDD-5C84-5929-9C14-8B358CF72D7F}", extra: "" }
           - { key: mascleta, dir: Mascleta, target: Mascleta, product: "Mascleta", show: "Mascletà", ver: "1.0.0", id: "{{E33A8443-0FBC-5756-B28B-BE4E42B3E2C5}", extra: "" }
           - { key: pinca, dir: Pinca, target: Pinca, product: "Pinca", show: "Pinça", ver: "1.0.1", id: "{{24D27CF4-421C-54F0-8FA6-48F3786479EC}", extra: "" }

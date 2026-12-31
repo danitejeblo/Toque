@@ -1,6 +1,6 @@
-ChampinAudio Paella 1.0 — el màster final
+ChampinAudio Paella 1.1 — el màster final
 
-INSTAL·LACIÓ: obre Paella-1.0.1.dmg i copia Paella.component a ~/Library/Audio/Plug-Ins/Components (i Paella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
+INSTAL·LACIÓ: obre Paella-1.1.0.dmg i copia Paella.component a ~/Library/Audio/Plug-Ins/Components (i Paella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
 A Logic: Audio Units > ChampinAudio > Paella. Posa'l a la SORTIDA ESTÈREO (Stereo Out),
 l'últim de la cadena. Si fas servir Master Check, posa'l darrere de Paella.
 
@@ -13,18 +13,26 @@ La cadena va en l'ordre de la recepta:
   3 Socarrat   Saturació NOMÉS al greu (per sota de «Fons»). Cinta = suau; Vàlvula = rodona i càlida.
                No canvia el volum, només el color.
   4 Safrà      Afegeix harmònics als aguts en lloc d'apujar-los: brilla sense fer mal.
+  + LLENYA     La màgia, abans de l'amplada: més cop, més detall i més obertura amb un sol control.
   5 Paella     Amplada estèreo, i el greu per sota de «Greu mono» al centre.
   6 Al punt    Limitador true peak: mai no passa del Sostre (−1 dBTP per a les plataformes).
                Empenta = com de fort. Reposar = release (Auto s'adapta sol).
   7 Sortida    Guany final.
 
-LA PAELLA (a l'esquerra)
-- La VORA és la Cocció: arrossega-la (o arrossega amunt i avall a dins). Doble clic = 45 %.
+LA LLENYA (el control gran del mig)
+- Realça els atacs (bombo, caixa, plats), puja el detall que quedava amagat en mitjos i aguts,
+  obri els aguts als costats i retalla suaument les puntes perquè el limitador no aixafe el cop.
+- A 0 no fa res. De fàbrica, 45. Més de 70 ja és molt de foc.
+- Sona una mica més fort: per decidir de veritat, compara amb MODE DIUMENGE encés.
+- Davall del control: quants dB de cop està afegint ara mateix.
+
+LA PAELLA (al mig)
+- L'ARC de la vora és la Cocció: arrossega'l (o arrossega amunt i avall a dins). Doble clic = 45 %.
   Al 45 % («Al punt») tot sona tal com està ajustat. Per sota s'aprima; per sobre s'escalfa
   el Brou, el Socarrat i el Safrà alhora. Per sobre del 80 % ja és un efecte, no un màster.
-- L'arròs es torra segons el que fa el plugin de veritat (compressió, limitació i color).
-  L'anell fosc de la vora és el socarrat.
-- Les NANSES són les mesures: Brou (esquerra) i Limitador (dreta), en dB de reducció.
+- L'arròs es torra segons la cocció i el que fa el plugin. Les FLAMES segueixen la Llenya i
+  peguen amb el so.
+- Les barres dels costats: Brou (esquerra) i Limitador (dreta), en dB de reducció.
 - «Fa olor de cremat…»: el limitador treballa massa (més de 4 dB seguits) o la cocció passa del 80 %.
 
 A BAIX

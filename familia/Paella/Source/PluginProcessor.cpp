@@ -8,7 +8,7 @@ namespace
 {
     const char* const kIds[] = { "coccio", "hpf", "tilt", "brou", "ratio", "attack", "sc", "mix", "soc", "socHz", "socChar",
                                  "safra", "safraHz", "width", "mono", "empenta", "ceiling", "objectiu", "reposar", "reposarAuto",
-                                 "out", "quality", "llimona", "diumenge", "foc" };
+                                 "out", "quality", "llimona", "diumenge", "foc", "llenya" };
     const double kRatios[] = { 1.5, 2.0, 3.0, 4.0 };
     const double kTargets[] = { -14.0, -16.0, -14.0, -10.0 };
 
@@ -35,13 +35,13 @@ namespace
         static const std::vector<Recipe> r =
         {
             { "Paella valenciana",    {} },
-            { "Arros del senyoret",   { { "brou", 15.f }, { "soc", 0.f }, { "safra", 5.f }, { "coccio", 25.f } } },
-            { "Arros negre",          { { "soc", 50.f }, { "socChar", 1.f }, { "tilt", -1.f }, { "mono", 150.f } } },
-            { "Fideua",               { { "safra", 35.f }, { "tilt", 1.f }, { "width", 70.f } } },
-            { "Arros caldos",         { { "ratio", 0.f }, { "mix", 60.f }, { "objectiu", 1.f } } },
-            { "Arros a banda",        { { "ratio", 3.f }, { "attack", 30.f }, { "brou", 60.f } } },
-            { "Arros al forn",        { { "coccio", 65.f }, { "objectiu", 3.f } } },
-            { "Paella de diumenge",   { { "soc", 40.f }, { "socChar", 0.f }, { "coccio", 55.f } } },
+            { "Arros del senyoret",   { { "llenya", 20.f }, { "brou", 15.f }, { "soc", 0.f }, { "safra", 5.f }, { "coccio", 25.f } } },
+            { "Arros negre",          { { "llenya", 35.f }, { "soc", 50.f }, { "socChar", 1.f }, { "tilt", -1.f }, { "mono", 150.f } } },
+            { "Fideua",               { { "llenya", 50.f }, { "safra", 35.f }, { "tilt", 1.f }, { "width", 70.f } } },
+            { "Arros caldos",         { { "llenya", 30.f }, { "ratio", 0.f }, { "mix", 60.f }, { "objectiu", 1.f } } },
+            { "Arros a banda",        { { "llenya", 65.f }, { "ratio", 3.f }, { "attack", 30.f }, { "brou", 60.f } } },
+            { "Arros al forn",        { { "llenya", 55.f }, { "coccio", 65.f }, { "objectiu", 3.f } } },
+            { "Paella de diumenge",   { { "llenya", 60.f }, { "soc", 40.f }, { "socChar", 0.f }, { "coccio", 55.f } } },
             { "Amb xorico",           {}, true },
             { "Al punt",              { { "coccio", 50.f }, { "brou", 40.f }, { "soc", 25.f }, { "safra", 20.f } } },
         };
@@ -51,7 +51,7 @@ namespace
     const char* const kRecipeNames[] = { u8"Paella valenciana", u8"Arròs del senyoret", u8"Arròs negre", u8"Fideuà",
                                          u8"Arròs caldós", u8"Arròs a banda", u8"Arròs al forn", u8"Paella de diumenge", u8"Amb xoriço", u8"Al punt" };
     const char* const kRecipeParams[] = { "coccio", "hpf", "tilt", "brou", "ratio", "attack", "sc", "mix", "soc", "socHz",
-                                          "socChar", "safra", "safraHz", "width", "mono", "reposar", "reposarAuto" };
+                                          "socChar", "safra", "safraHz", "width", "mono", "reposar", "reposarAuto", "llenya" };
 }
 
 APVTS::ParameterLayout PaellaProcessor::createLayout()
@@ -105,6 +105,7 @@ APVTS::ParameterLayout PaellaProcessor::createLayout()
     v.push_back (std::make_unique<AudioParameterBool> (ParameterID { "llimona", 1 }, "Llimona", false));
     v.push_back (std::make_unique<AudioParameterBool> (ParameterID { "diumenge", 1 }, "Mode Diumenge", false));
     v.push_back (std::make_unique<AudioParameterBool> (ParameterID { "foc", 1 }, "Apagar el foc", false));
+    F ("llenya", "Llenya", { 0.f, 100.f, 0.1f }, 45.f, pct);
     return { v.begin(), v.end() };
 }
 
@@ -157,6 +158,7 @@ paella::Settings PaellaProcessor::readSettings() const
     s.releaseMs = p[reposar]->load();
     s.autoRelease = p[reposarAuto]->load() > 0.5f;
     s.outDb     = p[out]->load();
+    s.llenya    = p[llenya]->load() / 100.0;
     s.llimona   = p[llimona]->load() > 0.5f;
     s.diumenge  = p[diumenge]->load() > 0.5f;
     return s;
