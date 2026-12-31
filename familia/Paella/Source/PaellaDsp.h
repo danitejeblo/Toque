@@ -224,7 +224,8 @@ struct Brou
 struct Color
 {
     double fs = 96000;
-    Biquad socLp, harmLp, dc, safHp1, safHp2;
+    Biquad socLp, harmLp, dc, safHp1, safHp2, safLp;
+    double airLp[2] { 0, 0 }, airCoef = 0, hiPw[2] { 0, 0 }, allPw[2] { 0, 0 };
     double socEnv[2] { 0, 0 }, env[2] { 0, 0 }, envCoef = 0;
     double lastSocHz = -1, lastSafHz = -1;
     double activity = 0; // quant de color afegeix (0..1), per a la interfície
@@ -236,7 +237,7 @@ struct Color
         envCoef = 1.0 - std::exp (-1.0 / (0.020 * fs));
         reset();
     }
-    void reset() { socLp.reset(); harmLp.reset(); dc.reset(); safHp1.reset(); safHp2.reset();
+    void reset() { socLp.reset(); harmLp.reset(); dc.reset(); safHp1.reset(); safHp2.reset(); safLp.reset(); airLp[0] = airLp[1] = hiPw[0] = hiPw[1] = allPw[0] = allPw[1] = 0;
                    socEnv[0] = socEnv[1] = env[0] = env[1] = 0; activity = 0; }
 
     // Harmònics purs (polinomis de Txebixov) d'un senyal normalitzat a pic ~1: no porten la nota original,
@@ -256,8 +257,11 @@ struct Color
         }
         if (s.safraHz != lastSafHz)
         {
-            safHp1.highpass (fs, s.safraHz, 0.70710678);
-            safHp2.highpass (fs, s.safraHz, 0.70710678);
+            // amb 8 kHz: els harmònics naixen de 3-6 kHz (i cauen a 6-12, que se senten) i l'aire obri des de 8
+            safHp1.highpass (fs, s.safraHz * 0.375, 0.70710678);
+            safLp.lowpass   (fs, s.safraHz * 0.75, 0.70710678);
+            safHp2.highpass (fs, s.safraHz * 0.75, 0.70710678);
+            airCoef = 1.0 - std::exp (-2.0 * kPi * s.safraHz / fs);
             lastSafHz = s.safraHz;
         }
         const double soc = clampd (s.soc * h.h, 0, 1);
@@ -285,12 +289,18 @@ struct Color
                 }
                 if (wSaf > 0)
                 {
-                    const double g = safHp1.process (y, c);
+                    const double g = safLp.process (safHp1.process (y, c), c);
                     env[c] += envCoef * (std::abs (g) - env[c]);
-                    const double e = env[c] * 2.0 + 1.0e-9;
+                    const double e = env[c] * 1.5707963 + 1.0e-9;
                     const double nrm = clampd (g / e, -1, 1);
-                    const double harm = safHp2.process (nrm * std::abs (nrm), c) * e;
-                    y += wSaf * harm;
+                    const double harm = safHp2.process (t2 (nrm), c) * e;
+                    airLp[c] += airCoef * (y - airLp[c]);
+                    const double air = y - airLp[c];
+                    // si els aguts ja manen (sibilants, plats oberts), el safrà afluixa perquè no xiule
+                    hiPw[c] += envCoef * (air * air - hiPw[c]); allPw[c] += envCoef * (y * y - allPw[c]);
+                    const double ratio = std::sqrt (hiPw[c] / (allPw[c] + 1.0e-12));
+                    const double ease = clampd (0.45 / (ratio + 1.0e-9), 0.35, 1.0);
+                    y += wSaf * ease * (1.2 * harm + 0.9 * air);
                 }
                 x[i] = (float) y;
             }
@@ -313,15 +323,16 @@ struct Llenya
     };
     struct Band
     {
-        Env fast, slow, now, ref;
+        Env now, ref;
         double g = 1, smooth = 0;
-        double kPunch = 0, maxPunch = 0, maxLift = 0, shelfDb = 0;
-        void reset() { fast.v = slow.v = now.v = ref.v = 0; g = 1; }
+        double maxLift = 0, shelfDb = 0;
+        void reset() { now.v = ref.v = 0; g = 1; }
     };
     double fs = 48000, a1 = 0, a2 = 0;
     double lpA[2][2] {}, lpB[2][2] {};
     std::array<Band, 3> band;
     double punchNow = 0, liftNow = 0;   // dB, per a la interfície
+    double onF = 0, onS = 0; int since = 1 << 28;   // detector de cops (un per a tot el senyal)
     double eIn = 0, eOut = 0, eCoef = 0, trim = 1;   // compensació de volum: la llenya no "sona millor" només per sonar més fort
 
     void prepare (double sr)
@@ -330,16 +341,15 @@ struct Llenya
         a1 = 1.0 - std::exp (-2.0 * kPi * 150.0 / fs);
         a2 = 1.0 - std::exp (-2.0 * kPi * 3800.0 / fs);
         eCoef = 1.0 - std::exp (-1.0 / (3.0 * fs));
-        auto setup = [this] (Band& b, double fa, double fr, double sa, double k, double mp, double ml, double sh)
+        auto setup = [this] (Band& b, double ml, double sh)
         {
-            b.fast.set (fs, fa, fr); b.slow.set (fs, sa, fr);
             b.now.set (fs, 0.005, 0.080); b.ref.set (fs, 0.40, 1.50);
-            b.kPunch = k; b.maxPunch = mp; b.maxLift = ml; b.shelfDb = sh;
+            b.maxLift = ml; b.shelfDb = sh;
             b.smooth = 1.0 - std::exp (-1.0 / (0.0012 * fs));
         };
-        setup (band[0], 0.003,  0.120, 0.045, 0.70, 5.0, 0.0, 1.2);   // greu: el bombo
-        setup (band[1], 0.0008, 0.070, 0.025, 0.50, 3.5, 2.5, 0.0);   // mitjos: la caixa, la veu
-        setup (band[2], 0.0004, 0.050, 0.018, 0.45, 3.0, 4.5, 1.6);   // aguts: plats, aire
+        setup (band[0], 0.0, 1.2);   // greu: el bombo
+        setup (band[1], 2.5, 0.0);   // mitjos: la caixa, la veu
+        setup (band[2], 4.5, 1.6);   // aguts: plats, aire
         reset();
     }
     void reset()
@@ -347,7 +357,7 @@ struct Llenya
         for (auto& c : lpA) c[0] = c[1] = 0;
         for (auto& c : lpB) c[0] = c[1] = 0;
         for (auto& b : band) b.reset();
-        punchNow = liftNow = 0; eIn = eOut = 0; trim = 1;
+        punchNow = liftNow = 0; onF = onS = 0; since = 1 << 28; eIn = eOut = 0; trim = 1;
     }
     void process (float* l, float* r, int n, const Settings& s)
     {
@@ -366,14 +376,19 @@ struct Llenya
                 sp[2][c] = x[c] - lpB[c][1];
             }
             double add[2] { 0, 0 };
+            // cop: quan el nivell salta de sobte, els primers 18-40 ms pugen i després el cos (greus i mitjos) baixa un poc
+            const double m0 = std::max (std::abs (x[0]), std::abs (x[1]));
+            onF += (m0 > onF ? 1.0 - std::exp (-1.0 / (0.0005 * fs)) : 1.0 - std::exp (-1.0 / (0.020 * fs))) * (m0 - onF);
+            onS += (1.0 - std::exp (-1.0 / (0.040 * fs))) * (onF - onS);
+            if (since < (1 << 28)) ++since;
+            if (onF > 2.0 * onS && onF > 0.02 && since > (int) (0.12 * fs)) since = 0;
+            const double ms = since * 1000.0 / fs;
+            const double hit  = ms < 18.0 ? std::min (1.0, ms / 0.7) : clampd ((40.0 - ms) / 22.0, 0.0, 1.0);
+            const double body = ms < 25.0 ? 0.0 : ms < 50.0 ? (ms - 25.0) / 25.0 : clampd ((260.0 - ms) / 120.0, 0.0, 1.0);
             for (int k = 0; k < 3; ++k)
             {
                 auto& b = band[(size_t) k];
                 const double mag = std::max (std::abs (sp[k][0]), std::abs (sp[k][1]));
-                const double f = b.fast (mag), sl = b.slow (mag);
-                // cop: quan l'envolupant ràpida avança la lenta, hi ha un atac
-                const double punch = clampd (b.kPunch * (gainToDb (f + 1e-9) - gainToDb (sl + 1e-9)), 0.0, b.maxPunch)
-                                     * clampd ((gainToDb (f + 1e-9) + 55.0) / 10.0, 0.0, 1.0);
                 // detall: el que queda per davall del nivell habitual de la banda puja una mica (mai el soroll de fons)
                 double lift = 0;
                 if (b.maxLift > 0)
@@ -381,10 +396,10 @@ struct Llenya
                     const double now = gainToDb (b.now (mag) + 1e-9), ref = gainToDb (b.ref (mag) + 1e-9);
                     lift = clampd (0.45 * (ref - 3.0 - now), 0.0, b.maxLift) * clampd ((now + 62.0) / 12.0, 0.0, 1.0);
                 }
-                const double target = dbToGain (amt * (punch + lift + b.shelfDb));
+                const double target = dbToGain (amt * (3.5 * hit + lift + b.shelfDb - (k == 0 ? 5.0 : k == 1 ? 2.5 : 0.0) * body));
                 b.g += b.smooth * (target - b.g);
                 for (int c = 0; c < 2; ++c) add[c] += (b.g - 1.0) * sp[k][c];
-                maxPunch = std::max (maxPunch, amt * punch);
+                maxPunch = std::max (maxPunch, amt * 3.5 * hit);
                 maxLift = std::max (maxLift, amt * lift);
             }
             // obertura: els aguts del costat creixen; el centre (bombo, veu) no es toca
@@ -566,7 +581,7 @@ struct Limiter
         const int holdLen = (int) (0.010 * fs);
         double maxGr = 0, maxClip = 0;
         const double amt = clampd (s.llenya, 0, 1);
-        const double ck = ceil * (1.0 - 0.22 * amt), cd = std::max (1.0e-6, ceil * 1.05 - ck);
+        const double ck = ceil * (1.0 - 0.24 * amt), cd = std::max (1.0e-6, ceil * 1.05 - ck);
         for (int i = 0; i < n; ++i)
         {
             double xl = l[i] * pre, xr = (r ? r[i] : l[i]) * pre;

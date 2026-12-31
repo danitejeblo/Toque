@@ -1,6 +1,6 @@
 ChampinAudio Paella 1.1 — el màster final
 
-INSTAL·LACIÓ: obre Paella-1.1.0.dmg i copia Paella.component a ~/Library/Audio/Plug-Ins/Components (i Paella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
+INSTAL·LACIÓ: obre Paella-1.1.3.dmg i copia Paella.component a ~/Library/Audio/Plug-Ins/Components (i Paella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
 A Logic: Audio Units > ChampinAudio > Paella. Posa'l a la SORTIDA ESTÈREO (Stereo Out),
 l'últim de la cadena. Si fas servir Master Check, posa'l darrere de Paella.
 

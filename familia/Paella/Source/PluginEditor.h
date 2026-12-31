@@ -32,26 +32,26 @@ namespace fonts
     juce::Font ui (float h, bool bold = false);
 }
 
-// Paleta de nit: la paella al foc de llenya
+// Paleta de la finestra: crema, tinta i safrà (els colors plans)
 namespace night
 {
-    const juce::Colour bg     { 0xff17100c };
-    const juce::Colour bg2    { 0xff2a1a11 };
-    const juce::Colour card   { 0xff251a13 };
-    const juce::Colour line   { 0xff48342a };
-    const juce::Colour ink    { 0xfffbeedb };
-    const juce::Colour dim    { 0xffb59c85 };
-    const juce::Colour saffron{ 0xffffb52e };
-    const juce::Colour ember  { 0xffff6a1f };
-    const juce::Colour flame  { 0xffff3d14 };
+    const juce::Colour bg     { 0xfff8f2e4 };
+    const juce::Colour bg2    { 0xfff3ead4 };
+    const juce::Colour card   { 0xffffffff };
+    const juce::Colour line   { 0xffe4d8bb };
+    const juce::Colour ink    { 0xff2b1d12 };
+    const juce::Colour dim    { 0xff8b7a64 };
+    const juce::Colour saffron{ 0xffdf9a12 };
+    const juce::Colour ember  { 0xffd2601c };
+    const juce::Colour flame  { 0xffc4381c };
 }
 
 inline champin::Palette nightPalette()
 {
     champin::Palette p = champin::palettes::paella();
     p.bg = night::bg; p.ink = night::ink; p.accent = night::saffron; p.accent2 = night::ember;
-    p.line = night::line; p.chip = night::card; p.stage = night::bg2; p.knob = juce::Colour (0xff2e2019);
-    p.onAccent = juce::Colour (0xff231204); p.dark = true;
+    p.line = night::line; p.chip = night::card; p.stage = night::bg2; p.knob = juce::Colour (0xffffffff);
+    p.onAccent = juce::Colour (0xffffffff); p.dark = false;
     return p;
 }
 
@@ -77,8 +77,8 @@ private:
     juce::Rectangle<float> seg (int i) const;
 };
 
-// La paella vista des de dalt, al foc: l'arròs es torra segons la Cocció i les flames segueixen la Llenya.
-// Tot el que costa de dibuixar es pinta una vegada en resized(); paint() només col·loca imatges.
+// La paella vista des de dalt, en pla: el socarrat creix amb la Cocció i les flames amb la Llenya.
+// Les formes es calculen en resized(); paint() només les omple.
 class PaellaView : public juce::Component, public juce::SettableTooltipClient
 {
 public:
@@ -98,24 +98,19 @@ public:
     int lang = 0;
     float coccioValue() const { return value; }
 private:
-    struct Spark { float x = 0, y = 0, vx = 0, vy = 0, life = 0; };
     juce::ParameterAttachment att;
     float value = 45.f, dragStart = 45.f;
     bool ringDrag = false;
     float cook = 0.45f, fire = 0.45f, kick = 0.f;
     Live live;
     double phase = 0;
-    juce::Random rnd { 1979 };
-    std::array<Spark, 48> sparks {};
-    juce::Image bedImg, panImg, riceImg, toastImg, flameImg, coreImg, steamImg, xoricoImg, lemonImg;
-    juce::Path ringTrack;
+    juce::Path grains, beans, chicken, peppers, garrofo, xorico, lemons, rimHandles, flameOut, flameIn, ringTrack;
 
     juce::Point<float> centre() const;
     float radius() const;
     float angleFor (float v) const;
     float valueForPoint (juce::Point<float>) const;
-    void renderImages();
-    void drawFlames (juce::Graphics&, int count, float r0, float len, float width, const juce::Image&, float alpha, float speed, float offset);
+    void buildShapes();
     void drawMeter (juce::Graphics&, float x, float gr, const juce::String& name);
 };
 

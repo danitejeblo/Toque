@@ -75,86 +75,43 @@ void SegSwitch::paint (Graphics& g)
 namespace
 {
     constexpr float kPi2 = juce::MathConstants<float>::twoPi;
-    constexpr int kScale = 2;   // les imatges es pinten al doble perquè es vegin nítides a pantalla retina
+    // què fa cada recepta (mateix ordre que els presets): CA, ES, EN
+    const char* const kRecipeInfo[][3] = {
+        { u8"El punt de partida: una mica de tot, equilibrat.", u8"El punto de partida: un poco de todo, equilibrado.", u8"The starting point: a bit of everything." },
+        { u8"Molt suau, quasi no toca: per a mescles delicades.", u8"Muy suave, casi no toca: para mezclas delicadas.", u8"Very gentle: for delicate mixes." },
+        { u8"Més fosc i gros: socarrat de vàlvula i greu centrat.", u8"Más oscuro y gordo: socarrat de válvula y grave centrado.", u8"Darker and fatter: tube socarrat, centred lows." },
+        { u8"Més brillant: més safrà i aguts, estèreo més estret.", u8"Más brillante: más azafrán y agudos, estéreo más estrecho.", u8"Brighter: more saffron and highs, narrower stereo." },
+        { u8"Compressió suau i en paral·lel. Objectiu −16 LUFS.", u8"Compresión suave y en paralelo. Objetivo −16 LUFS.", u8"Gentle parallel compression. Target −16 LUFS." },
+        { u8"Compressió forta i molta llenya: agafat però amb cop.", u8"Compresión fuerte y mucha leña: sujeto pero con pegada.", u8"Firm compression, lots of firewood: tight and punchy." },
+        { u8"Molta cocció, per a un màster fort. Objectiu −10 LUFS.", u8"Mucha cocción, para un máster fuerte. Objetivo −10 LUFS.", u8"Well cooked, for a loud master. Target −10 LUFS." },
+        { u8"Calent i potent: socarrat de cinta i molta llenya.", u8"Cálido y potente: socarrat de cinta y mucha leña.", u8"Warm and powerful: tape socarrat, lots of firewood." },
+        { u8"Una broma: apaga el plugin i el so passa tal qual.", u8"Una broma: apaga el plugin y el sonido pasa tal cual.", u8"A joke: switches the plugin off." },
+        { u8"Equilibrada, amb un poc més de cocció i de safrà.", u8"Equilibrada, con algo más de cocción y azafrán.", u8"Balanced, a touch more cooking and saffron." },
+    };
 
-    // una flama: llàgrima amb capes transparents perquè la vora quedi suau
-    juce::Image makeFlame (Colour outer, Colour mid, Colour tip)
-    {
-        juce::Image im (juce::Image::ARGB, 96, 192, true);
-        Graphics g (im);
-        for (int i = 0; i < 6; ++i)
-        {
-            const float s = 1.0f - i * 0.11f, w = 40.0f * s, hh = 180.0f * s, cx = 48.0f, base = 184.0f;
-            juce::Path p;
-            p.startNewSubPath (cx, base);
-            p.cubicTo (cx - w * 1.25f, base - hh * 0.02f, cx - w * 0.75f, base - hh * 0.45f, cx - w * 0.12f, base - hh * 0.66f);
-            p.cubicTo (cx + w * 0.10f, base - hh * 0.78f, cx - w * 0.12f, base - hh * 0.92f, cx + w * 0.10f, base - hh);
-            p.cubicTo (cx + w * 0.14f, base - hh * 0.72f, cx + w * 1.05f, base - hh * 0.46f, cx + w * 0.92f, base - hh * 0.22f);
-            p.cubicTo (cx + w * 0.85f, base - hh * 0.04f, cx + w * 0.4f, base, cx, base);
-            p.closeSubPath();
-            juce::ColourGradient gr (mid.withAlpha (0.42f), cx, base, tip.withAlpha (0.0f), cx, base - hh, false);
-            gr.addColour (0.55, outer.withAlpha (0.40f));
-            g.setGradientFill (gr); g.fillPath (p);
-        }
-        return im;
-    }
+    // versió curta per al desplegable
+    const char* const kRecipeShort[][3] = {
+        { u8"Equilibrada", u8"Equilibrada", u8"Balanced" },
+        { u8"Molt suau", u8"Muy suave", u8"Very gentle" },
+        { u8"Fosca i grossa", u8"Oscura y gorda", u8"Dark and fat" },
+        { u8"Brillant", u8"Brillante", u8"Bright" },
+        { u8"Suau, en paral·lel", u8"Suave, en paralelo", u8"Gentle, parallel" },
+        { u8"Forta, amb cop", u8"Fuerte, con pegada", u8"Firm, punchy" },
+        { u8"Màster fort", u8"Máster fuerte", u8"Loud master" },
+        { u8"Calenta i potent", u8"Cálida y potente", u8"Warm, powerful" },
+        { u8"Broma: apaga-ho", u8"Broma: apaga", u8"Joke: off" },
+        { u8"Una mica més", u8"Un poco más", u8"A touch more" },
+    };
 
-    juce::Image makeRadial (int size, Colour c)
-    {
-        juce::Image im (juce::Image::ARGB, size, size, true);
-        Graphics g (im);
-        const float r = size * 0.5f;
-        juce::ColourGradient gr (c, r, r, c.withAlpha (0.0f), r, 0.0f, true);
-        gr.addColour (0.45, c.withMultipliedAlpha (0.45f));
-        g.setGradientFill (gr); g.fillEllipse (0, 0, (float) size, (float) size);
-        return im;
-    }
-
-    void softShadow (Graphics& g, const juce::Path& p, float alpha, int radius, juce::Point<int> off)
-    { juce::DropShadow (juce::Colours::black.withAlpha (alpha), radius, off).drawForPath (g, p); }
-
-    // tros irregular (pollastre, conill): taca arrodonida amb volum i marques de daurat
-    void piece (Graphics& g, juce::Random& r, juce::Point<float> c, float sz, Colour base)
+    // flama plana: una llàgrima que apunta cap amunt, base a (0,0), alçada 1
+    juce::Path teardrop()
     {
         juce::Path p;
-        const int n = 9;
-        std::vector<juce::Point<float>> pt;
-        const float rot = r.nextFloat() * kPi2;
-        for (int i = 0; i < n; ++i)
-        {
-            const float a = kPi2 * i / n, rr = sz * (0.70f + 0.50f * r.nextFloat());
-            const float x = rr * 1.28f * std::cos (a), y = rr * 0.72f * std::sin (a);
-            pt.push_back ({ c.x + x * std::cos (rot) - y * std::sin (rot), c.y + x * std::sin (rot) + y * std::cos (rot) });
-        }
-        p.startNewSubPath ((pt[n - 1] + pt[0]) * 0.5f);
-        for (int i = 0; i < n; ++i) p.quadraticTo (pt[(size_t) i], (pt[(size_t) i] + pt[(size_t) ((i + 1) % n)]) * 0.5f);
+        p.startNewSubPath (0, 0);
+        p.cubicTo (-0.55f, 0.0f, -0.45f, -0.45f, 0.0f, -1.0f);
+        p.cubicTo (0.45f, -0.45f, 0.55f, 0.0f, 0, 0);
         p.closeSubPath();
-        softShadow (g, p, 0.45f, 10, { 2, 5 });
-        g.setGradientFill (juce::ColourGradient (base.brighter (0.45f), c.x - sz * 0.5f, c.y - sz * 0.6f, base.darker (0.55f), c.x + sz * 0.6f, c.y + sz * 0.7f, true));
-        g.fillPath (p);
-        g.saveState(); g.reduceClipRegion (p);
-        for (int i = 0; i < 26; ++i)
-        {
-            g.setColour ((i % 3 == 0 ? Colour (0xff4a2008) : Colour (0xffffd489)).withAlpha (0.18f + 0.22f * r.nextFloat()));
-            const float d = sz * (0.08f + 0.22f * r.nextFloat());
-            g.fillEllipse (c.x + (r.nextFloat() - 0.5f) * sz * 1.7f, c.y + (r.nextFloat() - 0.5f) * sz * 1.3f, d, d * 0.7f);
-        }
-        g.restoreState();
-    }
-
-    // forma allargada i corbada (bajoqueta, pebrot)
-    void bean (Graphics& g, juce::Point<float> c, float len, float thick, float ang, Colour col, float bend)
-    {
-        juce::Path p;
-        p.startNewSubPath (-len * 0.5f, 0);
-        p.quadraticTo (0, len * bend, len * 0.5f, 0);
-        juce::Path s;
-        juce::PathStrokeType (thick, juce::PathStrokeType::curved, juce::PathStrokeType::rounded).createStrokedPath (s, p, juce::AffineTransform::rotation (ang).translated (c.x, c.y));
-        softShadow (g, s, 0.4f, 8, { 1, 4 });
-        g.setColour (col); g.fillPath (s);
-        g.setColour (col.brighter (0.5f).withAlpha (0.55f));
-        g.strokePath (p, juce::PathStrokeType (thick * 0.22f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded),
-                      juce::AffineTransform::translation (0, -thick * 0.18f).rotated (ang).translated (c.x, c.y));
+        return p;
     }
 }
 
@@ -179,219 +136,76 @@ float PaellaView::valueForPoint (juce::Point<float> pt) const
     return juce::jlimit (0.f, 100.f, (a - kA0) / (kA1 - kA0) * 100.f);
 }
 
-void PaellaView::resized() { renderImages(); }
+void PaellaView::resized() { buildShapes(); }
 
-void PaellaView::renderImages()
+void PaellaView::buildShapes()
 {
     const float R = radius();
     if (R < 20) return;
-    juce::Random r (1979);
-    flameImg = makeFlame (Colour (0xffff3d0c), Colour (0xffff9d1c), Colour (0xffd21a05));
-    coreImg  = makeFlame (Colour (0xffffb21f), Colour (0xfffff2ae), Colour (0xffff6a10));
-    steamImg = makeRadial (128, Colour (0xfffff6e6).withAlpha (0.5f));
-
-    // ---- llits de llenya: troncs que ixen per davall de la paella
-    {
-        const int S = juce::roundToInt (R * 3.0f);
-        bedImg = juce::Image (juce::Image::ARGB, S * kScale, S * kScale, true);
-        Graphics g (bedImg); g.addTransform (juce::AffineTransform::scale ((float) kScale));
-        const float cx = S * 0.5f, cy = S * 0.5f;
-        const float angles[] = { 0.55f, 2.45f, 3.75f, 5.75f, 1.35f, 4.85f };
-        for (int i = 0; i < 6; ++i)
-        {
-            const float len = R * (i < 4 ? 0.60f : 0.45f), th = R * (i < 4 ? 0.17f : 0.13f);
-            const auto t = juce::AffineTransform::rotation (angles[i]).translated (cx, cy);
-            juce::Path log; log.addRoundedRectangle (-th * 0.5f, -(R * 0.82f + len), th, len, th * 0.35f);
-            juce::Path lt = log; lt.applyTransform (t);
-            softShadow (g, lt, 0.5f, 12, { 0, 4 });
-            g.saveState(); g.addTransform (t);
-            g.setGradientFill (juce::ColourGradient (Colour (0xff7a4a26), -th * 0.5f, 0, Colour (0xff2c170a), th * 0.5f, 0, false));
-            g.fillPath (log);
-            for (int k = 0; k < 9; ++k)
-            {
-                const float x = (r.nextFloat() - 0.5f) * th * 0.75f, y = -(R * 0.82f + len * r.nextFloat());
-                g.setColour (Colour (0xff1c0e05).withAlpha (0.6f)); g.drawLine (x, y, x, y + len * 0.16f, 1.2f);
-            }
-            g.setColour (Colour (0xffd9a566)); g.fillEllipse (-th * 0.5f, -(R * 0.82f + len) - th * 0.16f, th, th * 0.42f);
-            g.setColour (Colour (0xff7a4a26)); g.drawEllipse (-th * 0.27f, -(R * 0.82f + len) - th * 0.07f, th * 0.54f, th * 0.22f, 1.0f);
-            g.setGradientFill (juce::ColourGradient (Colour (0x00ff6a14), 0, -(R * 0.82f + len * 0.7f), Colour (0xccff6a14), 0, -R * 0.82f, false));
-            g.fillPath (log);
-            g.restoreState();
-        }
-    }
-
-    // ---- la paella de ferro amb les dues anses
-    {
-        const int S = juce::roundToInt (R * 3.0f);
-        panImg = juce::Image (juce::Image::ARGB, S * kScale, S * kScale, true);
-        Graphics g (panImg); g.addTransform (juce::AffineTransform::scale ((float) kScale));
-        const float cx = S * 0.5f, cy = S * 0.5f;
-        for (int side : { -1, 1 })
-        {
-            juce::Path h;
-            h.startNewSubPath (cx + side * R * 0.95f, cy - R * 0.24f);
-            h.cubicTo (cx + side * R * 1.26f, cy - R * 0.27f, cx + side * R * 1.26f, cy + R * 0.27f, cx + side * R * 0.95f, cy + R * 0.24f);
-            juce::Path s; juce::PathStrokeType (R * 0.085f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded).createStrokedPath (s, h);
-            softShadow (g, s, 0.55f, 14, { 0, 7 });
-            g.setGradientFill (juce::ColourGradient (Colour (0xffc8ccc9), cx, cy - R * 0.3f, Colour (0xff4a4d4c), cx, cy + R * 0.3f, false));
-            g.fillPath (s);
-        }
-        juce::Path disc; disc.addEllipse (cx - R, cy - R, R * 2, R * 2);
-        softShadow (g, disc, 0.7f, 28, { 0, 12 });
-        juce::ColourGradient steel (Colour (0xffdfe2de), cx - R * 0.7f, cy - R * 0.7f, Colour (0xff3c3d3c), cx + R * 0.7f, cy + R * 0.7f, false);
-        steel.addColour (0.45, Colour (0xff7d807d)); steel.addColour (0.75, Colour (0xff595b59));
-        g.setGradientFill (steel); g.fillPath (disc);
-        g.setColour (juce::Colours::white.withAlpha (0.4f)); g.drawEllipse (cx - R + 2, cy - R + 2, R * 2 - 4, R * 2 - 4, 1.5f);
-        const float Ri = R * 0.91f;
-        g.setColour (Colour (0xff1d1a17)); g.fillEllipse (cx - Ri, cy - Ri, Ri * 2, Ri * 2);
-    }
-
-    // ---- l'arròs i el que hi va: bajoqueta, garrofó, pollastre i conill, tomaca, romaní i vaquetes
-    const float Ri = R * 0.885f;
-    const int S = juce::roundToInt (Ri * 2.0f) + 4;
-    const float cx = S * 0.5f, cy = S * 0.5f;
-    auto spot = [&] (float maxR) { const float rr = std::sqrt (r.nextFloat()) * maxR, th = r.nextFloat() * kPi2; return juce::Point<float> (cx + rr * std::cos (th), cy + rr * std::sin (th)); };
-    auto grain = [&] (Graphics& g, juce::Point<float> at, float l, float t, Colour col)
-    {
-        juce::Path p; p.addEllipse (-l * 0.5f, -t * 0.5f, l, t);
-        g.setColour (col); g.fillPath (p, juce::AffineTransform::rotation (r.nextFloat() * kPi2).translated (at.x, at.y));
-    };
-    {
-        riceImg = juce::Image (juce::Image::ARGB, S * kScale, S * kScale, true);
-        Graphics g (riceImg); g.addTransform (juce::AffineTransform::scale ((float) kScale));
-        juce::Path disc; disc.addEllipse (cx - Ri, cy - Ri, Ri * 2, Ri * 2);
-        g.reduceClipRegion (disc);
-        juce::ColourGradient base (Colour (0xfff7b51f), cx - Ri * 0.3f, cy - Ri * 0.35f, Colour (0xffc9770d), cx + Ri, cy + Ri * 0.6f, true);
-        g.setGradientFill (base); g.fillPath (disc);
-        const Colour rice[] = { Colour (0xffffd24a), Colour (0xffffc12e), Colour (0xffeea21a), Colour (0xffffe08a), Colour (0xffd98a12) };
-        const float gl = R * 0.043f;
-        for (int i = 0; i < 6500; ++i)
-        {
-            const auto at = spot (Ri);
-            grain (g, at.translated (0.8f, 1.0f), gl, gl * 0.46f, Colour (0x55703a00));
-            grain (g, at, gl, gl * 0.46f, rice[r.nextInt (5)]);
-        }
-        // bombolles d'oli i taques de sofregit
-        for (int i = 0; i < 90; ++i)
-        {
-            const auto at = spot (Ri * 0.92f); const float d = R * (0.012f + 0.03f * r.nextFloat());
-            g.setColour (Colour (i % 4 == 0 ? 0x66b8300a : 0x40a85a00)); g.fillEllipse (at.x, at.y, d, d * 0.8f);
-        }
-        auto ring = [&] (float frac, float a) { return juce::Point<float> (cx + Ri * frac * std::sin (a), cy - Ri * frac * std::cos (a)); };
-        // bajoquetes
-        const float ba[][3] = { { .42f, .3f, .5f }, { .62f, 2.2f, 2.0f }, { .50f, 4.1f, 1.1f }, { .70f, 5.4f, -.6f }, { .22f, 3.0f, -1.2f }, { .72f, 1.1f, .2f }, { .66f, 3.55f, 2.6f }, { .30f, 5.9f, 1.9f } };
-        for (const auto& b : ba) bean (g, ring (b[0], b[1]), R * 0.27f, R * 0.052f, b[2], Colour (0xff4f7d25), 0.13f);
-        // pollastre i conill
-        const float pc[][3] = { { .55f, .95f, .150f }, { .58f, 2.75f, .130f }, { .34f, 4.6f, .140f }, { .66f, 4.55f, .105f }, { .60f, 6.0f, .125f }, { .12f, 1.6f, .115f } };
-        for (const auto& q : pc) {
-            const auto at = ring (q[0], q[1]);
-            if (q[2] > 0.128f)   // cuixetes: l'os que ix
-            {
-                const float a = q[1] * 2.3f, len = R * q[2] * 1.9f;
-                const juce::Point<float> end (at.x + len * std::cos (a), at.y + len * std::sin (a));
-                g.setColour (Colour (0xffead9b4)); g.drawLine ({ at, end }, R * 0.034f);
-                g.fillEllipse (juce::Rectangle<float> (R * 0.052f, R * 0.052f).withCentre (end));
-            }
-            piece (g, r, at, R * q[2], Colour (0xffc26d1c));
-        }
-        // tires de pebrot roig
-        const float pe[][3] = { { .30f, .75f, -.5f }, { .40f, 2.55f, .9f }, { .74f, 5.0f, 2.4f } };
-        for (const auto& b : pe) bean (g, ring (b[0], b[1]), R * 0.24f, R * 0.045f, b[2], Colour (0xffc62a0f), 0.10f);
-        // garrofó
-        const float ga[][2] = { { .76f, .55f }, { .36f, 1.9f }, { .78f, 2.55f }, { .20f, 4.9f }, { .55f, 3.35f }, { .80f, 3.95f }, { .45f, 5.6f }, { .73f, 6.15f }, { .10f, .2f } };
-        for (const auto& q : ga) bean (g, ring (q[0], q[1]), R * 0.055f, R * 0.075f, r.nextFloat() * kPi2, Colour (0xffefe2b4), 0.3f);
-        // vaquetes (caragols)
-        const float vq[][2] = { { .80f, 1.6f }, { .48f, 5.05f }, { .76f, 4.25f } };
-        for (const auto& q : vq)
-        {
-            const auto at = ring (q[0], q[1]); const float d = R * 0.11f;
-            juce::Path e; e.addEllipse (at.x - d * .5f, at.y - d * .5f, d, d);
-            softShadow (g, e, 0.45f, 7, { 1, 3 });
-            g.setColour (Colour (0xff8d7458)); g.fillPath (e);
-            juce::Path sp; sp.startNewSubPath (at);
-            for (int k = 1; k <= 40; ++k) { const float t = k / 40.0f, a = t * 4.2f * juce::MathConstants<float>::pi; sp.lineTo (at.x + std::cos (a) * d * 0.46f * t, at.y + std::sin (a) * d * 0.46f * t); }
-            g.setColour (Colour (0xff3d2a1a)); g.strokePath (sp, juce::PathStrokeType (1.3f));
-        }
-        // brancó de romaní
-        {
-            const auto a0 = ring (0.62f, 5.15f), a1 = ring (0.12f, 0.0f);
-            const auto ctl = (a0 + a1) * 0.5f + juce::Point<float> (-R * 0.14f, -R * 0.06f);
-            juce::Path st; st.startNewSubPath (a0); st.quadraticTo (ctl, a1);
-            g.setColour (Colour (0xff4a3a18)); g.strokePath (st, juce::PathStrokeType (2.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-            const float L = st.getLength();
-            for (float d = 6; d < L; d += R * 0.030f)
-            {
-                const auto p = st.getPointAlongPath (d), q = st.getPointAlongPath (juce::jmin (L, d + 3.0f));
-                const float dir = std::atan2 (q.y - p.y, q.x - p.x);
-                for (int sgn : { -1, 1 })
-                {
-                    const float a = dir + sgn * (0.75f + 0.3f * r.nextFloat()), ln = R * 0.085f * (1.0f - 0.45f * d / L);
-                    g.setColour (Colour (r.nextBool() ? 0xff2f5a2a : 0xff497a3a));
-                    g.drawLine (p.x, p.y, p.x + std::cos (a) * ln, p.y + std::sin (a) * ln, 2.3f);
-                }
-            }
-        }
-        // brins de safrà
-        for (int i = 0; i < 60; ++i)
-        {
-            const auto at = spot (Ri * 0.9f); const float a = r.nextFloat() * kPi2;
-            g.setColour (Colour (0xffc01c06).withAlpha (0.85f)); g.drawLine (at.x, at.y, at.x + std::cos (a) * R * 0.03f, at.y + std::sin (a) * R * 0.03f, 1.2f);
-        }
-        // ombra interior de la vora
-        juce::ColourGradient sh (juce::Colours::transparentBlack, cx, cy, Colour (0xa0301000), cx, cy - Ri, true);
-        sh.addColour (0.82, juce::Colours::transparentBlack);
-        g.setGradientFill (sh); g.fillEllipse (cx - Ri, cy - Ri, Ri * 2, Ri * 2);
-    }
-    // ---- el socarrat: vora i clapes torrades, que apareixen amb la cocció
-    {
-        toastImg = juce::Image (juce::Image::ARGB, S * kScale, S * kScale, true);
-        Graphics g (toastImg); g.addTransform (juce::AffineTransform::scale ((float) kScale));
-        juce::Path disc; disc.addEllipse (cx - Ri, cy - Ri, Ri * 2, Ri * 2);
-        g.reduceClipRegion (disc);
-        g.setColour (Colour (0x445a2200)); g.fillPath (disc);
-        for (int i = 0; i < 2600; ++i)
-        {
-            const float rr = Ri * (1.0f - 0.34f * r.nextFloat() * r.nextFloat()), th = r.nextFloat() * kPi2;
-            grain (g, { cx + rr * std::cos (th), cy + rr * std::sin (th) }, R * 0.055f, R * 0.028f,
-                   Colour (r.nextBool() ? 0xff4a1c02 : 0xff231004).withAlpha (0.35f + 0.5f * r.nextFloat()));
-        }
-        for (int i = 0; i < 34; ++i)
-        {
-            const auto at = spot (Ri * 0.85f); const float d = R * (0.10f + 0.20f * r.nextFloat());
-            g.setGradientFill (juce::ColourGradient (Colour (0x885a2303), at.x, at.y, Colour (0x005a2303), at.x + d * 0.5f, at.y, true));
-            g.fillEllipse (at.x - d * 0.5f, at.y - d * 0.5f, d, d);
-        }
-    }
-    // ---- afegits: xoriço (la recepta prohibida) i llimona
-    xoricoImg = juce::Image (juce::Image::ARGB, S * kScale, S * kScale, true);
-    {
-        Graphics g (xoricoImg); g.addTransform (juce::AffineTransform::scale ((float) kScale));
-        for (int i = 0; i < 9; ++i)
-        {
-            const auto at = spot (Ri * 0.75f); const float d = R * 0.15f;
-            juce::Path e; e.addEllipse (at.x - d * .5f, at.y - d * .5f, d, d * 0.9f);
-            softShadow (g, e, 0.5f, 8, { 1, 4 });
-            g.setColour (Colour (0xffa81708)); g.fillPath (e);
-            for (int k = 0; k < 7; ++k) { g.setColour (Colour (0xffe8b8a0)); g.fillEllipse (at.x + (r.nextFloat() - .5f) * d * .7f, at.y + (r.nextFloat() - .5f) * d * .6f, d * .09f, d * .09f); }
-        }
-    }
-    lemonImg = juce::Image (juce::Image::ARGB, S * kScale, S * kScale, true);
-    {
-        Graphics g (lemonImg); g.addTransform (juce::AffineTransform::scale ((float) kScale));
-        for (float a : { 0.78f, 2.35f, 3.93f, 5.50f })
-        {
-            const float d = R * 0.34f;
-            juce::Path w; w.addCentredArc (0, 0, d * 0.5f, d * 0.5f, 0, -1.57f, 1.57f, true); w.closeSubPath();
-            w.applyTransform (juce::AffineTransform::rotation (a + 3.14f).translated (cx + Ri * 0.74f * std::sin (a), cy - Ri * 0.74f * std::cos (a)));
-            softShadow (g, w, 0.5f, 9, { 1, 5 });
-            g.setColour (Colour (0xfffff08a)); g.fillPath (w);
-            g.setColour (Colour (0xffe6b800)); g.strokePath (w, juce::PathStrokeType (3.0f));
-        }
-    }
-
     const auto c = centre();
-    ringTrack.clear();
-    ringTrack.addCentredArc (c.x, c.y, R + 13, R + 13, 0, kA0, kA1, true);
+    const float Ri = R - 9.0f;
+    juce::Random r (1979);
+    auto at = [&] (float frac, float a) { return juce::Point<float> (c.x + Ri * frac * std::sin (a), c.y - Ri * frac * std::cos (a)); };
+    for (auto* p : { &grains, &beans, &chicken, &peppers, &garrofo, &xorico, &lemons, &rimHandles, &ringTrack }) p->clear();
+    flameOut = teardrop(); flameIn = teardrop();
+
+    for (int side : { -1, 1 })
+    {
+        juce::Path h;
+        h.startNewSubPath (c.x + side * R * 0.97f, c.y - R * 0.17f);
+        h.cubicTo (c.x + side * R * 1.24f, c.y - R * 0.19f, c.x + side * R * 1.24f, c.y + R * 0.19f, c.x + side * R * 0.97f, c.y + R * 0.17f);
+        juce::Path s;
+        juce::PathStrokeType (7.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded).createStrokedPath (s, h);
+        rimHandles.addPath (s);
+    }
+    for (int i = 0; i < 150; ++i)
+    {
+        juce::Path gr; gr.addEllipse (-4.0f, -1.6f, 8.0f, 3.2f);
+        const auto q = at (std::sqrt (r.nextFloat()) * 0.82f, r.nextFloat() * kPi2);
+        grains.addPath (gr, juce::AffineTransform::rotation (r.nextFloat() * kPi2).translated (q.x, q.y));
+    }
+    const float be[][3] = { { .52f, .25f, .5f }, { .60f, 2.15f, 2.3f }, { .46f, 3.9f, 1.0f }, { .62f, 5.25f, -.7f }, { .10f, 2.9f, -.3f } };
+    for (const auto& b : be)
+    {
+        juce::Path l, s; const float len = R * 0.30f;
+        l.startNewSubPath (-len * 0.5f, 0); l.quadraticTo (0, len * 0.28f, len * 0.5f, 0);
+        juce::PathStrokeType (R * 0.058f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded).createStrokedPath (s, l);
+        const auto q = at (b[0], b[1]);
+        beans.addPath (s, juce::AffineTransform::rotation (b[2]).translated (q.x, q.y));
+    }
+    const float ch[][3] = { { .50f, 1.15f, .4f }, { .48f, 3.0f, 2.1f }, { .50f, 4.75f, -.9f }, { .40f, 5.95f, .9f } };
+    for (const auto& k : ch)
+    {
+        const float w = R * 0.25f, hh = R * 0.17f; juce::Path q;
+        q.addRoundedRectangle (-w * 0.5f, -hh * 0.5f, w, hh, hh * 0.48f);
+        const auto o = at (k[0], k[1]);
+        chicken.addPath (q, juce::AffineTransform::rotation (k[2]).translated (o.x, o.y));
+    }
+    const float pe[][3] = { { .24f, .7f, -.5f }, { .30f, 4.3f, 1.3f }, { .70f, 3.5f, .2f } };
+    for (const auto& b : pe)
+    {
+        juce::Path l, s; const float len = R * 0.24f;
+        l.startNewSubPath (-len * 0.5f, 0); l.quadraticTo (0, -len * 0.18f, len * 0.5f, 0);
+        juce::PathStrokeType (R * 0.048f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded).createStrokedPath (s, l);
+        const auto q = at (b[0], b[1]);
+        peppers.addPath (s, juce::AffineTransform::rotation (b[2]).translated (q.x, q.y));
+    }
+    const float ga[][2] = { { .74f, .75f }, { .30f, 1.9f }, { .76f, 2.65f }, { .22f, 5.3f }, { .74f, 4.35f }, { .72f, 5.95f } };
+    for (const auto& k : ga)
+    {
+        juce::Path q; q.addEllipse (-R * 0.055f, -R * 0.038f, R * 0.11f, R * 0.076f);
+        const auto o = at (k[0], k[1]);
+        garrofo.addPath (q, juce::AffineTransform::rotation (r.nextFloat() * kPi2).translated (o.x, o.y));
+    }
+    for (int i = 0; i < 7; ++i)
+        xorico.addEllipse (juce::Rectangle<float> (R * 0.15f, R * 0.15f).withCentre (at (0.62f, i * kPi2 / 7.0f + 0.2f)));
+    for (float a : { 0.78f, 2.35f, 3.93f, 5.50f })
+    {
+        juce::Path w; w.addCentredArc (0, 0, R * 0.15f, R * 0.15f, 0, -1.57f, 1.57f, true); w.closeSubPath();
+        const auto o = at (0.84f, a);
+        lemons.addPath (w, juce::AffineTransform::rotation (a + 3.14f).translated (o.x, o.y));
+    }
+    ringTrack.addCentredArc (c.x, c.y, R - 4.5f, R - 4.5f, 0, kA0, kA1, true);
 }
 
 void PaellaView::setLive (const Live& l)
@@ -405,45 +219,14 @@ void PaellaView::setLive (const Live& l)
     const float hit = l.off ? 0.0f : juce::jlimit (0.0f, 1.0f, l.punch / 3.5f) * loud;
     kick = juce::jmax (hit, kick * 0.80f);
     phase += 0.033;
-
-    const auto c = centre(); const float R = radius();
-    for (auto& s : sparks)
-    {
-        if (s.life > 0)
-        {
-            s.x += s.vx; s.y += s.vy; s.vy -= 0.05f; s.vx += (rnd.nextFloat() - 0.5f) * 0.5f; s.life -= 0.035f;
-        }
-        else if (rnd.nextFloat() < fire * (0.006f + 0.16f * kick))
-        {
-            const float a = rnd.nextFloat() * kPi2, v = 1.0f + 2.5f * rnd.nextFloat() + 2.0f * kick;
-            s = { c.x + R * 1.03f * std::sin (a), c.y - R * 1.03f * std::cos (a), std::sin (a) * v, -std::cos (a) * v - 0.6f, 1.0f };
-        }
-    }
     repaint();
-}
-
-void PaellaView::drawFlames (Graphics& g, int count, float r0, float len, float width, const juce::Image& im, float alpha, float speed, float offset)
-{
-    const auto c = centre();
-    for (int i = 0; i < count; ++i)
-    {
-        const float a = kPi2 * (i + offset) / count;
-        const float wob = 0.55f * std::sin ((float) phase * speed + i * 2.39f) + 0.45f * std::sin ((float) phase * speed * 1.73f + i * 5.11f);
-        const float l = len * (0.78f + 0.34f * wob + 0.25f * std::sin (i * 7.7f));
-        const float w = width * (1.0f - 0.18f * wob);
-        g.setOpacity (alpha);
-        g.drawImageTransformed (im, juce::AffineTransform::translation (-48.0f, -184.0f)
-                                        .scaled (w / 80.0f, l / 180.0f)
-                                        .rotated (a + 0.10f * std::sin ((float) phase * speed * 0.8f + i))
-                                        .translated (c.x + r0 * std::sin (a), c.y - r0 * std::cos (a)));
-    }
 }
 
 void PaellaView::drawMeter (Graphics& g, float x, float gr, const juce::String& name)
 {
     const auto c = centre(); const float R = radius();
     const auto bar = juce::Rectangle<float> (x - 5, c.y - R * 0.66f, 10, R * 1.32f);
-    g.setColour (juce::Colour (0x66000000)); g.fillRoundedRectangle (bar, 5.0f);
+    g.setColour (night::line); g.fillRoundedRectangle (bar, 5.0f);
     const float f = juce::jlimit (0.f, 1.f, gr / 12.f);
     if (f > 0.004f)
     {
@@ -459,87 +242,73 @@ void PaellaView::drawMeter (Graphics& g, float x, float gr, const juce::String& 
 void PaellaView::paint (Graphics& g)
 {
     const auto c = centre(); const float R = radius();
-    if (! riceImg.isValid()) return;
-    auto place = [&] (const juce::Image& im, float alpha)
-    {
-        g.setOpacity (alpha);
-        g.drawImageTransformed (im, juce::AffineTransform::translation (-im.getWidth() * 0.5f, -im.getHeight() * 0.5f)
-                                        .scaled (1.0f / kScale).translated (c.x, c.y));
-    };
-    // resplendor del foc
-    const float gs = R * (3.0f + 0.9f * fire + 0.45f * kick);
-    g.setImageResamplingQuality (Graphics::lowResamplingQuality);   // resplendor i flames són difuses: així costen molt menys
-    {
-        const float ga = juce::jlimit (0.0f, 1.0f, 0.10f + 0.42f * fire + 0.16f * kick);
-        const float rg = juce::jmin (gs * 0.5f, getHeight() * 0.5f);
-        juce::ColourGradient gr (juce::Colour (0xffff6a14).withAlpha (ga), c.x, c.y, juce::Colour (0x00ff6a14), c.x + rg, c.y, true);
-        gr.addColour (0.55, juce::Colour (0xffff6a14).withAlpha (ga * 0.45f));
-        g.setGradientFill (gr); g.fillEllipse (c.x - rg, c.y - rg, rg * 2, rg * 2);
-    }
-    place (bedImg, 1.0f);
+    if (R < 20) return;
+    const auto disc = [&] (float rad) { return juce::Rectangle<float> (rad * 2, rad * 2).withCentre (c); };
 
-    // flames: llengües llargues darrere de la paella i una corona més viva a la vora
+    // flames: tantes i tan altes com Llenya; el cop les fa saltar un poc
     if (fire > 0.01f)
     {
-        const float len = R * (0.20f + 0.40f * fire + 0.16f * kick);
-        drawFlames (g, 19, R * 0.95f, len * 1.20f, R * 0.35f, flameImg, 1.0f, 5.3f, 0.0f);
-        drawFlames (g, 17, R * 0.95f, len * 0.95f, R * 0.31f, flameImg, 0.9f, 6.4f, 0.5f);
-        drawFlames (g, 27, R * 0.97f, len * 0.66f, R * 0.18f, coreImg, 1.0f, 7.9f, 0.37f);
-    }
-    g.setImageResamplingQuality (Graphics::mediumResamplingQuality);
-    place (panImg, 1.0f);
-    place (riceImg, 1.0f);
-    place (toastImg, juce::jlimit (0.0f, 1.0f, (cook - 0.25f) * 1.45f));
-    if (value < 25.f) // cru: l'arròs blanqueja
-    {
-        g.setColour (juce::Colour (0xfffff6dc).withAlpha ((25.f - value) / 25.f * 0.5f));
-        g.fillEllipse (c.x - R * 0.885f, c.y - R * 0.885f, R * 1.77f, R * 1.77f);
-    }
-    if (live.xorico) place (xoricoImg, 1.0f);
-    if (live.llimona) place (lemonImg, 1.0f);
-
-    // fum
-    for (int i = 0; i < 7; ++i)
-    {
-        const float t = std::fmod ((float) phase * 0.16f + i * 0.143f, 1.0f);
-        const float x = c.x + R * 0.55f * std::sin (i * 2.7f) + 16.0f * std::sin ((float) phase * 0.9f + i);
-        const float y = c.y + R * 0.35f * std::cos (i * 1.9f) - t * R * 0.95f;
-        const float d = R * (0.25f + 0.55f * t);
-        g.setOpacity ((live.off ? 0.06f : 0.10f + 0.16f * fire + (live.cremat ? 0.25f : 0.0f)) * std::sin (t * juce::MathConstants<float>::pi));
-        g.drawImage (steamImg, juce::Rectangle<float> (d, d).withCentre ({ x, y }));
-    }
-    // espurnes
-    for (const auto& s : sparks)
-        if (s.life > 0)
-        {
-            g.setColour (night::ember.interpolatedWith (juce::Colour (0xffffe9a0), s.life).withAlpha (juce::jmin (1.0f, s.life * 1.3f)));
-            g.fillEllipse (s.x - 1.8f, s.y - 1.8f, 3.6f, 3.6f);
-        }
-
-    // l'arc de la Cocció
-    g.setColour (juce::Colour (0x99000000));
-    g.strokePath (ringTrack, juce::PathStrokeType (7.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    const float a = angleFor (value);
-    {
-        // trams curts per no crear paths a cada fotograma
-        const int n = juce::jmax (1, (int) (value * 0.9f));
+        constexpr int n = 24;
         for (int i = 0; i < n; ++i)
         {
-            const float a1 = kA0 + (a - kA0) * i / n, a2 = kA0 + (a - kA0) * (i + 1) / n;
-            g.setColour (night::saffron.interpolatedWith (night::flame, (float) i / 90.0f));
-            g.drawLine (c.x + (R + 13) * std::sin (a1), c.y - (R + 13) * std::cos (a1), c.x + (R + 13) * std::sin (a2), c.y - (R + 13) * std::cos (a2), 5.0f);
+            const float a = kPi2 * (i + 0.5f) / n;
+            if (std::abs (std::cos (a)) < 0.2f) continue;   // on van les anses
+            const float wob = std::sin ((float) phase * 5.0f + i * 2.4f);
+            const float len = (7.0f + 27.0f * fire + 8.0f * kick) * (0.88f + 0.12f * wob) * (i % 2 == 0 ? 1.0f : 0.65f);
+            const auto place = juce::AffineTransform::translation (c.x, c.y - (R + 10)).rotated (a, c.x, c.y);
+            g.setColour (night::ember.withAlpha (0.9f));
+            g.fillPath (flameOut, juce::AffineTransform::scale (15.0f, len).followedBy (place));
+            g.setColour (night::saffron);
+            g.fillPath (flameIn, juce::AffineTransform::scale (8.0f, len * 0.55f).followedBy (place));
         }
     }
-    const juce::Point<float> dot (c.x + (R + 13) * std::sin (a), c.y - (R + 13) * std::cos (a));
-    g.setColour (night::ink); g.fillEllipse (juce::Rectangle<float> (17, 17).withCentre (dot));
-    g.setColour (night::flame); g.drawEllipse (juce::Rectangle<float> (17, 17).withCentre (dot), 3.0f);
+
+    // la paella: anses, vora i arròs
+    g.setColour (night::ink);
+    g.fillPath (rimHandles);
+    g.fillEllipse (disc (R));
+    const float Ri = R - 9.0f;
+    const auto rice = juce::Colour (0xfff6e4a6).interpolatedWith (juce::Colour (0xfff2b21f), juce::jlimit (0.0f, 1.0f, cook * 2.0f));
+    g.setColour (rice); g.fillEllipse (disc (Ri));
+    g.setColour (juce::Colours::white.withAlpha (0.45f)); g.fillPath (grains);
+
+    // el socarrat: una vora torrada que creix amb la Cocció
+    const float toast = juce::jlimit (0.0f, 1.0f, (cook - 0.2f) * 1.3f);
+    if (toast > 0.01f)
+    {
+        const float t = 3.0f + R * 0.14f * toast;
+        g.setColour (juce::Colour (0xffb86a12).interpolatedWith (juce::Colour (0xff4a2408), toast));
+        g.drawEllipse (disc (Ri - t * 0.5f), t);
+    }
+
+    g.setColour (juce::Colour (0xffa9551d)); g.fillPath (chicken);
+    g.setColour (juce::Colour (0xff5f8f4e)); g.fillPath (beans);
+    g.setColour (juce::Colour (0xffc4381c)); g.fillPath (peppers);
+    g.setColour (juce::Colour (0xfffff7e0)); g.fillPath (garrofo);
+    if (live.xorico)  { g.setColour (juce::Colour (0xff9e1b10)); g.fillPath (xorico); }
+    if (live.llimona) { g.setColour (juce::Colour (0xfffff27a)); g.fillPath (lemons); g.setColour (night::ink); g.strokePath (lemons, juce::PathStrokeType (1.5f)); }
+
+    // l'arc de la Cocció
+    g.setColour (juce::Colour (0xff6b5744));
+    g.strokePath (ringTrack, juce::PathStrokeType (5.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    const float a = angleFor (value);
+    g.setColour (night::saffron.brighter (0.25f));
+    const int n = juce::jmax (1, (int) (value * 0.9f));
+    for (int i = 0; i < n; ++i)
+    {
+        const float a1 = kA0 + (a - kA0) * i / n, a2 = kA0 + (a - kA0) * (i + 1) / n;
+        g.drawLine (c.x + (R - 4.5f) * std::sin (a1), c.y - (R - 4.5f) * std::cos (a1), c.x + (R - 4.5f) * std::sin (a2), c.y - (R - 4.5f) * std::cos (a2), 5.0f);
+    }
+    const juce::Point<float> dot (c.x + (R - 4.5f) * std::sin (a), c.y - (R - 4.5f) * std::cos (a));
+    g.setColour (night::card); g.fillEllipse (juce::Rectangle<float> (16, 16).withCentre (dot));
+    g.setColour (night::ink); g.drawEllipse (juce::Rectangle<float> (16, 16).withCentre (dot), 3.0f);
 
     drawMeter (g, 74.0f, live.brouGr, "BROU");
     drawMeter (g, getWidth() - 74.0f, live.limGr, lang == 2 ? "LIMITER" : "LIMITADOR");
 
     if (live.xorico || live.cremat)
     {
-        g.setColour (live.xorico ? juce::Colour (0xffff8a70) : night::saffron); g.setFont (fonts::serif (19.f, true));
+        g.setColour (live.xorico ? night::flame : night::ember); g.setFont (fonts::serif (19.f, true));
         const char* t = live.xorico ? u8"Això no és paella…" : (lang == 0 ? u8"Fa olor de cremat…" : lang == 1 ? u8"Huele a quemado…" : u8"Something's burning…");
         g.drawText (juce::String::fromUTF8 (t), juce::Rectangle<float> (getWidth() - 270.0f, getHeight() - 30.0f, 246.0f, 24.0f), juce::Justification::centredRight);
     }
@@ -615,13 +384,13 @@ PaellaEditor::PaellaEditor (PaellaProcessor& p)
     addAndMakeVisible (targetBox);
     addAndMakeVisible (qualityBox);
 
-    for (int i = 0; i < proc.getNumPrograms(); ++i) presetBox.addItem (proc.getProgramName (i), i + 1);
     presetBox.onChange = [this]
     {
         const int i = presetBox.getSelectedId() - 1;
         if (i >= 0 && i != proc.getCurrentProgram()) proc.setCurrentProgram (i);
         else if (i >= 0) proc.setCurrentProgram (i); // tornar a carregar la mateixa recepta
         shownProgram = i;
+        repaint();
     };
     addAndMakeVisible (presetBox);
 
@@ -710,6 +479,15 @@ void PaellaEditor::applyLanguage()
     targetBox.setTooltip (trS (lang, S::target));
     qualityBox.setTooltip (trS (lang, S::tipQuality));
     presetBox.setTooltip (trS (lang, S::presets));
+    presetBox.clear (juce::dontSendNotification);
+    for (int i = 0; i < proc.getNumPrograms(); ++i)
+    {
+        juce::PopupMenu::Item item (proc.getProgramName (i));
+        item.itemID = i + 1;
+        if (i < juce::numElementsInArray (kRecipeShort)) item.shortcutKeyDescription = juce::String::fromUTF8 (kRecipeShort[i][lang]);
+        presetBox.getRootMenu()->addItem (std::move (item));
+    }
+    presetBox.setSelectedId (shownProgram + 1, juce::dontSendNotification);
     pan.setTooltip (trS (lang, S::tipCoccio));
     for (int i = 0; i < 3; ++i) langBtn[i].setToggleState (i == lang, juce::dontSendNotification);
     lCoccio.setText (trS (lang, S::coccio), juce::dontSendNotification); kCoccio.setTooltip (trS (lang, S::tipCoccio));
@@ -773,6 +551,7 @@ void PaellaEditor::timerCallback()
     {
         shownProgram = proc.getCurrentProgram(); shownXorico = l.xorico;
         presetBox.setSelectedId (shownProgram + 1, juce::dontSendNotification);
+        repaint();
     }
     const bool tasting = proc.tasteState() == PaellaProcessor::Taste::tasting;
     tastarBtn.setButtonText (tasting ? juce::String (juce::roundToInt (proc.tasteProgress() * 100)) + " %" : trS (lang, S::bTastar));
@@ -794,11 +573,17 @@ void PaellaEditor::paint (Graphics& g)
     juce::Button* lb[] = { &langBtn[0], &langBtn[1], &langBtn[2] };
     champin::card::paintLangDots (g, lb, 3, nightPalette());
 
+    if (shownProgram >= 0 && shownProgram < juce::numElementsInArray (kRecipeInfo))
+    {
+        g.setColour (night::dim); g.setFont (champin::ui (13.0f));
+        g.drawFittedText (juce::String::fromUTF8 (kRecipeInfo[shownProgram][lang]), 270, 67, 420, 18, juce::Justification::centredLeft, 1, 0.85f);
+    }
+
     // peu: mesures i estat
     g.setColour (night::line); g.fillRect (0, H - 58, W, 1);
     const int ti = (int) std::lround (proc.apvts.getRawParameterValue ("objectiu")->load());
     const double ceil = proc.apvts.getRawParameterValue ("ceiling")->load();
-    const Colour good (0xff9fd67a), bad (0xffff6a55);
+    const Colour good (0xff5f8f4e), bad (0xffd2402f);
     const Colour iCol = (ti < 4 && lufsI > -90 && std::abs (lufsI - kTargets[ti]) <= 1.0) ? good : night::ink;
     const Colour tCol = tp > ceil + 0.05 ? bad : night::ink;
     auto m = meterArea.toFloat(); const float mw = m.getWidth() / 3.f;
@@ -818,14 +603,14 @@ void PaellaEditor::paint (Graphics& g)
     Colour sc; const auto st = statusText (sc);
     if (st.isNotEmpty())
     {
-        g.setColour (night::saffron); g.setFont (champin::ui (13.5f));
+        g.setColour (night::ember); g.setFont (champin::ui (13.5f));
         g.drawFittedText (st, statusArea, juce::Justification::centredLeft, 2, 0.85f);
     }
 
     // el que està fent la llenya ara mateix
     if (tab == 0)
     {
-        g.setColour (punchHold > 0.3f ? night::saffron : night::dim); g.setFont (champin::ui (13.0f, true));
+        g.setColour (punchHold > 0.3f ? night::ember : night::dim); g.setFont (champin::ui (13.0f, true));
         const auto word = juce::String (lang == 0 ? "cop" : lang == 1 ? "pegada" : "punch");
         g.drawText (punchHold > 0.05f ? "+" + num (punchHold, 1) + " dB de " + word : juce::String::fromUTF8 (lang == 0 ? u8"cop · detall · obertura" : lang == 1 ? u8"pegada · detalle · apertura" : u8"punch · detail · width"),
                     punchArea, juce::Justification::centred);
@@ -877,7 +662,7 @@ void PaellaEditor::resized()
             x.l->setBounds (x.cx - 70, big ? 608 : 602, 140, 20);
             x.l->setFont (champin::ui (big ? 17.f : 15.f, big));
         }
-        lLlenya.setColour (juce::Label::textColourId, night::saffron);
+        lLlenya.setColour (juce::Label::textColourId, night::ember);
         punchArea = { W / 2 - 120, 625, 240, 15 };
     }
     else

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Paella VERSION 1.1.0)
+project(Paella VERSION 1.1.3)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "")
 if(NOT JUCE_DIR)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../CMakeLists.txt" AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../modules/juce_core")
