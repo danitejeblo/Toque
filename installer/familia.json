@@ -88,5 +88,17 @@
   "show": "Mocadors",
   "product": "Mocadors",
   "src": "..\\vst3\\mocadors\\Mocadors.vst3"
+ },
+ {
+  "key": "rovell",
+  "show": "Rovell",
+  "product": "Rovell",
+  "src": "..\\vst3\\rovell\\Rovell.vst3"
+ },
+ {
+  "key": "masclet",
+  "show": "Masclet",
+  "product": "Masclet",
+  "src": "..\\vst3\\masclet\\Masclet.vst3"
  }
 ]
