@@ -32,6 +32,7 @@ jobs:
           - { key: mocadors, dir: Mocadors, target: Mocadors, product: "Mocadors", show: "Mocadors", ver: "1.0.0", id: "{{61123312-1152-5AD1-9BC0-D243F0B9EDB7}", extra: "" }
           - { key: rovell, dir: Rovell, target: Rovell, product: "Rovell", show: "Rovell", ver: "1.2.1", id: "{{DC7696E1-EB6A-52BE-882B-125732572BB3}", extra: "" }
           - { key: masclet, dir: Masclet, target: Masclet, product: "Masclet", show: "Masclet", ver: "0.5.2", id: "{{41CA3F80-E31A-5C3B-90DA-AC5DAB1E5928}", extra: "" }
+          - { key: pimento, dir: Pimento, target: Pimento, product: "Pimento", show: "Pimento", ver: "0.5.1", id: "{{A26B62E5-47EF-53FB-B4EF-6A9F8CA4AF36}", extra: "" }
     steps:
       - uses: actions/checkout@v4
 

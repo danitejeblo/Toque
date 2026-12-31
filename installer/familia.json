@@ -100,5 +100,11 @@
   "show": "Masclet",
   "product": "Masclet",
   "src": "..\\vst3\\masclet\\Masclet.vst3"
+ },
+ {
+  "key": "pimento",
+  "show": "Pimentó",
+  "product": "Pimento",
+  "src": "..\\vst3\\pimento\\Pimento.vst3"
  }
 ]
