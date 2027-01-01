@@ -31,8 +31,9 @@ CONTROLS
   d'Orella, no amb el botó d'engegar de Logic.
 - Mono: escolta la mescla en mono.
 - Bypass en exportar: quan fas un bounce (exportació fora de temps real), Orella no toca res.
-  ATENCIÓ: si fas el bounce "en temps real", Logic no avisa el plugin. En aquest cas desactiva
-  Orella (o posa Bypass) abans d'exportar.
+  ATENCIÓ: si fas el bounce "en temps real", Logic no avisa el plugin. En aquest cas apaga
+  Orella amb el botó d'engegar de Logic abans d'exportar. No facis servir el Bypass d'Orella
+  per a això: baixa uns dB per igualar el volum, i la mescla sortiria més fluixa.
 - LIMITANT (en vermell): la correcció empeny algun pic per damunt de 0 dBFS i un limitador
   de seguretat l'atura. Ara gairebé no ha de sortir mai; si surt, abaixa els greus o la Sortida.
 
