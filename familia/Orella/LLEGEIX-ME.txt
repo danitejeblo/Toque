@@ -1,6 +1,6 @@
-ChampinAudio Orella 1.2 — correcció d'auriculars per mesclar
+ChampinAudio Orella 1.4.1 — correcció d'auriculars per mesclar
 
-INSTAL·LACIÓ: obre Orella-1.2.0.dmg i copia Orella.component a ~/Library/Audio/Plug-Ins/Components (i Orella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
+INSTAL·LACIÓ: obre Orella-1.4.1.dmg i copia Orella.component a ~/Library/Audio/Plug-Ins/Components (i Orella.vst3 a VST3 si el fas servir). Si macOS es queixa: clic dret > Obre.
 A Logic: Audio Units > ChampinAudio > Orella. Posa'l a la SORTIDA ESTÈREO (Stereo Out),
 l'últim de la cadena, després del limitador.
 
@@ -16,25 +16,25 @@ AURICULARS
 - Sony WF-C700N — mesura de Rtings. Bluetooth: per mesclar sí, per gravar no (latència).
   Fes-los servir sempre amb el mateix mode de cancel·lació de soroll.
 - Cap — sense correcció (només crossfeed, mono, greus i aguts).
-- Més models (nou a la 1.2) — 19 auriculars estàndard d'estudi, en un menú per marques:
-  Sony MDR-7506, MDR-MV1 · Beyerdynamic DT 770 Pro, DT 880, DT 990 Pro, DT 700 Pro X ·
-  Audio-Technica ATH-M50x · Sennheiser HD 600, HD 650 · AKG K240 Studio, K271 MKII, K371,
-  K702, K712, K141 Monitor (600 Ω, l'antic) · Neumann NDH 20 · Austrian Audio Hi-X55, Hi-X65 ·
-  Shure SRH840. Tots mesurats per oratory1990 (corbes AutoEQ), menys el K141 Monitor. Comprova que el teu model és exactament
-  aquest (versió, impedància, coixinets): un altre model o uns coixinets gastats canvien la corba.
+- Més models — 91 auriculars més, en un menú per tipus (Estudi, Casa, Sense fil, De botó) i marca.
+  Comprova que el teu model és exactament aquest (versió, impedància, coixinets).
+  Els sense fil i els de botó són orientatius: canvien amb la cancel·lació de soroll, el
+  firmware i com encaixen a l'orella.
 
 CONTROLS
 - Correcció: quant de la corba s'aplica (100 % = completa). Prova un 70–80 % si et sona estrany al principi.
 - Greus / Aguts: ajust fi a 105 Hz i 10 kHz. 0 = objectiu Harman. Si vols un greu més "d'estudi", baixa'l a −2/−3 dB.
 - Crossfeed: passa una mica de greu d'un costat a l'altre perquè la imatge surti del cap,
   com amb altaveus. Un senyal en mono no canvia gens. Al voltant del 30 % és un bon punt.
-- Iguala volum: amb i sense Orella sona igual de fort, perquè l'A/B (Bypass) no enganyi.
+- Iguala volum: amb i sense Orella (Bypass) sona igual de fort, perquè l'A/B no enganyi. Tots dos
+  baixen uns dB perquè res no saturi: apuja el volum dels auriculars. Compara amb el Bypass
+  d'Orella, no amb el botó d'engegar de Logic.
 - Mono: escolta la mescla en mono.
 - Bypass en exportar: quan fas un bounce (exportació fora de temps real), Orella no toca res.
   ATENCIÓ: si fas el bounce "en temps real", Logic no avisa el plugin. En aquest cas desactiva
   Orella (o posa Bypass) abans d'exportar.
 - LIMITANT (en vermell): la correcció empeny algun pic per damunt de 0 dBFS i un limitador
-  de seguretat l'atura. Passa amb màsters molt forts: desactiva «Iguala volum» i desapareix.
+  de seguretat l'atura. Ara gairebé no ha de sortir mai; si surt, abaixa els greus o la Sortida.
 
 AL TREN
 El soroll del tren tapa els greus: aprofita per equilibrar nivells, veu, efectes i panorama,
@@ -60,3 +60,30 @@ NOVETATS DE LA 1.2
   passada a filtres amb el mètode d'AutoEQ. És aproximada i el realç de greus està limitat a +10 dB.
 - AKG K141 MKII / K141 Studio (55 Ω): encara no hi són. No n'hi ha cap mesura pública;
   porten un altaveu diferent (Varimotion), així que la corba de l'antic no els serveix.
+
+
+NOVETATS DE LA 1.3
+- 72 auriculars nous (94 en total) i menú per tipus i marca.
+- «Iguala volum» ja no empeny el so contra el limitador: abans, amb un màster fort, retallava
+  gairebé tot el temps i embrutava el que senties.
+- El volum amb i sense Orella s'iguala per sonoritat real (ponderació K), i el Bypass respecta la Sortida.
+- Objectiu Estudi corregit en els de botó (−8 dB i no −9) i en el K141 Monitor (ja no li treu greus de més).
+
+
+NOVETATS DE LA 1.4
+- Portada nova: l'auricular que tens posat, amb el menú sencer allà mateix, i la corba de debò.
+- «Escolta com…»: amb els teus auriculars, el to aproximat d'uns AirPods Pro, EarPods, Galaxy Buds2
+  Pro, Sony WH-1000XM4 o JBL Tune 510BT. Imita el to, no l'espai ni la distorsió.
+  I tres de broma, inventats: la ràdio de la iaia, el veí de dalt i el mòbil dins d'un got.
+  Mentre està posat, Correcció, Greus, Aguts, Objectiu i Crossfeed no hi actuen.
+  En exportar es treu sol, i en obrir un projecte sempre està apagat. ATENCIÓ: en un bounce
+  en temps real sí que hi aniria; treu-lo abans.
+- Una instància nova comença amb l'últim auricular que has triat.
+- Canviar d'auricular, d'objectiu o fer Bypass ja no fa clic.
+- A 88,2 kHz i més, les corbes segueixen les de 48 kHz (abans es desviaven fins a 1 dB).
+
+
+NOVETATS DE LA 1.4.1
+- Portada més clara: només dos menús. «Els teus auriculars» (els que portes) i «Com els vols
+  sentir» (nets, com si fossin uns altres o de broma). Substitueixen el menú de presets i
+  «Escolta com…». El so és el mateix que el de la 1.4.

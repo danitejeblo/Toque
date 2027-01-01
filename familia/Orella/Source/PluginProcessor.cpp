@@ -29,6 +29,10 @@ APVTS::ParameterLayout OrellaProcessor::createLayout()
     p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "renderBypass", 1 }, "Bypass on bounce", true));
     p.push_back (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, "Output",
         NormalisableRange<float> (-12.f, 12.f, 0.1f), 0.f, AudioParameterFloatAttributes().withLabel ("dB")));
+    StringArray asNames;
+    for (const auto& t : orella::listenTargets()) asNames.add (String::fromUTF8 (t.name[2]));
+    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "as", 2 }, "Listen as", asNames, 0,
+        AudioParameterChoiceAttributes().withAutomatable (false)));
     return { p.begin(), p.end() };
 }
 
@@ -49,6 +53,11 @@ OrellaProcessor::OrellaProcessor()
     bypass       = apvts.getRawParameterValue ("bypass");
     renderBypass = apvts.getRawParameterValue ("renderBypass");
     output = apvts.getRawParameterValue ("output");
+    listenAs = apvts.getRawParameterValue ("as");
+
+    // Una instància nova comença amb l'últim auricular que s'ha triat (els projectes guardats porten el seu)
+    const int last = orella::indexOfHeadphone (settingsFile()->getValue ("headphone", orella::headphones()[0].name).toRawUTF8());
+    if (last > 0) { auto* q = apvts.getParameter ("hp"); q->setValueNotifyingHost (q->convertTo0to1 ((float) last)); }
 
     // Idioma per defecte segons el sistema (es pot canviar a la interfície)
     const auto sys = juce::SystemStats::getUserLanguage().toLowerCase();
@@ -70,16 +79,40 @@ orella::Settings OrellaProcessor::currentSettings() const
     s.bassDb    = bass->load();
     s.trebleDb  = treble->load();
     s.target    = (int) std::lround (target->load());
+    s.listenAs  = (int) std::lround (listenAs->load());
     return s;
+}
+
+std::unique_ptr<juce::PropertiesFile> OrellaProcessor::settingsFile()
+{
+    juce::PropertiesFile::Options o;
+    o.applicationName = "Orella"; o.filenameSuffix = "settings";
+    o.folderName = "ChampinAudio"; o.osxLibrarySubFolder = "Application Support";
+    return std::make_unique<juce::PropertiesFile> (o);
+}
+
+void OrellaProcessor::chooseHeadphone (int index) // des de la interfície: també el recorda
+{
+    if (! juce::isPositiveAndBelow (index, (int) orella::headphones().size())) return;
+    auto* q = apvts.getParameter ("hp");
+    q->beginChangeGesture(); q->setValueNotifyingHost (q->convertTo0to1 ((float) index)); q->endChangeGesture();
+    apvts.state.setProperty ("cardPreset", -1, nullptr);
+    auto f = settingsFile();
+    f->setValue ("headphone", juce::String (orella::headphones()[(size_t) index].name));
+    f->saveIfNeeded();
+}
+
+void OrellaProcessor::chooseListenAs (int index)
+{
+    auto* q = apvts.getParameter ("as");
+    q->setValueNotifyingHost (q->convertTo0to1 ((float) index));
 }
 
 void OrellaProcessor::prepareToPlay (double sampleRate, int)
 {
-    engine.setSettings (currentSettings(), levelMatchOn());
     engine.prepare (sampleRate);
     engine.setSettings (currentSettings(), levelMatchOn());
-    engine.reset();
-    outGain.reset (sampleRate, 0.05);
+    outGain.reset (sampleRate, 0.02);
     outGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (output->load()));
 }
 
@@ -101,26 +134,32 @@ void OrellaProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         scopeWrite.store (w, std::memory_order_release);
     };
 
-    if (bypass->load() > 0.5f || (offline && renderBypass->load() > 0.5f))
+    const bool bypassed = bypass->load() > 0.5f;
+    if (offline && (bypassed || renderBypass->load() > 0.5f || listenAs->load() > 0.5f)) // «Escolta com…» no s'exporta mai
     {
         limiting.store (false);
-        if (! offline) pushScope();
-        return; // passa el so tal qual
+        return; // en exportar, el so passa tal qual
     }
 
     engine.setSettings (currentSettings(), levelMatchOn());
     float* l = buffer.getWritePointer (0);
     float* r = buffer.getNumChannels() > 1 ? buffer.getWritePointer (1) : nullptr;
+    const float userGain = juce::Decibels::decibelsToGain (output->load());
+    auto applyOut = [&] (float target)
+    {
+        outGain.setTargetValue (target);
+        if (outGain.isSmoothing() || std::abs (target - 1.0f) > 1.0e-4f)
+            for (int i = 0; i < buffer.getNumSamples(); ++i)
+            {
+                const float g = outGain.getNextValue();
+                l[i] *= g; if (r != nullptr) r[i] *= g;
+            }
+    };
+
     const bool lim = engine.process (l, r, buffer.getNumSamples(),
-                                     xfeed->load() / 100.f, mono->load() > 0.5f);
+                                     xfeed->load() / 100.f, mono->load() > 0.5f, bypassed);
     // Sortida (portada): guany final suavitzat
-    outGain.setTargetValue (juce::Decibels::decibelsToGain (output->load()));
-    if (outGain.isSmoothing() || std::abs (outGain.getTargetValue() - 1.0f) > 1.0e-4f)
-        for (int i = 0; i < buffer.getNumSamples(); ++i)
-        {
-            const float g = outGain.getNextValue();
-            l[i] *= g; if (r != nullptr) r[i] *= g;
-        }
+    applyOut (userGain);
     pushScope();
     // Mantén l'avís encés ~0,5 s perquè es pugui veure
     if (lim) limitHold = (int) (getSampleRate() * 0.5);
@@ -139,7 +178,10 @@ void OrellaProcessor::setStateInformation (const void* data, int size)
 {
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
+        {
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            chooseListenAs (0); // un projecte no s'obre mai sonant com un altre aparell
+        }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new OrellaProcessor(); }

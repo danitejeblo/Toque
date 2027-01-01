@@ -5,6 +5,7 @@
 #include "../../ChampinShared/ChampinLook.h"
 #include "PluginProcessor.h"
 #include "OrellaStrings.h"
+#include "OrellaMenus.h"
 
 namespace orella
 {
@@ -50,7 +51,7 @@ public:
 class HeadphoneCards : public juce::Component
 {
 public:
-    HeadphoneCards (juce::RangedAudioParameter& p);
+    explicit HeadphoneCards (OrellaProcessor&);
     void paint (juce::Graphics&) override;
     void mouseMove (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override;
@@ -62,7 +63,7 @@ private:
     int hit (juce::Point<float>) const;
     void choose (int index);
     void showMenu();
-    static juce::String modelName (int index);
+    OrellaProcessor& proc;
     juce::ParameterAttachment att;
     int selected = 0, hover = -1;
 };
@@ -119,6 +120,7 @@ private:
     int lang = 0;
 
     HeadphoneCards cards;
+    Pill asPill { champin::palettes::orella() };
     TargetSwitch targetSw;
     juce::Label noteLabel;
     CurveView curve;

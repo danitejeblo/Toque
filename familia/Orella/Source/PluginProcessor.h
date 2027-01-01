@@ -35,6 +35,9 @@ public:
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     orella::Settings currentSettings() const;
+    static std::unique_ptr<juce::PropertiesFile> settingsFile();
+    void chooseHeadphone (int index);
+    void chooseListenAs (int index);
     bool levelMatchOn() const { return match->load() > 0.5f; }
 
     int getLanguage() const { return (int) apvts.state.getProperty ("lang", 0); }
@@ -62,6 +65,7 @@ private:
     std::atomic<float>* bypass = nullptr;
     std::atomic<float>* renderBypass = nullptr;
     std::atomic<float>* output = nullptr;
+    std::atomic<float>* listenAs = nullptr;
     juce::SmoothedValue<float> outGain { 1.0f };
     int limitHold = 0;
 

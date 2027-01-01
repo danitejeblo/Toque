@@ -163,8 +163,8 @@ void OrellaLook::drawButtonText (Graphics& g, juce::TextButton& b, bool, bool)
 // ===================================================================== Targetes d'auricular
 // 1.2: cinc targetes. Les quatre primeres són els auriculars propis i «Cap» (índexs 0–3);
 // la cinquena, «Més models», obre un menú per marques amb els estàndards d'estudi (índex 4…).
-HeadphoneCards::HeadphoneCards (juce::RangedAudioParameter& p)
-    : att (p, [this] (float v) { selected = (int) std::lround (v); repaint(); })
+HeadphoneCards::HeadphoneCards (OrellaProcessor& pr)
+    : proc (pr), att (*pr.apvts.getParameter ("hp"), [this] (float v) { selected = (int) std::lround (v); repaint(); })
 {
     att.sendInitialUpdate();
 }
@@ -193,38 +193,20 @@ void HeadphoneCards::mouseUp (const juce::MouseEvent& e)
 
 void HeadphoneCards::choose (int index)
 {
-    att.setValueAsCompleteGesture ((float) index);
+    proc.chooseHeadphone (index);
     selected = index;
     repaint();
 }
 
 void HeadphoneCards::showMenu()
 {
-    const auto& list = headphones();
-    juce::PopupMenu menu;
-    juce::StringArray brands; // per ordre d'aparició, encara que un model nou quedi al final de la llista
-    for (int i = kFirstExtra; i < (int) list.size(); ++i) brands.addIfNotAlreadyThere (list[(size_t) i].brand);
-    for (const auto& brand : brands)
-    {
-        juce::PopupMenu sub;
-        bool hasSel = false;
-        for (int i = kFirstExtra; i < (int) list.size(); ++i)
-            if (brand == list[(size_t) i].brand) { sub.addItem (i + 1, modelName (i), true, i == selected); hasSel |= i == selected; }
-        menu.addSubMenu (brand, sub, true, nullptr, hasSel);
-    }
+    auto menu = headphoneMenu (selected, lang, false);
+    menu.setLookAndFeel (&getLookAndFeel());
     juce::Component::SafePointer<HeadphoneCards> safe (this);
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
                             .withTargetScreenArea (localAreaToGlobal (cardRect (kMoreSlot).toNearestInt()))
                             .withMinimumWidth (220),
                         [safe] (int r) { if (safe != nullptr && r > 0) safe->choose (r - 1); });
-}
-
-juce::String HeadphoneCards::modelName (int index)
-{
-    const auto& hp = headphones()[(size_t) index];
-    const juce::String name (hp.name), brand (hp.brand);
-    if (brand.isNotEmpty() && name.startsWith (brand + " ")) return name.fromFirstOccurrenceOf (brand + " ", false, false);
-    return name;
 }
 
 void HeadphoneCards::paint (Graphics& g)
@@ -261,7 +243,7 @@ void HeadphoneCards::paint (Graphics& g)
         }
         else if (more)
         {
-            name  = modelName (idx);
+            name  = headphoneShortName (idx);
             line1 = list[(size_t) idx].brand;
             line2 = trS (lang, S::measuredBy) + " " + list[(size_t) idx].source;
         }
@@ -289,7 +271,7 @@ void HeadphoneCards::paint (Graphics& g)
 
         if (more)
         {   // fletxa del menú
-            const juce::Point<float> c (r.getRight() - 16, r.getBottom() - 16);
+            const juce::Point<float> c (r.getRight() - 16, r.getY() + 64);
             juce::Path ch; ch.startNewSubPath (c.x - 4, c.y - 2); ch.lineTo (c.x, c.y + 2); ch.lineTo (c.x + 4, c.y - 2);
             g.setColour (sel || hov ? col::accent : col::dim);
             g.strokePath (ch, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
@@ -356,7 +338,7 @@ float CurveView::xFor (float f, float w)
 
 void CurveView::setSettings (const Settings& s, bool hasHeadphone)
 {
-    Settings full = s; full.amount = 1.0; full.bassDb = 0; full.trebleDb = 0;
+    Settings full = s; full.listenAs = 0; full.amount = 1.0; full.bassDb = 0; full.trebleDb = 0;
     showRaw = hasHeadphone;
     for (int i = 0; i < kPoints; ++i)
     {
@@ -498,12 +480,14 @@ void CurveView::paint (Graphics& g)
 // ===================================================================== Editor
 OrellaEditor::OrellaEditor (OrellaProcessor& p)
     : AudioProcessorEditor (p), proc (p),
-      cards (*p.apvts.getParameter ("hp")), targetSw (*p.apvts.getParameter ("target")), curve (p)
+      cards (p), targetSw (*p.apvts.getParameter ("target")), curve (p)
 {
     setLookAndFeel (&look);
     lang = proc.getLanguage();
 
     addAndMakeVisible (cards);
+    addAndMakeVisible (asPill);
+    asPill.onClick = [this] { orella::showMenu (hearMenu (proc, lang), asPill, [this] (int i) { hearChosen (proc, i); }); };
     addAndMakeVisible (targetSw);
     noteLabel.setFont (fonts::ui (12.5f));
     noteLabel.setColour (juce::Label::textColourId, col::dim);
@@ -606,21 +590,25 @@ void OrellaEditor::timerCallback()
     const auto s = proc.currentSettings();
     const bool m = proc.levelMatchOn();
     if (s.headphone != lastSettings.headphone || s.amount != lastSettings.amount || s.target != lastSettings.target
-        || s.bassDb != lastSettings.bassDb || s.trebleDb != lastSettings.trebleDb || m != lastMatch)
+        || s.bassDb != lastSettings.bassDb || s.trebleDb != lastSettings.trebleDb || s.listenAs != lastSettings.listenAs || m != lastMatch)
     {
         const auto& list = headphones();
         const int h = juce::jlimit (0, (int) list.size() - 1, s.headphone);
         const bool hasHp = list[(size_t) h].numBands > 0;
-        noteLabel.setText (trS (lang, (S) ((int) S::note0 + list[(size_t) h].noteKey)) + "  "
-                           + trS (lang, s.target == 1 ? S::tipStudio : S::tipHarman), juce::dontSendNotification);
-        amountKnob.setEnabled (hasHp);
-        targetSw.setEnabled (hasHp);
-        targetSw.setAlpha (hasHp ? 1.f : 0.45f);
+        const bool as = s.listenAs > 0;
+        noteLabel.setText (as ? trS (lang, s.listenAs >= kFirstFun ? S::asFunNote : S::asNote)
+                              : trS (lang, (S) ((int) S::note0 + list[(size_t) h].noteKey)) + "  "
+                                + trS (lang, s.target == 1 ? S::tipStudio : S::tipHarman), juce::dontSendNotification);
+        for (auto* k : { &amountKnob, &bassKnob, &trebleKnob, &xfeedKnob }) k->setEnabled (! as);
+        if (! hasHp) amountKnob.setEnabled (false);
+        targetSw.setEnabled (hasHp && ! as);
+        targetSw.setAlpha (hasHp && ! as ? 1.f : 0.45f);
         curve.setSettings (s, hasHp);
         shownGain = outputGainDb (s, m);
         lastSettings = s; lastMatch = m;
         repaint (statusArea);
     }
+    asPill.setText (trS (lang, S::asTitle), hearName (proc, lang), s.listenAs > 0);
     curve.updateSpectrum();
     const bool lim = proc.limiting.load();
     if (lim != limitingShown) { limitingShown = lim; repaint (statusArea); }
@@ -721,12 +709,13 @@ void OrellaEditor::paint (Graphics& g)
     g.setColour (col::dim);
     g.setFont (fonts::ui (11.f));
     g.drawText (trS (lang, S::credits), b.withTrimmedLeft (22).removeFromBottom (24), juce::Justification::centredLeft);
-    g.drawText (juce::String::fromUTF8 (u8"ChampinAudio Devices · Orella 1.1"), b.withTrimmedRight (22).removeFromBottom (24), juce::Justification::centredRight);
+    g.drawText (juce::String::fromUTF8 (u8"ChampinAudio Devices · Orella 1.4.1"), b.withTrimmedRight (22).removeFromBottom (24), juce::Justification::centredRight);
 }
 
 void OrellaEditor::resized()
 {
     for (int i = 0; i < 3; ++i) langBtn[i].setBounds (getWidth() - 24 - (3 - i) * 50 + 6, 20, 44, 30);
+    asPill.setBounds (420, 14, 256, 44);
     cards.setBounds (20, 78, getWidth() - 40, 100);
     targetSw.setBounds (90, 186, 220, 32);
     noteLabel.setBounds (324, 184, getWidth() - 344, 36);
