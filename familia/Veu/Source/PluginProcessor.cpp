@@ -40,11 +40,32 @@ VeuProcessor::VeuProcessor()
 VeuProcessor::~VeuProcessor() { stopTimer(); fitPool.removeAllJobs (true, 4000); }
 
 // ------------------------------------------------------------------ volum dels presets
-// En triar un preset, Veu passa els últims segons de la teva veu pel preset i ajusta l'entrada i la sortida.
-// Si encara no ha sonat res, ho fa quan n'hagi sentit tres segons. Després no es torna a moure.
-void VeuProcessor::askFit (float wantIn)
+// En triar un preset, l'entrada i la sortida ja surten ben posades al mateix moment: presetTrimDb() diu quant guanya cada
+// preset amb una veu a kWorkLufs, i aquí només cal saber a quin nivell canta la teva. Després no es mou res.
+// Si encara no ha sonat cap veu, es fa una sola vegada quan n'hagi sentit segon i mig. L'ESCOLTA sí que ho mesura passant-hi la veu.
+void VeuProcessor::hearVoice()
 {
-    ++fitToken; fitWantIn = wantIn; fitBusy = false;
+    if (engine.memory.seconds() < 1.5f) return;
+    const auto v = engine.memory.copy(); const float l = loudness (v.data(), v.data(), (int) v.size(), (float) sampleRate);
+    if (l > -60 && std::abs (l - voiceLufs) > 3.0f) voiceLufs = l;      // dins de 3 dB no es toca: els presets s'han de poder comparar
+}
+
+void VeuProcessor::levelPreset (veu::Params& p, int i) const
+{
+    const float want = presetInGain (i);
+    p.inGain = juce::jlimit (-24.0f, 24.0f, want + (voiceLufs > -60 ? kWorkLufs - voiceLufs : 0.0f));
+    p.outGain = juce::jlimit (-24.0f, 12.0f, presetTrimDb (i) - (p.inGain - want));
+}
+
+void VeuProcessor::setGains (float in, float out)
+{
+    auto set = [this] (const char* id, float v) { if (auto* q = apvts.getParameter (id)) { q->beginChangeGesture(); q->setValueNotifyingHost (q->convertTo0to1 (v)); q->endChangeGesture(); } };
+    set ("in_gain", in); set ("out_gain", out);
+}
+
+void VeuProcessor::askFit (bool measure)
+{
+    ++fitToken; fitMeasure = measure; fitBusy = false; fitWantIn = presetInGain (currentPreset);
     fitIn = apvts.getRawParameterValue ("in_gain")->load(); fitOut = apvts.getRawParameterValue ("out_gain")->load();
     fitState = 1;
 }
@@ -54,7 +75,9 @@ void VeuProcessor::timerCallback()
     if (fitState.load() != 1 || fitBusy || isNonRealtime()) return;
     // si ja has tocat l'entrada o la sortida, mana la teva mà
     if (std::abs (apvts.getRawParameterValue ("in_gain")->load() - fitIn) > 0.05f || std::abs (apvts.getRawParameterValue ("out_gain")->load() - fitOut) > 0.05f) { fitState = 0; return; }
-    if (engine.memory.seconds() >= 3.0f) runFit();
+    if (fitMeasure) { if (engine.memory.seconds() >= 3.0f) runFit(); return; }
+    hearVoice();
+    if (voiceLufs > -60) { Params p; levelPreset (p, currentPreset); setGains (p.inGain, p.outGain); fitState = 2; }
 }
 
 void VeuProcessor::runFit()
@@ -73,8 +96,7 @@ void VeuProcessor::runFit()
             if (self == nullptr || self->fitToken != token) return;      // mentrestant has triat un altre preset
             self->fitBusy = false;
             if (! f.valid) { self->fitState = 0; return; }
-            auto set = [self] (const char* id, float v) { if (auto* q = self->apvts.getParameter (id)) { q->beginChangeGesture(); q->setValueNotifyingHost (q->convertTo0to1 (v)); q->endChangeGesture(); } };
-            set ("in_gain", f.inGain); set ("out_gain", f.outGain);
+            self->setGains (f.inGain, f.outGain);
             self->fitState = 2;
         });
     });
@@ -167,9 +189,9 @@ void VeuProcessor::setCurrentProgram (int i)
     if (i < 0 || i >= (int) ps.size()) return;
     currentPreset = i;
     Params p = basePreset(); ps[(size_t) i].make (p);
-    p.outGain += presetTrimDb (i);      // tots els presets sonen al volum de l'original
+    hearVoice(); levelPreset (p, i);      // tots els presets sonen al volum de l'original, des del primer moment
     loadParams (p, true);
-    askFit (p.inGain);
+    if (voiceLufs > -60) { ++fitToken; fitBusy = false; fitState = 2; } else askFit (false);
 }
 
 const juce::String VeuProcessor::getProgramName (int i) { return (i >= 0 && i < getNumPrograms()) ? presetName (i) : juce::String(); }
@@ -184,15 +206,16 @@ bool VeuProcessor::finishListening()
     lastResult = engine.listener.analyse (base);
     if (! lastResult.valid) return false;
     // l'ESCOLTA només toca la base (neteja, nivell, de-esser, compressió); el color i els efectes del preset es queden
+    hearVoice(); levelPreset (lastResult.suggested, currentPreset);
     loadParams (lastResult.suggested, true);
-    askFit (presetInGain (currentPreset));      // i la sortida, al volum de l'original
+    askFit (true);      // i la sortida, al volum de l'original
     return true;
 }
 
 void VeuProcessor::getStateInformation (juce::MemoryBlock& mb)
 {
     auto st = apvts.copyState();
-    st.setProperty ("veu2", 1, nullptr); st.setProperty ("lang", (int) lang, nullptr); st.setProperty ("preset", currentPreset, nullptr);
+    st.setProperty ("veu2", 1, nullptr); st.setProperty ("voice", voiceLufs, nullptr); st.setProperty ("lang", (int) lang, nullptr); st.setProperty ("preset", currentPreset, nullptr);
     std::unique_ptr<juce::XmlElement> x (st.createXml()); copyXmlToBinary (*x, mb);
 }
 
@@ -203,6 +226,7 @@ void VeuProcessor::setStateInformation (const void* data, int size)
     auto st = juce::ValueTree::fromXml (*x);
     if (! st.isValid()) return;
     lang = (champin::Lang) (int) st.getProperty ("lang", 0);
+    voiceLufs = (float) st.getProperty ("voice", -100.0f);
     if (! (bool) st.getProperty ("veu2", false))
     {   // sessió feta amb Veu 1.0: els paràmetres volen dir coses diferents, així que es carrega el preset equivalent pel nom
         juce::String old = st.getProperty ("presetName", "").toString();

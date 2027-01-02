@@ -48,10 +48,13 @@ public:
 
 private:
     void timerCallback() override;
-    void askFit (float wantIn);
+    void askFit (bool measure);
+    void hearVoice();
+    void levelPreset (veu::Params& p, int i) const;
+    void setGains (float in, float out);
     void runFit();
     juce::ThreadPool fitPool { 1 };
-    int fitToken = 0; float fitWantIn = 0, fitIn = 0, fitOut = 0; bool fitBusy = false;      // només el fil de la interfície
+    int fitToken = 0; float fitWantIn = 0, fitIn = 0, fitOut = 0; bool fitBusy = false, fitMeasure = false; float voiceLufs = -100;      // només el fil de la interfície
     std::atomic<double> lastBpm { 120.0 };
     JUCE_DECLARE_WEAK_REFERENCEABLE (VeuProcessor)
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();

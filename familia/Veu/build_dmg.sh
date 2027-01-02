@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 
 NAME="Veu"
-VER="2.3.0"
+VER="2.3.1"
 PROJ="Builds/MacOSX/${NAME}.xcodeproj"
 BUILD="Builds/MacOSX/build/Release"
 

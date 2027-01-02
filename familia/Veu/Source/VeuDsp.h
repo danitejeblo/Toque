@@ -747,7 +747,7 @@ private:
 
 // Ajusta un preset a la veu que ha sonat: posa l'entrada al nivell per al qual està pensat (kWorkLufs) i iguala la sortida
 // amb l'original. wantIn = el guany d'entrada que demana el preset mateix (Xiuxiueig en vol més).
-constexpr float kWorkLufs = -20.0f, kFitTrim = 1.0f;      // +1 dB: mesurat, amb frases senceres tot sortia un pèl per sota
+constexpr float kWorkLufs = -20.0f, kFitTrim = 0.0f;
 struct Fit { bool valid = false; float inGain = 0, outGain = 0; };
 inline Fit fitToVoice (Params p, float wantIn, const std::vector<float>& voice, float sr, double bpm)
 {

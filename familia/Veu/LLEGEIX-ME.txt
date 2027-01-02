@@ -4,7 +4,7 @@ ChampinAudio · Veu 2.3
 CATALÀ
 Veu és una cadena de veu completa: neteja, rider, suavitzat de ressonàncies,
 compressió FET i opto, de-esser, saturació, color, doblador, eco i espai.
-1. Obre ChampinAudio-Veu-2.3.0-Mac.dmg i copia Veu.component a ~/Library/Audio/Plug-Ins/Components (clic dret > Obre la primera vegada si macOS es queixa).
+1. Obre ChampinAudio-Veu-2.3.1-Mac.dmg i copia Veu.component a ~/Library/Audio/Plug-Ins/Components (clic dret > Obre la primera vegada si macOS es queixa).
 2. A Logic: Audio Units > ChampinAudio > Veu.
 3. Prem ESCOLTA, fes sonar 20-30 s de la veu i torna a prémer: Veu ajusta el nivell,
    la neteja, el de-esser i la compressió a la teva presa.

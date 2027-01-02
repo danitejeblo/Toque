@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<JUCERPROJECT id="VeuCh2x0" name="Veu" projectType="audioplug" version="2.3.0"
+<JUCERPROJECT id="VeuCh2x0" name="Veu" projectType="audioplug" version="2.3.1"
               bundleIdentifier="com.champinaudio.veu" companyName="ChampinAudio"
               companyWebsite="https://danitejedor.com" companyCopyright="ChampinAudio Devices"
               useAppConfig="0" addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1"

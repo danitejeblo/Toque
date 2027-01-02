@@ -89,18 +89,17 @@ inline const std::vector<Preset>& presets()
 // Guany d'entrada que demana el preset mateix
 inline float presetInGain (int i) { const auto& l = presets(); if (i < 0 || i >= (int) l.size()) return 0; Params p = basePreset(); l[(size_t) i].make (p); return p.inGain; }
 
-// Punt de partida mentre no ha sonat cap veu (després mana fitToVoice).
-// Correcció de volum de cada preset (dB), mesurada amb dues veus reals a -26 i -20 LUFS: tots surten al volum de l'original.
-// Mateix ordre que presets(); un preset nou necessita el seu número (sense, 0 dB).
+// Guany de sortida (dB) que deixa cada preset al volum de l'original amb una veu a kWorkLufs. Mesurat amb fitToVoice i
+// dues veus reals, a -26 i -16 LUFS: comprovat amb trossos de veu que no s'havien fet servir: ±0,4 dB entre presets. Mateix ordre que presets(); si en canvies un, torna'l a mesurar.
 inline float presetTrimDb (int i)
 {
     static const float t[] = {
-        -7.4f, -5.7f, 0.6f, -7.6f, -7.2f, -8.3f, -11.0f, -7.0f, -7.6f, -8.5f,
-        -8.8f, -9.5f, -6.1f, -6.8f, -7.5f, -7.7f, -9.1f, -12.9f, -10.1f, -13.7f,
-        -9.7f, -10.0f, -8.9f, -7.8f, -7.9f, -7.5f, -8.2f, -8.7f, -11.6f, -6.5f,
-        -8.2f, -8.5f, -9.0f, -12.3f, -8.2f, -11.1f, -8.9f, -6.7f, -10.7f, -8.0f,
-        -8.9f, -9.0f, -9.2f, -8.8f, -13.0f, -9.7f, -16.5f, -11.2f, -8.8f, -7.9f,
-        -8.6f,
+        -5.6f, -5.2f, 0.6f, -4.8f, -4.5f, -5.4f, -7.6f, -5.3f, -4.9f, -6.0f,
+        -6.1f, -7.3f, -5.2f, -5.2f, -4.3f, -5.1f, -6.0f, -9.6f, -8.1f, -10.6f,
+        -6.6f, -6.9f, -5.7f, -5.8f, -5.4f, -4.9f, -5.0f, -6.2f, -8.6f, -5.1f,
+        -5.1f, -5.5f, -6.0f, -9.4f, -5.5f, -5.6f, -5.7f, -4.7f, -7.3f, -6.4f,
+        -5.9f, -6.1f, -6.2f, -6.3f, -11.4f, -7.9f, -14.1f, -8.1f, -5.4f, -5.7f,
+        -6.7f,
     };
     return i >= 0 && i < (int) (sizeof (t) / sizeof (t[0])) ? t[i] : 0.0f;
 }
