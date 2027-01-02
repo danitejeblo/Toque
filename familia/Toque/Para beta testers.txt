@@ -2,8 +2,8 @@ CHAMPINAUDIO TOQUE — PARA BETA TESTERS
 ====================================
 
 QUÉ ENVIAR (según su ordenador):
-- Mac:     «ChampinAudio-Toque-2.0.0-Mac.dmg»
-- Windows: «ChampinAudio-Toque-2.0.0-Windows.exe»
+- Mac:     «ChampinAudio-Toque-2.1.0-Mac.dmg»
+- Windows: «ChampinAudio-Toque-2.1.0-Windows.exe»
   («Toque-VST3-Windows.zip» solo si alguien prefiere instalar el VST3 a mano)
 
 QUÉ ES

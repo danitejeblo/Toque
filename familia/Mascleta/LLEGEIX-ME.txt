@@ -1,4 +1,4 @@
-ChampinAudio Mascletà 1.0 — efectes al tempo
+ChampinAudio Mascletà 1.2 — efectes al tempo
 
 INSTAL·LACIÓ: obre el DMG i fes doble clic a «Instal·la Mascletà.pkg».
 A Logic: Audio Units > ChampinAudio > Mascleta (a qualsevol pista o bus).
@@ -13,3 +13,12 @@ Tot va a passos del tempo del projecte (Ritme). A cada pas pot passar alguna cos
   Filtre      de DJ: a l'esquerra pas baix, a la dreta pas alt.
 Pólvora mou totes les probabilitats a la vegada: a 0 no explota res; a 100, traca final.
 Llavor canvia la tirada: la mateixa llavor sempre fa la mateixa seqüència, i cada passada sona igual.
+
+EL PATRÓ (1.2)
+Dibuixa damunt de la tira amb un sol gest:
+  Alçada       tria l'efecte: petard a baix, revers al mig, repetició a dalt.
+  Grandària    dins de cada franja, com més amunt més gros i més fort (del 10 al 100 %).
+  De costat    arrossega per dibuixar tots els passos d'una passada.
+  Esborrar     clica un petard, arrossega'l fins a terra o fes clic dret.
+Si anava a l'atzar, el primer clic es queda el que estaves veient. El botó PATRÓ torna a l'atzar.
+El patró es desa amb el projecte. Pólvora a 0: no explota res.

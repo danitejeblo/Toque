@@ -160,21 +160,27 @@ AbismoEditor::AbismoEditor (AbismoProcessor& p)
 
     addAndMakeVisible (horizon);
 
-    setupKnob (gravity,  "gravity",  "GRAVEDAD", true, true);
-    setupKnob (size,     "size",     juce::String (juce::CharPointer_UTF8 ("TAMA\xc3\x91O")), true);
-    setupKnob (feedback, "feedback", "COLA", true);
-    setupKnob (mix,      "mix",      "MEZCLA", true);
+    setupKnob (gravity,  "gravity",  {}, true, true);
+    setupKnob (size,     "size",     {}, true);
+    setupKnob (feedback, "feedback", {}, true);
+    setupKnob (mix,      "mix",      {}, true);
 
-    setupKnob (predelay, "predelay", "PRE-DELAY", false);
-    setupKnob (modDepth, "moddepth", "MOD PROF.", false);
-    setupKnob (modRate,  "modrate",  "MOD VEL.", false);
-    setupKnob (lowCut,   "lowcut",   "GRAVES", false);
-    setupKnob (highCut,  "highcut",  "AGUDOS", false);
-    setupKnob (width,    "width",    "ANCHURA", false);
-    setupKnob (output,   "output",   "SALIDA", false);
+    setupKnob (predelay, "predelay", {}, false);
+    setupKnob (modDepth, "moddepth", {}, false);
+    setupKnob (modRate,  "modrate",  {}, false);
+    setupKnob (lowCut,   "lowcut",   {}, false);
+    setupKnob (highCut,  "highcut",  {}, false);
+    setupKnob (width,    "width",    {}, false);
+    setupKnob (marea,    "marea",    {}, false);
+    setupKnob (output,   "output",   {}, false);
+
+    addAndMakeVisible (period);
 
     addAndMakeVisible (freeze);
     freezeAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, "freeze", freeze);
+
+    refreshTexts();
+    startTimerHz (4);          // l'idioma es pot canviar des de la portada
 
     setResizable (true, true);
     setResizeLimits (760, 460, 1520, 920);
@@ -184,7 +190,45 @@ AbismoEditor::AbismoEditor (AbismoProcessor& p)
 
 AbismoEditor::~AbismoEditor()
 {
+    stopTimer();
     setLookAndFeel (nullptr);
+}
+
+int AbismoEditor::language() const { return juce::jlimit (0, 2, (int) proc.apvts.state.getProperty ("lang", 0)); }
+
+void AbismoEditor::timerCallback() { if (language() != shownLang) refreshTexts(); }
+
+void AbismoEditor::refreshTexts()
+{
+    shownLang = language();
+    const auto L = (champin::Lang) shownLang;
+    auto put = [L] (Knob& k, champin::Tr t) { k.label.setText (champin::upperAll (champin::tr (t, L)), juce::dontSendNotification); };
+    put (gravity,  { "Gravetat", "Gravedad", "Gravity" });
+    put (size,     { "Mida", "Tama\xc3\xb1o", "Size" });
+    put (feedback, { "Cua", "Cola", "Tail" });
+    put (mix,      { "Mescla", "Mezcla", "Mix" });
+    put (predelay, { "Pre-delay", "Pre-delay", "Pre-delay" });
+    put (modDepth, { "Mod. prof.", "Mod. prof.", "Mod depth" });
+    put (modRate,  { "Mod. vel.", "Mod. vel.", "Mod rate" });
+    put (lowCut,   { "Greus", "Graves", "Low cut" });
+    put (highCut,  { "Aguts", "Agudos", "High cut" });
+    put (width,    { "Amplada", "Anchura", "Width" });
+    put (marea,    { "Marea", "Marea", "Tide" });
+    put (output,   { "Sortida", "Salida", "Output" });
+    freeze.setButtonText (champin::upperAll (champin::tr ({ "Infinit", "Infinito", "Infinite" }, L)));
+
+    const champin::Tr waves[5] = { { "Onada: 1/4", "Ola: 1/4", "Wave: 1/4" }, { "Onada: 1/2", "Ola: 1/2", "Wave: 1/2" },
+                                   { "Onada: 1 comp\xc3\xa0s", "Ola: 1 comp\xc3\xa1s", "Wave: 1 bar" },
+                                   { "Onada: 2 compassos", "Ola: 2 compases", "Wave: 2 bars" }, { "Onada: 4 compassos", "Ola: 4 compases", "Wave: 4 bars" } };
+    periodAtt.reset();
+    period.clear (juce::dontSendNotification);
+    for (int i = 0; i < 5; ++i) period.addItem (champin::tr (waves[i], L), i + 1);
+    periodAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, "mareaper", period);
+    const auto tip = champin::tr ({ "Marea: la cua puja i baixa amb el comp\xc3\xa0s, com una onada. A 0, Abisme de sempre",
+                                    "Marea: la cola sube y baja con el comp\xc3\xa1s, como una ola. A 0, el Abisme de siempre",
+                                    "Tide: the tail rises and falls with the bar, like a wave. At 0, the usual Abisme" }, L);
+    marea.slider.setTooltip (tip); period.setTooltip (tip);
+    repaint();
 }
 
 void AbismoEditor::setupKnob (Knob& k, const juce::String& id, const juce::String& title, bool big, bool bipolar)
@@ -235,10 +279,10 @@ void AbismoEditor::paint (juce::Graphics& g)
     // título
     g.setColour (colours::text);
     g.setFont (juce::FontOptions (26.0f * sc, juce::Font::bold));
-    g.drawText ("ABISMO", juce::Rectangle<float> (24.0f * sc, 14.0f * sc, 300.0f * sc, 32.0f * sc), juce::Justification::left);
+    g.drawText ("ABISME", juce::Rectangle<float> (24.0f * sc, 14.0f * sc, 300.0f * sc, 32.0f * sc), juce::Justification::left);
     g.setColour (colours::dim);
     g.setFont (juce::FontOptions (12.0f * sc));
-    g.drawText ("reverb de espacios imposibles  -  Dani Tejedor",
+    g.drawText (champin::tr ({ "reverb d'espais impossibles  \xc2\xb7  ChampinAudio", "reverb de espacios imposibles  \xc2\xb7  ChampinAudio", "impossible-space reverb  \xc2\xb7  ChampinAudio" }, (champin::Lang) language()),
                 juce::Rectangle<float> (24.0f * sc, 44.0f * sc, 400.0f * sc, 18.0f * sc), juce::Justification::left);
 }
 
@@ -250,13 +294,15 @@ void AbismoEditor::resized()
     auto bottom = area.removeFromBottom (juce::roundToInt (150.0f * sc)).reduced (juce::roundToInt (24.0f * sc), juce::roundToInt (18.0f * sc));
     area.removeFromTop (juce::roundToInt (60.0f * sc));
 
-    // fila inferior: 7 knobs + botón Infinito
-    Knob* smalls[] = { &predelay, &modDepth, &modRate, &lowCut, &highCut, &width, &output };
+    // fila inferior: 8 knobs + botón Infinito + onada de la Marea
+    Knob* smalls[] = { &predelay, &modDepth, &modRate, &lowCut, &highCut, &width, &marea, &output };
     const int freezeW = juce::roundToInt (130.0f * sc);
     auto freezeArea = bottom.removeFromRight (freezeW);
-    freeze.setBounds (freezeArea.withSizeKeepingCentre (freezeW, juce::roundToInt (44.0f * sc)));
+    freeze.setBounds (freezeArea.removeFromTop (juce::roundToInt (44.0f * sc)));
+    freezeArea.removeFromTop (juce::roundToInt (14.0f * sc));
+    period.setBounds (freezeArea.removeFromTop (juce::roundToInt (30.0f * sc)).reduced (2, 0));
 
-    const int cellW = bottom.getWidth() / 7;
+    const int cellW = bottom.getWidth() / 8;
     for (auto* k : smalls)
     {
         auto cell = bottom.removeFromLeft (cellW);

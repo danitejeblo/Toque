@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Mascleta VERSION 1.0.0)
+project(Mascleta VERSION 1.2.0)
 
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 if(APPLE)

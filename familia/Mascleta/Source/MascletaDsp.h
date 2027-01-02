@@ -30,6 +30,9 @@ struct Params
     float filtre = 0.0f;      // −1 pas baix … 0 obert … +1 pas alt
     int   llavor = 7;
     float sortidaDb = 0.0f;
+    bool  patro = false;                  // true: mana el patró dibuixat, no l'atzar
+    uint8_t pas[16] {};                   // Event de cada pas
+    float forcaPas[16] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };   // 0..1: amb quina força
 };
 
 // filtre d'estat variable (TPT), estable amb modulació
@@ -179,7 +182,7 @@ public:
     }
 
 private:
-    struct Voice { Event mode = evNone; double rd = 0, start = 0, len = 0, rate = 1; float gain = 1; };
+    struct Voice { Event mode = evNone; double rd = 0, start = 0, len = 0, rate = 1; float gain = 1, mix = 1; };      // mix: quant tapa el so original
 
     double fs = 48000; int histLen = 1, dlyLen = 1, hw = 0, dw = 0;
     juce::AudioBuffer<float> hist, dly;
@@ -203,12 +206,14 @@ private:
     {
         const bool chaos = amt > 0.001f;
         Voice next;
-        const bool rep = chaos && p.repOn && rnd (step, p.llavor, 2) < juce::jlimit (0.0f, 0.9f, p.repProb * amt);
-        const bool rev = ! rep && chaos && p.revOn && rnd (step, p.llavor, 3) < juce::jlimit (0.0f, 0.9f, p.revProb * amt);
+        const int cell = (int) (((step % 16) + 16) % 16), drawn = p.patro ? p.pas[cell] : -1;      // -1: a l'atzar
+        const bool rep = p.patro ? (chaos && p.repOn && drawn == evRep) : chaos && p.repOn && rnd (step, p.llavor, 2) < juce::jlimit (0.0f, 0.9f, p.repProb * amt);
+        const bool rev = p.patro ? (chaos && p.revOn && drawn == evRev) : ! rep && chaos && p.revOn && rnd (step, p.llavor, 3) < juce::jlimit (0.0f, 0.9f, p.revProb * amt);
         // petards: el pas queda apagat (mai més de tres de cada quatre, i mai quan hi ha repetició o revers)
         const float offProb = juce::jlimit (0.0f, 0.75f, (1.0f - p.petDensity) * amt);
-        const bool off = chaos && p.petOn && ! rep && ! rev && rnd (step, p.llavor, 1) < offProb;
-        gateTarget = off ? 1.0f - juce::jlimit (0.0f, 1.0f, p.petDepth * juce::jmin (1.0f, amt)) : 1.0f;
+        const bool off = p.patro ? (chaos && p.petOn && drawn == evGate) : chaos && p.petOn && ! rep && ! rev && rnd (step, p.llavor, 1) < offProb;
+        const float str = p.patro ? juce::jlimit (0.0f, 1.0f, p.forcaPas[cell]) : 1.0f;
+        gateTarget = off ? 1.0f - juce::jlimit (0.0f, 1.0f, p.petDepth * juce::jmin (1.0f, amt)) * str : 1.0f;
         Event ev = off ? evGate : evNone;
         if (rep)
         {
@@ -224,7 +229,7 @@ private:
             repRate *= std::pow (2.0, p.coet / 12.0);
             repRate = juce::jlimit (0.25, 4.0, repRate);
             repGain *= 1.0f - 0.5f * p.repDecay;
-            next.mode = evRep; next.start = repStart; next.len = repLenS; next.rd = 0; next.rate = repRate; next.gain = repGain;
+            next.mode = evRep; next.start = repStart; next.len = repLenS; next.rd = 0; next.rate = repRate; next.gain = repGain; next.mix = str;
             ev = evRep;
         }
         else if (rev)
@@ -232,15 +237,15 @@ private:
             repCount = 0;
             next.mode = evRev; next.len = juce::jmax (32.0, stepS);
             next.start = hw - next.len; while (next.start < 0) next.start += histLen;
-            next.rd = next.len - 1; next.rate = -1.0; next.gain = 1.0f;
+            next.rd = next.len - 1; next.rate = -1.0; next.gain = 1.0f; next.mix = str;
             ev = evRev;
         }
         else repCount = 0;
 
         if (next.mode != cur.mode || next.mode != evNone) { old = cur; fade = (float) (0.003 * fs); }
         cur = next;
-        uiEvents[(size_t) (((step % 16) + 16) % 16)].store (ev);
-        uiStep.store ((int) (((step % 16) + 16) % 16));
+        uiEvents[(size_t) cell].store (ev);
+        uiStep.store (cell);
     }
 
     void render (const Voice& v, float inL, float inR, float& l, float& r) const
@@ -254,6 +259,7 @@ private:
         const float g = v.gain * edge;
         l = (hist.getSample (0, i0) + f * (hist.getSample (0, i1) - hist.getSample (0, i0))) * g;
         r = (hist.getSample (1, i0) + f * (hist.getSample (1, i1) - hist.getSample (1, i0))) * g;
+        l = inL + v.mix * (l - inL); r = inR + v.mix * (r - inR);
     }
     static void advance (Voice& v) { if (v.mode != evNone) v.rd += v.rate; }
 };

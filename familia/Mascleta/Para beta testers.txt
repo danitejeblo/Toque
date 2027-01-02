@@ -2,8 +2,8 @@ CHAMPINAUDIO MASCLETÀ — PARA BETA TESTERS
 ========================================
 
 QUÉ ENVIAR: (según su ordenador)
-- Mac:     «Mascleta-1.0.0.dmg»
-- Windows: «ChampinAudio-Mascletà-1.0.0-Windows.exe»
+- Mac:     «ChampinAudio-Mascletà-1.2.0-Mac.dmg»
+- Windows: «ChampinAudio-Mascletà-1.2.0-Windows.exe»
 
 QUÉ ES
 Efectos al tempo: petardos (puerta rítmica), repeticiones (stutter), reverso, cohetes que suben o bajan de tono y eco. «Pólvora» lo controla todo a la vez.

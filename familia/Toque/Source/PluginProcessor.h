@@ -26,6 +26,7 @@ public:
     void releaseResources() override {}
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     using AudioProcessor::processBlock;
 
     juce::AudioProcessorEditor* createEditor() override;
@@ -60,6 +61,8 @@ private:
     toque::FlamencoComp comp;
     toque::Saturator sat;
     toque::Exciter exciter;
+    toque::Over4 over[2];
+    std::vector<float> bypD[2]; int bypP = 0;
     toque::Sympathetic symp;
     toque::Space spaces[toque::NumSpaces];
     toque::OnePole sendHP, sendLP;

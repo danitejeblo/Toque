@@ -29,5 +29,11 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [Files]
 Source: "{#PSrc}\*"; DestDir: "{commoncf64}\VST3\ChampinAudio\{#PProduct}.vst3"; Flags: recursesubdirs ignoreversion
 
+#if PProduct == "Abisme"
+; fins a la 1.0 es deia Abismo: els dos alhora confondrien el DAW
+[InstallDelete]
+Type: filesandordirs; Name: "{commoncf64}\VST3\ChampinAudio\Abismo.vst3"
+#endif
+
 [UninstallDelete]
 Type: filesandordirs; Name: "{commoncf64}\VST3\ChampinAudio\{#PProduct}.vst3"

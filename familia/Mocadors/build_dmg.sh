@@ -2,7 +2,7 @@
 # ChampinAudio Mocadors — compila (AU + VST3), l'instal·la en aquest Mac i crea el DMG amb l'instal·lador .pkg
 set -e
 cd "$(dirname "$0")"
-NAME="Mocadors"; SHOW="Mocadors"; ID="mocadors"; VER="1.0.0"
+NAME="Mocadors"; SHOW="Mocadors"; ID="mocadors"; VER="1.1.0"
 PROJ="Builds/MacOSX/${NAME}.xcodeproj"; BUILD="Builds/MacOSX/build/Release"
 [ -d "$PROJ" ] || { echo "No trobo $PROJ (cal passar abans pel Projucer)"; exit 1; }
 
@@ -50,6 +50,6 @@ hdiutil create -volname "ChampinAudio $SHOW" -srcfolder "$W/dmg" -ov -format UDZ
 echo "==> Fet: $(pwd)/$OUT"
 D="$HOME/Desktop/ChampinAudio Plugins/$SHOW"
 if [ -d "$HOME/Desktop/ChampinAudio Plugins" ]; then
-  mkdir -p "$D" && cp -f "$OUT" "$D/" && [ -f "Para beta testers.txt" ] && cp -f "Para beta testers.txt" "$D/"
+  mkdir -p "$D" && cp -f "$OUT" "$D/ChampinAudio-$SHOW-$VER-Mac.dmg" && [ -f "Para beta testers.txt" ] && cp -f "Para beta testers.txt" "$D/"
   echo "==> Còpia a: $D/$OUT"
 fi

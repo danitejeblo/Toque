@@ -1,4 +1,4 @@
-ChampinAudio Mocadors 1.0 — multibanda de quatre mocadors
+ChampinAudio Mocadors 1.1 — multibanda de quatre mocadors
 
 INSTAL·LACIÓ: obre el DMG i fes doble clic a «Instal·la Mocadors.pkg».
 A Logic: Audio Units > ChampinAudio > Mocadors.
@@ -12,3 +12,13 @@ amb tot a zero, la suma surt plana. Cada banda té el seu compressor.
   Mescla         barreja amb el so sense comprimir (en fase).
 A «Més»: per banda, quant estreny, pes (volum) i Solo; els tres creuaments; guany automàtic i sortida.
 El mocador que més estreny surt de l'altre color.
+
+NOVETATS DE LA 1.1
+Guany automàtic fix: ja no puja mentre comprimeix, així que no desfà el desesser ni el domador de greus.
+Els projectes fets amb la 1.0 poden sonar una mica diferents amb el guany automàtic encès.
+
+QUIN DESESSER FAIG SERVIR?
+  Genet      la presa sola, abans de tot (aprèn la pista).
+  Veu        dins de la cadena de veu, després de comprimir.
+  Mocadors   en un bus o una barreja, quan no pots tocar la veu sola.
+Amb un n'hi sol haver prou.

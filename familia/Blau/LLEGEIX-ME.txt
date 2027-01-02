@@ -1,4 +1,4 @@
-ChampinAudio Blau 1.0 — la cadena de guitarra jazz
+ChampinAudio Blau 1.1 — la cadena de guitarra jazz
 
 INSTAL·LACIÓ: doble clic a «Instal·la Blau.command» (si macOS es queixa: clic dret > Obre).
 A Logic: Audio Units > ChampinAudio > Blau. Posa'l a la pista de guitarra (mono o estèreo),
@@ -56,3 +56,5 @@ NOTES
   sense cap relació amb els artistes ni amb les marques.
 
 Fonts: DM Serif Display i Fira Sans (llicència OFL, vegeu Resources/FONTS-LLICENCIA.txt).
+
+NOVETATS DE LA 1.1: els amplis i els pedals amb molt guany sonen més nets als aguts. El to i el volum dels presets són els mateixos.

@@ -1,10 +1,10 @@
-ChampinAudio · Veu 2.0
+ChampinAudio · Veu 2.3
 ======================
 
 CATALÀ
 Veu és una cadena de veu completa: neteja, rider, suavitzat de ressonàncies,
 compressió FET i opto, de-esser, saturació, color, doblador, eco i espai.
-1. Obre ChampinAudio-Veu-2.0.0-Mac.dmg i copia Veu.component a ~/Library/Audio/Plug-Ins/Components (clic dret > Obre la primera vegada si macOS es queixa).
+1. Obre ChampinAudio-Veu-2.3.0-Mac.dmg i copia Veu.component a ~/Library/Audio/Plug-Ins/Components (clic dret > Obre la primera vegada si macOS es queixa).
 2. A Logic: Audio Units > ChampinAudio > Veu.
 3. Prem ESCOLTA, fes sonar 20-30 s de la veu i torna a prémer: Veu ajusta el nivell,
    la neteja, el de-esser i la compressió a la teva presa.
@@ -25,3 +25,10 @@ i el disseny nou de la família ChampinAudio.
 Les sessions fetes amb la 1.0 carreguen el preset equivalent.
 
 SI NO APAREIX A LOGIC: tanca Logic del tot (Cmd+Q) i torna'l a obrir. Si segueix sense sortir, reinicia el Mac.
+
+NOVETATS DE LA 2.3
+Volum: en triar un preset, Veu passa els últims segons de la teva veu pel preset i ajusta sola l'entrada i la sortida, perquè
+soni igual de fort que l'original. Si encara no ha sonat res, ho fa quan has reproduït uns tres segons. Després no es mou.
+Si toques l'entrada o la sortida abans d'hora, mana la teva mà. Els projectes desats sonen com els vas deixar.
+Espais: la reverb i el delay de tots els presets estan refets, força més discrets. El knob Espai en posa més o menys.
+Desesser: Genet per a la presa sola, Veu dins de la cadena, Mocadors en un bus. Amb un n'hi sol haver prou.

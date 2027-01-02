@@ -68,6 +68,7 @@ struct Params
     bool  autoGain = true;
     float link = 1.0f;      // 0 = canals separats, 1 = lligats
     float sortidaDb = 0.0f;
+    bool  lateral = false;  // qui mana és la pista del Side Chain
 };
 
 class Engine
@@ -89,7 +90,8 @@ public:
         uiGr.store (0.0f); makeup = 0; dcX[0] = dcX[1] = dcY[0] = dcY[1] = 0; wp = 0; first = true;
     }
 
-    void process (juce::AudioBuffer<float>& buf, const Params& p)
+    // key: senyal del Side Chain (dos canals) o nullptr. Amb p.lateral i sense senyal, no estreny
+    void process (juce::AudioBuffer<float>& buf, const Params& p, const float* const* key = nullptr)
     {
         const int n = buf.getNumSamples(), nch = juce::jmin (2, buf.getNumChannels());
         if (n == 0 || nch == 0) return;
@@ -108,7 +110,7 @@ public:
         const float mkC = std::exp (-1.0f / (0.03f * fs));
         // compensació fixa: un senyal a -12 dBFS (FET, -6) surt igual que entra, i no persegueix la reducció
         float autoDb = 0.0f;
-        if (p.autoGain)
+        if (p.autoGain && ! p.lateral)      // quan mana una altra pista, tornar el guany desfaria el forat
         {
             const float o = (p.hand == hFet ? -6.0f : -12.0f) - thr, slope = 1.0f - 1.0f / ratio;
             if (2.0f * std::abs (o) <= knee) autoDb = slope * (o + knee * 0.5f) * (o + knee * 0.5f) / (2.0f * knee);
@@ -129,7 +131,8 @@ public:
             {
                 const float x = ch[c][i];
                 // filtre de la cadena lateral (pas alt d'un pol): el bombo no fa bombejar
-                const float y = hpC * (hpy[c] + x - hpx[c]); hpx[c] = x; hpy[c] = y;
+                const float k = p.lateral ? (key != nullptr ? key[c][i] : 0.0f) : x;
+                const float y = hpC * (hpy[c] + k - hpx[c]); hpx[c] = k; hpy[c] = y;
                 float d = y * y;
                 if (rmsC > 0) { rms[c] = rmsC * rms[c] + (1 - rmsC) * d; d = rms[c]; }
                 det[c] = 10.0f * std::log10 (d + 1.0e-12f);

@@ -34,6 +34,50 @@ VeuProcessor::VeuProcessor()
     for (const auto& d : paramDefs()) raw.push_back (apvts.getRawParameterValue (d.id));
     for (int i = 0; i < 4; ++i) macro[i] = apvts.getRawParameterValue (macroIds[i]);
     setCurrentProgram (0);
+    startTimerHz (5);
+}
+
+VeuProcessor::~VeuProcessor() { stopTimer(); fitPool.removeAllJobs (true, 4000); }
+
+// ------------------------------------------------------------------ volum dels presets
+// En triar un preset, Veu passa els últims segons de la teva veu pel preset i ajusta l'entrada i la sortida.
+// Si encara no ha sonat res, ho fa quan n'hagi sentit tres segons. Després no es torna a moure.
+void VeuProcessor::askFit (float wantIn)
+{
+    ++fitToken; fitWantIn = wantIn; fitBusy = false;
+    fitIn = apvts.getRawParameterValue ("in_gain")->load(); fitOut = apvts.getRawParameterValue ("out_gain")->load();
+    fitState = 1;
+}
+
+void VeuProcessor::timerCallback()
+{
+    if (fitState.load() != 1 || fitBusy || isNonRealtime()) return;
+    // si ja has tocat l'entrada o la sortida, mana la teva mà
+    if (std::abs (apvts.getRawParameterValue ("in_gain")->load() - fitIn) > 0.05f || std::abs (apvts.getRawParameterValue ("out_gain")->load() - fitOut) > 0.05f) { fitState = 0; return; }
+    if (engine.memory.seconds() >= 3.0f) runFit();
+}
+
+void VeuProcessor::runFit()
+{
+    fitBusy = true;
+    Macros m { macro[0]->load(), macro[1]->load(), macro[2]->load(), macro[3]->load() };
+    const int token = fitToken;
+    juce::WeakReference<VeuProcessor> weak (this);
+    fitPool.addJob ([weak, token, p = applyMacros (currentParams(), m), want = fitWantIn, voice = engine.memory.copy(), sr = (float) sampleRate, bpm = lastBpm.load()]
+    {
+        juce::ScopedNoDenormals noDenormals;      // les cues que s'apaguen no han d'encallar el càlcul
+        const auto f = fitToVoice (p, want, voice, sr, bpm);
+        juce::MessageManager::callAsync ([weak, token, f]
+        {
+            auto* self = weak.get();
+            if (self == nullptr || self->fitToken != token) return;      // mentrestant has triat un altre preset
+            self->fitBusy = false;
+            if (! f.valid) { self->fitState = 0; return; }
+            auto set = [self] (const char* id, float v) { if (auto* q = self->apvts.getParameter (id)) { q->beginChangeGesture(); q->setValueNotifyingHost (q->convertTo0to1 (v)); q->endChangeGesture(); } };
+            set ("in_gain", f.inGain); set ("out_gain", f.outGain);
+            self->fitState = 2;
+        });
+    });
 }
 
 bool VeuProcessor::isBusesLayoutSupported (const BusesLayout& b) const
@@ -49,6 +93,8 @@ void VeuProcessor::prepareToPlay (double sr, int block)
     engine.prepare (sr, std::max (block, 32));
     monoR.assign ((size_t) std::max (block, 32) * 2, 0.0f);
     setLatencySamples (engine.latency());
+    for (auto& d : bypD) d.assign ((size_t) engine.latency(), 0.0f);
+    bypP = 0;
 }
 
 Params VeuProcessor::currentParams() const
@@ -72,6 +118,7 @@ void VeuProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer
     engine.p = applyMacros (currentParams(), m);
     double bpm = 120;
     if (auto* ph = getPlayHead()) if (auto pos = ph->getPosition()) if (auto b = pos->getBpm()) bpm = *b;
+    lastBpm = bpm;
 
     for (int s = 0; s < n; )
     {
@@ -91,6 +138,19 @@ void VeuProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer
     }
 }
 
+// amb el bypass del DAW també cal el mateix retard
+void VeuProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    const int n = buffer.getNumSamples(), nch = juce::jmin (2, buffer.getNumChannels()), len = (int) bypD[0].size();
+    if (getTotalNumInputChannels() == 1 && nch > 1) buffer.copyFrom (1, 0, buffer, 0, 0, n);
+    if (len == 0) return;
+    for (int i = 0; i < n; ++i)
+    {
+        for (int c = 0; c < nch; ++c) std::swap (buffer.getWritePointer (c)[i], bypD[c][(size_t) bypP]);
+        bypP = (bypP + 1) % len;
+    }
+}
+
 void VeuProcessor::loadParams (const Params& p, bool resetMacros)
 {
     const auto& d = paramDefs();
@@ -107,7 +167,9 @@ void VeuProcessor::setCurrentProgram (int i)
     if (i < 0 || i >= (int) ps.size()) return;
     currentPreset = i;
     Params p = basePreset(); ps[(size_t) i].make (p);
+    p.outGain += presetTrimDb (i);      // tots els presets sonen al volum de l'original
     loadParams (p, true);
+    askFit (p.inGain);
 }
 
 const juce::String VeuProcessor::getProgramName (int i) { return (i >= 0 && i < getNumPrograms()) ? presetName (i) : juce::String(); }
@@ -123,6 +185,7 @@ bool VeuProcessor::finishListening()
     if (! lastResult.valid) return false;
     // l'ESCOLTA només toca la base (neteja, nivell, de-esser, compressió); el color i els efectes del preset es queden
     loadParams (lastResult.suggested, true);
+    askFit (presetInGain (currentPreset));      // i la sortida, al volum de l'original
     return true;
 }
 
@@ -148,6 +211,7 @@ void VeuProcessor::setStateInformation (const void* data, int size)
         setCurrentProgram (idx); return;
     }
     if (st.hasType (apvts.state.getType())) apvts.replaceState (st);
+    fitState = 0; ++fitToken;      // un projecte desat sona tal com el vas deixar
     currentPreset = (int) st.getProperty ("preset", 0);
 }
 

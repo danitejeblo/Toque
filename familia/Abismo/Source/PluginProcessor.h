@@ -17,7 +17,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "Abismo"; }
+    const juce::String getName() const override { return "Abisme"; }
     bool acceptsMidi() const override  { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -52,8 +52,16 @@ private:
     std::atomic<float>* pWidth    = nullptr;
     std::atomic<float>* pOutput   = nullptr;
     std::atomic<float>* pFreeze   = nullptr;
+    std::atomic<float>* pMarea    = nullptr;
+    std::atomic<float>* pMareaPer = nullptr;
 
     juce::SmoothedValue<float> mixSmooth, outSmooth;
+
+    // Marea: la cua puja i baixa amb el compàs, com una onada
+    juce::SmoothedValue<float> mareaSmooth;
+    double freeBeats = 0.0;
+    float mareaLp[2] {};
+    float mareaCoef = 1.0f;
 
     static constexpr int kChunk = 512;
     std::array<float, kChunk> wetL {}, wetR {};

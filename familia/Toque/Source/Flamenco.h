@@ -102,6 +102,44 @@ private:
 // ----------------------------------------------------------------------------
 enum EraId { Pizarra = 0, Cinta, Valvula, NumEras };
 
+// Sobremostreig 4x (FIR de fase lineal) per a la saturación y el brillo: sin él, los armónicos se pliegan y ensucian
+struct Over4
+{
+    static constexpr int kN = 129, kDelay = 32;   // retardo total a la frecuencia base
+    float h[kN] {};
+    float in[64] {}, out[256] {};
+    int ip = 0, op = 0;
+    Over4()
+    {
+        auto bessel = [] (double x) { double s = 1, t = 1; for (int k = 1; k < 30; ++k) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; };
+        double sum = 0;
+        for (int i = 0; i < kN; ++i)
+        {
+            const double t = i - (kN - 1) * 0.5, fc = 0.48 / 4.0, r = 2.0 * i / (kN - 1) - 1.0;
+            const double sinc = t == 0 ? 2 * fc : std::sin (2 * 3.14159265358979323846 * fc * t) / (3.14159265358979323846 * t);
+            h[i] = (float) (sinc * bessel (8.0 * std::sqrt (std::max (0.0, 1 - r * r))) / bessel (8.0));
+            sum += h[i];
+        }
+        for (auto& v : h) v = (float) (v / sum);
+    }
+    void reset() { for (auto& v : in) v = 0; for (auto& v : out) v = 0; ip = op = 0; }
+    template <class Fn> float process (float x, Fn&& shape)
+    {
+        in[ip] = x;
+        float result = 0;
+        for (int ph = 0; ph < 4; ++ph)
+        {
+            float u = 0;
+            for (int k = 0; 4 * k + ph < kN; ++k) u += h[4 * k + ph] * in[(ip - k) & 63];
+            out[op] = shape (4.0f * u);
+            if (ph == 0) for (int j = 0; j < kN; ++j) result += h[j] * out[(op - j) & 255];
+            op = (op + 1) & 255;
+        }
+        ip = (ip + 1) & 63;
+        return result;
+    }
+};
+
 class Saturator
 {
 public:

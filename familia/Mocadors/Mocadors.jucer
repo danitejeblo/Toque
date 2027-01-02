@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<JUCERPROJECT id="MocadPrj" name="Mocadors" projectType="audioplug" version="1.0.0"
+<JUCERPROJECT id="MocadPrj" name="Mocadors" projectType="audioplug" version="1.1.0"
               bundleIdentifier="com.champinaudio.mocadors" companyName="ChampinAudio"
               companyWebsite="https://danitejedor.com" companyCopyright="ChampinAudio Devices"
               useAppConfig="0" addUsingNamespaceToJuceHeader="0" jucerFormatVersion="1"

@@ -11,11 +11,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout MascletaProcessor::layout()
     {
         const auto name = champin::tr (d.name, champin::Lang::ca);
         if (d.kind == Kind::toggle)
-            l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { d.id, 1 }, name, d.def > 0.5f));
+            l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { d.id, d.group == 7 ? 3 : d.group == 6 ? 2 : 1 }, name, d.def > 0.5f));
         else if (d.kind == Kind::choice)
         {
             juce::StringArray c; for (auto& t : d.choices) c.add (champin::tr (t, champin::Lang::ca));
-            l.add (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { d.id, 1 }, name, c, (int) d.def));
+            l.add (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { d.id, d.group == 7 ? 3 : d.group == 6 ? 2 : 1 }, name, c, (int) d.def));
         }
         else
         {
@@ -29,7 +29,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout MascletaProcessor::layout()
                     return juce::String (v, 1) + (unit.isNotEmpty() ? " " + unit : juce::String());
                 });
             juce::NormalisableRange<float> r (d.lo, d.hi, whole ? 1.0f : 0.0f);
-            l.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { d.id, 1 }, name, r, d.def, attr));
+            l.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { d.id, d.group == 7 ? 3 : d.group == 6 ? 2 : 1 }, name, r, d.def, attr));
         }
     }
     return l;

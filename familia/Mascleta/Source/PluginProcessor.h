@@ -37,9 +37,32 @@ public:
     mascleta::Engine engine;
     int currentPreset = 0;
 
+    // patró dibuixat (des de la interfície)
+    bool patternOn() const { return raw[21]->load() > 0.5f; }
+    int  patternStep (int i) const { return juce::roundToInt (raw[(size_t) (22 + i)]->load()); }
+    float patternForce (int i) const { return patternOn() ? raw[(size_t) (38 + i)]->load() : 1.0f; }
+    int  shownStep (int i) const { return patternOn() ? patternStep (i) : (int) engine.uiEvents[(size_t) i].load(); }
+    void setPatternStep (int i, int ev, float force = 1.0f)
+    {
+        if (i < 0 || i > 15) return;
+        if (patternStep (i) != ev) setParam (mascleta::paramDefs()[(size_t) (22 + i)].id, (float) ev);
+        if (ev != 0 && std::abs (raw[(size_t) (38 + i)]->load() - force) > 0.001f) setParam (mascleta::paramDefs()[(size_t) (38 + i)].id, force);
+    }
+    void togglePattern() { setParam ("patro", patternOn() ? 0.0f : 1.0f); }
+    void startPattern()       // de l'atzar al patró: es queda el que es veia
+    {
+        if (patternOn()) return;
+        for (int i = 0; i < 16; ++i) setPatternStep (i, engine.uiEvents[(size_t) i].load());
+        togglePattern();
+    }
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     std::vector<std::atomic<float>*> raw;
     double lastBpm = 120.0;
+    void setParam (const char* id, float v)
+    {
+        if (auto* q = apvts.getParameter (id)) { q->beginChangeGesture(); q->setValueNotifyingHost (q->convertTo0to1 (v)); q->endChangeGesture(); }
+    }
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MascletaProcessor)
 };

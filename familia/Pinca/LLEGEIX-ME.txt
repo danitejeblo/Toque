@@ -1,4 +1,4 @@
-ChampinAudio Pinça 1.0 — compressor amb caràcter
+ChampinAudio Pinça 1.1 — compressor amb caràcter
 
 INSTAL·LACIÓ: obre el DMG i fes doble clic a «Instal·la Pinça.pkg».
 A Logic: Audio Units > ChampinAudio > Pinca.
@@ -11,3 +11,8 @@ QUÈ FA
   Mescla     compressió en paral·lel (a 100 %, tot comprimit).
 A «Més»: força (ràtio), atac, alliberament, filtre de la cadena lateral (perquè el bombo no faci bombejar),
 enllaç estèreo, guany automàtic i volum de sortida.
+
+NOVETATS DE LA 1.1: SIDE CHAIN
+Tria la pista que mana (el bombo, la veu) al menú Side Chain de Logic, a dalt a la dreta de la finestra,
+i encén «Side Chain» a «Més > Qui mana», o tria un dels tres presets «(Side Chain)».
+Mentre mana una altra pista, el guany automàtic no actua.

@@ -41,7 +41,7 @@ struct Knob
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> att;
 };
 
-class AbismoEditor : public juce::AudioProcessorEditor
+class AbismoEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
     explicit AbismoEditor (AbismoProcessor&);
@@ -59,7 +59,13 @@ private:
     HorizonView horizon;
 
     Knob gravity, size, feedback, mix;
-    Knob predelay, modDepth, modRate, lowCut, highCut, width, output;
+    Knob predelay, modDepth, modRate, lowCut, highCut, width, marea, output;
+    juce::ComboBox period;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> periodAtt;
+    int shownLang = -1;
+    int language() const;
+    void refreshTexts();
+    void timerCallback() override;
 
     juce::ToggleButton freeze { "INFINITO" };
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> freezeAtt;

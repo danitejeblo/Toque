@@ -34,6 +34,7 @@ inline const std::vector<ParamDef>& paramDefs()
         { "link",    { "Enllaç estèreo", "Enlace estéreo", "Stereo link" }, Kind::real, 0, 1, 1.0f, "%", {} },
         { "autoGain",{ "Guany automàtic", "Ganancia automática", "Auto gain" }, Kind::toggle, 0, 1, 1, "", {} },
         { "sortida", { "Sortida", "Salida", "Output" },      Kind::real, -12, 12, 0, "dB", {} },
+        { "lateral", { "Side Chain", "Side Chain", "Side Chain" }, Kind::toggle, 0, 1, 0, "", {} },      // 1.1: sempre al final
     };
     return d;
 }
@@ -69,6 +70,13 @@ inline const std::vector<Preset>& presets()
           { { "pinca", 0.8f }, { "ma", 2 }, { "color", 0.9f }, { "sortida", -3 } } },
         { { "Només color", "Solo color", "Colour only" },
           { { "pinca", 0.0f }, { "color", 0.6f } } },
+        // 1.1 (al final, perquè els projectes antics conservin els números)
+        { { "Bombeig amb el bombo (Side Chain)", "Bombeo con el bombo (Side Chain)", "Pump to the kick (Side Chain)" },
+          { { "lateral", 1 }, { "pinca", 0.6f }, { "ma", 2 }, { "color", 0.0f }, { "allib", 0.5f }, { "scHz", 20 } } },
+        { { "Fes lloc al bombo (Side Chain)", "Deja sitio al bombo (Side Chain)", "Make room for the kick (Side Chain)" },
+          { { "lateral", 1 }, { "pinca", 0.25f }, { "ma", 2 }, { "color", 0.0f }, { "forca", 0.5f }, { "allib", 0.25f }, { "scHz", 20 } } },
+        { { "Fes lloc a la veu (Side Chain)", "Deja sitio a la voz (Side Chain)", "Make room for the vocal (Side Chain)" },
+          { { "lateral", 1 }, { "pinca", 0.5f }, { "ma", 0 }, { "color", 0.0f }, { "forca", 0.7f }, { "scHz", 120 } } },
     };
     return p;
 }
@@ -79,7 +87,7 @@ inline Params readParams (const std::vector<std::atomic<float>*>& raw)
     Params p;
     p.pinca = g (0); p.hand = juce::roundToInt (g (1)); p.color = g (2); p.mescla = g (3);
     p.forca = g (4); p.atac = g (5); p.allib = g (6); p.scHz = g (7); p.link = g (8);
-    p.autoGain = g (9) > 0.5f; p.sortidaDb = g (10);
+    p.autoGain = g (9) > 0.5f; p.sortidaDb = g (10); p.lateral = g (11) > 0.5f;
     return p;
 }
 } // namespace pinca

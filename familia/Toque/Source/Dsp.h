@@ -49,17 +49,17 @@ inline float powToDb (float p)   { return 10.0f * std::log10 (p + 1.0e-12f); }
 // ----------------------------------------------------------------------------
 struct Biquad
 {
-    float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
-    float z1 = 0, z2 = 0;
+    double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;      // doble precisión: a 4x, un filtro grave en float mete ruido
+    double z1 = 0, z2 = 0;
 
     void reset() { z1 = z2 = 0; }
 
     float process (float x)
     {
-        const float y = b0 * x + z1;
+        const double y = b0 * x + z1;
         z1 = b1 * x - a1 * y + z2;
         z2 = b2 * x - a2 * y;
-        return y;
+        return (float) y;
     }
 
     void setShelf (bool high, float freq, float gainDb, float sr)
@@ -94,11 +94,11 @@ struct Biquad
 
     void setPeak (float freq, float q, float gainDb, float sr)
     {
-        const float A  = std::pow (10.0f, gainDb / 40.0f);
-        const float w0 = 2.0f * kPi * freq / sr;
-        const float alpha = std::sin (w0) / (2.0f * q);
-        const float cw = std::cos (w0);
-        const float A0 = 1 + alpha / A;
+        const double A  = std::pow (10.0, gainDb / 40.0);
+        const double w0 = 2.0 * 3.14159265358979323846 * freq / sr;
+        const double alpha = std::sin (w0) / (2.0 * q);
+        const double cw = std::cos (w0);
+        const double A0 = 1 + alpha / A;
         b0 = (1 + alpha * A) / A0;
         b1 = (-2 * cw) / A0;
         b2 = (1 - alpha * A) / A0;

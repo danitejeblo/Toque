@@ -2,8 +2,8 @@ CHAMPINAUDIO MOCADORS — PARA BETA TESTERS
 ========================================
 
 QUÉ ENVIAR: (según su ordenador)
-- Mac:     «Mocadors-1.0.0.dmg»
-- Windows: «ChampinAudio-Mocadors-1.0.0-Windows.exe»
+- Mac:     «ChampinAudio-Mocadors-1.1.0-Mac.dmg»
+- Windows: «ChampinAudio-Mocadors-1.1.0-Windows.exe»
 
 QUÉ ES
 Compresor multibanda de cuatro bandas (graves, medios, presencia y aire), dibujadas como pañuelos tendidos.

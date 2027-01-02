@@ -79,16 +79,28 @@ struct DelayLine
 };
 
 // Cadena de 3 biquads, aplicada a una seqüència 2x (mostra a mostra)
-struct Chain3
+struct Chain6   // Butterworth de 12è ordre: fase mínima, sense latència
 {
-    Biquad f[3];
-    void lpButter6 (double fc, double fs) { const double q[3] = { 0.5176, 0.7071, 1.9319 }; for (int i = 0; i < 3; ++i) f[i].lp (fc, q[i], fs); }
+    Biquad f[6];
+    void lpButter12 (double fc, double fs) { const double q[6] = { 0.50431, 0.54120, 0.63024, 0.82134, 1.30656, 3.83065 }; for (int i = 0; i < 6; ++i) f[i].lp (fc, q[i], fs); }
     void reset() { for (auto& b : f) b.reset(); }
     inline float process (float x) { for (auto& b : f) x = b.process (x); return x; }
 };
+// tanh amb antialiàsing (ADAA de primer ordre): fa la mitjana de la corba entre mostra i mostra
+struct TanhAA
+{
+    double x1 = 0, f1 = 0;
+    static double F (double x) { const double a = std::abs (x); return a + std::log1p (std::exp (-2.0 * a)) - 0.69314718055994531; }
+    void reset() { x1 = 0; f1 = 0; }
+    inline float process (float v)
+    {
+        const double x = v, f = F (x), dx = x - x1;
+        const double y = std::abs (dx) > 1.0e-4 ? (f - f1) / dx : std::tanh (0.5 * (x + x1));
+        x1 = x; f1 = f; return (float) y;
+    }
+};
 
 // Corbes de saturació
-inline float tube (float v, float bias) { return std::tanh (v + bias) - std::tanh (bias); }
 inline float hardKnee (float v) { const float a = std::abs (v); return v / std::pow (1.0f + a * a * a * a * a * a, 1.0f / 6.0f); }
 inline float ssClip (float v) { const float a = v * v; return v / std::sqrt (std::sqrt (1.0f + a * a)); }
 
@@ -235,10 +247,10 @@ struct Swell
 // ---------------- Drive (a 2x)
 struct Drive
 {
-    double fs2 = 96000; Biquad preHp, tone, scoop, shelf; DcBlock dc;
+    double fs2 = 192000; Biquad preHp, tone, scoop, shelf; DcBlock dc; TanhAA aa;
     int type = -1; float g = 1, makeup = 1, lastDrive = -1, lastTone = -1;
     void prepare (double sr2) { fs2 = sr2; dc.prepare (fs2); type = -1; reset(); }
-    void reset() { preHp.reset(); tone.reset(); scoop.reset(); shelf.reset(); dc.reset(); }
+    void reset() { preHp.reset(); tone.reset(); scoop.reset(); shelf.reset(); dc.reset(); aa.reset(); }
     void update (int t, float drive, float tn, float grit)
     {
         const float d = clampf (drive * (0.4f + 1.2f * grit), 0, 1.2f);
@@ -258,10 +270,10 @@ struct Drive
         float y;
         switch (type)
         {
-            case drScreamer: y = x + 0.55f * std::tanh (preHp.process (x) * g); break;
+            case drScreamer: y = x + 0.55f * aa.process (preHp.process (x) * g); break;
             case drRata:     y = hardKnee (preHp.process (x) * g); break;
-            case drFuzz:     y = scoop.process (tube (preHp.process (x) * g, 0.35f) / 1.4f); break;
-            default:         y = shelf.process (std::tanh (x * g * 0.6f) / 0.6f); break;
+            case drFuzz:     y = scoop.process ((aa.process (preHp.process (x) * g + 0.35f) - std::tanh (0.35f)) / 1.4f); break;
+            default:         y = shelf.process (aa.process (x * g * 0.6f) / 0.6f); break;
         }
         return dc.process (tone.process (y)) * makeup;
     }
@@ -319,11 +331,11 @@ inline const AmpModel& ampModel (int i)
 
 struct Amp
 {
-    double fs2 = 96000; Biquad inHp, bright, interLp, bassF, midF, trebF, presF, postLp, chime; DcBlock dc1, dc2;
+    double fs2 = 192000; TanhAA aa1, aa2, aa3; Biquad inHp, bright, interLp, bassF, midF, trebF, presF, postLp, chime; DcBlock dc1, dc2;
     int model = -1; float trimG = 1, preG = 1, preNorm = 1, st2G = 1, powG = 1, powNorm = 1, sagEnv = 0, sagA = 0, sagR = 0;
     float key[8] { -1, -1, -1, -1, -1, -1, -1, -1 };
     void prepare (double sr2) { fs2 = sr2; dc1.prepare (fs2); dc2.prepare (fs2); sagA = (float) std::exp (-1 / (0.01 * fs2)); sagR = (float) std::exp (-1 / (0.15 * fs2)); model = -1; reset(); }
-    void reset() { for (auto* b : { &inHp, &bright, &interLp, &bassF, &midF, &trebF, &presF, &postLp, &chime }) b->reset(); dc1.reset(); dc2.reset(); sagEnv = 0; }
+    void reset() { for (auto* b : { &inHp, &bright, &interLp, &bassF, &midF, &trebF, &presF, &postLp, &chime }) b->reset(); dc1.reset(); dc2.reset(); aa1.reset(); aa2.reset(); aa3.reset(); sagEnv = 0; }
     void update (const Settings& s)
     {
         const float k[8] = { (float) s.amp, s.gain, s.bass, s.mid, s.treble, s.presence, s.master, s.grit };
@@ -353,12 +365,12 @@ struct Amp
         const auto& m = ampModel (model);
         if (model == amDirect) return x;
         x = bright.process (inHp.process (x));
-        float v = m.solid ? ssClip (x * preG) : tube (x * preG, m.bias);
+        float v = m.solid ? ssClip (x * preG) : aa1.process (x * preG + m.bias) - std::tanh (m.bias);
         v = dc1.process (v) * preNorm;
-        if (m.stages == 2) { v = interLp.process (v); v = dc2.process (tube (v * st2G, m.bias * 0.5f)) * (0.35f / std::tanh (0.35f * st2G)); }
+        if (m.stages == 2) { v = interLp.process (v); v = dc2.process (aa2.process (v * st2G + m.bias * 0.5f) - std::tanh (m.bias * 0.5f)) * (0.35f / std::tanh (0.35f * st2G)); }
         v = trebF.process (midF.process (bassF.process (v)));
         const float pg = powG * (1.0f - m.sag * 0.35f * sagEnv);
-        float p = (m.solid ? ssClip (v * pg) : tube (v * pg, 0.04f)) * powNorm;
+        float p = (m.solid ? ssClip (v * pg) : aa3.process (v * pg + 0.04f) - std::tanh (0.04f)) * powNorm;
         const float a = std::abs (p);
         sagEnv = a > sagEnv ? sagA * sagEnv + (1 - sagA) * a : sagR * sagEnv + (1 - sagR) * a;
         return chime.process (postLp.process (presF.process (p))) * trimG;
@@ -629,7 +641,8 @@ struct Engine
     double fs = 48000;
     Guitar guitar; Compressor comp; Swell swell; Drive drive; Octaver oct; Amp amp; Cab cab; RoomEarly room;
     Modulation mod; Echo echo; Reverb rev; Output out;
-    Chain3 osUp, osDn; DcBlock dcIn;
+    static constexpr int kOs = 4;   // sobremostreig de drive i ampli
+    Chain6 osUp, osDn; DcBlock dcIn;
     Smooth gIn, gOut, mixMod, mixDly, mixRev, mixOct, mixRoom;
     // mesures
     float inPeak = 0, outPeak = 0, compGr = 0;
@@ -637,10 +650,10 @@ struct Engine
     void prepare (double sr)
     {
         fs = sr;
-        guitar.prepare (sr); comp.prepare (sr); swell.prepare (sr); drive.prepare (sr * 2); oct.prepare (sr);
-        amp.prepare (sr * 2); cab.prepare (sr); room.prepare (sr); mod.prepare (sr); echo.prepare (sr); rev.prepare (sr); out.prepare (sr);
-        const double fc = std::min (20000.0, sr * 0.45);
-        osUp.lpButter6 (fc, sr * 2); osDn.lpButter6 (fc, sr * 2); dcIn.prepare (sr);
+        guitar.prepare (sr); comp.prepare (sr); swell.prepare (sr); drive.prepare (sr * kOs); oct.prepare (sr);
+        amp.prepare (sr * kOs); cab.prepare (sr); room.prepare (sr); mod.prepare (sr); echo.prepare (sr); rev.prepare (sr); out.prepare (sr);
+        const double fc = std::min (18500.0, sr * 0.41);
+        osUp.lpButter12 (fc, sr * kOs); osDn.lpButter12 (fc, sr * kOs); dcIn.prepare (sr);
         reset();
     }
     void reset()
@@ -685,11 +698,16 @@ struct Engine
             if (s.swellOn) x = swell.process (x, s.swellMs);
             if (needOs)
             {
-                float a = osUp.process (2 * x), b = osUp.process (0.0f);
-                if (s.driveOn) { a = drive.process (a) * drvLvl; b = drive.process (b) * drvLvl; }
-                if (s.ampOn) { a = amp.process (a); b = amp.process (b); }
-                a = osDn.process (a); (void) osDn.process (b);
-                x = a;
+                float y = 0;
+                for (int k = 0; k < kOs; ++k)
+                {
+                    float a = osUp.process (k == 0 ? (float) kOs * x : 0.0f);
+                    if (s.driveOn) a = drive.process (a) * drvLvl;
+                    if (s.ampOn) a = amp.process (a);
+                    a = osDn.process (a);
+                    if (k == 0) y = a;
+                }
+                x = y;
             }
             const float mo = mixOct.next();
             if (s.octOn || mo > 0.0001f) x = oct.process (x, s.octMode, mo);

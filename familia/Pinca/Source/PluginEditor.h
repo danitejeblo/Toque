@@ -34,8 +34,13 @@ private:
         {
             const int h = juce::jlimit (0, 3, juce::roundToInt (p.apvts.getRawParameterValue ("ma")->load()));
             const float gr = -p.engine.uiGr.load();
+            const bool side = p.apvts.getRawParameterValue ("lateral")->load() > 0.5f;
+            if (side && p.sideOn.load() == 0)
+                return champin::tr ({ "Side Chain: tria la pista que mana al menú de dalt a la dreta de Logic",
+                                      "Side Chain: elige la pista que manda en el menú de arriba a la derecha de Logic",
+                                      "Side Chain: pick the key track in the menu at the top right of the plug-in window" }, l);
             const juce::String word = champin::tr ({ "Reducció", "Reducción", "Reduction" }, l);
-            return champin::tr (pinca::handNames()[(size_t) h], l) + juce::String::fromUTF8 (" \xc2\xb7 ") + word + " "
+            return (side ? juce::String::fromUTF8 ("Side Chain \xc2\xb7 ") : juce::String()) + champin::tr (pinca::handNames()[(size_t) h], l) + juce::String::fromUTF8 (" \xc2\xb7 ") + word + " "
                    + (gr < 0.05f ? juce::String ("0.0") : juce::String::fromUTF8 ("\xe2\x88\x92") + juce::String (gr, 1)) + " dB";
         };
         c.makeMore = [&p]
@@ -45,7 +50,7 @@ private:
                     { "atac", { "Atac", "Ataque", "Attack" }, 0 }, { "allib", { "Alliberament", "Liberación", "Release" }, 0 } } },
                 { { "Quant estreny", "Cuánto aprieta", "How hard" }, { { "pinca", { "Pinça", "Pinza", "Squeeze" }, 0 }, { "color", { "Color", "Color", "Colour" }, 0 },
                     { "mescla", { "Mescla", "Mezcla", "Mix" }, 0 } } },
-                { { "Cadena lateral", "Cadena lateral", "Sidechain" }, { { "scHz", { "Filtre lateral", "Filtro lateral", "Sidechain filter" }, 0 },
+                { { "Qui mana", "Quién manda", "Who leads" }, { { "lateral", { "Side Chain", "Side Chain", "Side Chain" }, 1 }, { "scHz", { "Filtre lateral", "Filtro lateral", "Sidechain filter" }, 0 },
                     { "link", { "Enllaç estèreo", "Enlace estéreo", "Stereo link" }, 0 } } },
                 { { "Sortida", "Salida", "Output" }, { { "autoGain", { "Guany automàtic", "Ganancia automática", "Auto gain" }, 1 },
                     { "sortida", { "Volum", "Volumen", "Volume" }, 0 } } },

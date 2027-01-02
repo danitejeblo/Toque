@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+using mc::T;
 
 namespace col
 {
@@ -7,14 +8,16 @@ const juce::Colour panel   { 0xfffff4b8 };
 const juce::Colour border  { 0x2e000000 };
 const juce::Colour grid    { 0x2e000000 };
 const juce::Colour text    { 0xff151515 };
-const juce::Colour dim     { 0xff8b929d };
-const juce::Colour faint   { 0xff5a616c };
+const juce::Colour dim     { 0xff625d45 };
+const juce::Colour faint   { 0xff4c4836 };
 const juce::Colour accent  { 0xff151515 };
 const juce::Colour ref     { 0xffd9261c };
-const juce::Colour good    { 0xff3ddc84 };
-const juce::Colour warn    { 0xffffc145 };
-const juce::Colour bad     { 0xffff5c5c };
-const juce::Colour pending { 0xff5a616c };
+const juce::Colour good    { 0xff14854a };
+const juce::Colour warn    { 0xffa85f00 };
+const juce::Colour bad     { 0xffcf2a22 };
+const juce::Colour pending { 0xff8a8468 };
+const juce::Colour graph   { 0xfffffdf0 };      // fons de gràfiques i fitxes: clar, perquè les línies i el text negres es llegeixin
+const juce::Colour track   { 0xffe9dfa6 };      // fons de les barres
 }
 
 static juce::Colour statusColour (mc::Status s)
@@ -49,18 +52,18 @@ static constexpr int kNumPresets = (int) (sizeof (kPresets) / sizeof (kPresets[0
 MasterCheckLookAndFeel::MasterCheckLookAndFeel() : champin::Look (champin::palettes::master())
 {
     setColour (juce::ResizableWindow::backgroundColourId, col::bg);
-    setColour (juce::TextButton::buttonColourId, juce::Colour (0xff232830));
+    setColour (juce::TextButton::buttonColourId, col::graph);
     setColour (juce::TextButton::buttonOnColourId, col::accent.darker (0.4f));
     setColour (juce::TextButton::textColourOffId, col::text);
     setColour (juce::TextButton::textColourOnId, col::text);
-    setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff232830));
+    setColour (juce::ComboBox::backgroundColourId, col::graph);
     setColour (juce::ComboBox::outlineColourId, col::border);
     setColour (juce::ComboBox::textColourId, col::text);
     setColour (juce::ComboBox::arrowColourId, col::dim);
-    setColour (juce::PopupMenu::backgroundColourId, juce::Colour (0xff1d2127));
+    setColour (juce::PopupMenu::backgroundColourId, col::graph);
     setColour (juce::PopupMenu::highlightedBackgroundColourId, col::accent.darker (0.5f));
     setColour (juce::PopupMenu::textColourId, col::text);
-    setColour (juce::Slider::backgroundColourId, juce::Colour (0xff232830));
+    setColour (juce::Slider::backgroundColourId, col::graph);
     setColour (juce::Slider::trackColourId, col::accent.withAlpha (0.35f));
     setColour (juce::Slider::textBoxTextColourId, col::text);
     setColour (juce::Slider::textBoxOutlineColourId, col::border);
@@ -77,8 +80,6 @@ MasterCheckEditor::MasterCheckEditor (MasterCheckProcessor& p) : AudioProcessorE
 {
     setLookAndFeel (&lnf);
 
-    for (int i = 0; i < kNumPresets; ++i) presetBox.addItem (U (kPresets[i].name), i + 1);
-    presetBox.setSelectedId (proc.presetIndex.load() + 1, juce::dontSendNotification);
     presetBox.onChange = [this] { applyPreset (presetBox.getSelectedId() - 1); };
     addAndMakeVisible (presetBox);
 
@@ -87,6 +88,9 @@ MasterCheckEditor::MasterCheckEditor (MasterCheckProcessor& p) : AudioProcessorE
         s.setSliderStyle (juce::Slider::LinearBar);
         s.setRange (lo, hi, step);
         s.setTextValueSuffix (U (suffix));
+        s.setColour (juce::Slider::textBoxTextColourId, col::text);
+        s.setColour (juce::Slider::trackColourId, col::track);
+        s.setColour (juce::Slider::backgroundColourId, col::graph);
         s.setValue (target.load(), juce::dontSendNotification);
         s.onValueChange = [this, &s, &target]
         {
@@ -103,7 +107,6 @@ MasterCheckEditor::MasterCheckEditor (MasterCheckProcessor& p) : AudioProcessorE
     resetBtn.onClick = [this] { proc.requestReset(); };
     addAndMakeVisible (resetBtn);
 
-    autoResetBtn.setButtonText ("Reset al dar Play");
     autoResetBtn.setToggleState (proc.autoReset.load(), juce::dontSendNotification);
     autoResetBtn.onClick = [this] { proc.autoReset = autoResetBtn.getToggleState(); };
     addAndMakeVisible (autoResetBtn);
@@ -113,14 +116,11 @@ MasterCheckEditor::MasterCheckEditor (MasterCheckProcessor& p) : AudioProcessorE
         const int id = refBox.getSelectedId();
         if (id >= 1) proc.selectReference (id - 2);
     };
-    refBox.setTooltip (U ("Referencias guardadas (comunes a todos tus proyectos)"));
     addAndMakeVisible (refBox);
 
-    loadRefBtn.setButtonText (U ("Cargar…"));
-    loadRefBtn.setTooltip (U ("Analiza uno o varios temas. Varios = perfil de estilo promediado"));
     loadRefBtn.onClick = [this]
     {
-        chooser = std::make_unique<juce::FileChooser> (U ("Elige uno o varios temas de referencia"), juce::File(),
+        chooser = std::make_unique<juce::FileChooser> (U (T ("Elige uno o varios temas de referencia")), juce::File(),
                                                        "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.m4a;*.caf;*.ogg");
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
                                   | juce::FileBrowserComponent::canSelectMultipleItems,
@@ -134,13 +134,10 @@ MasterCheckEditor::MasterCheckEditor (MasterCheckProcessor& p) : AudioProcessorE
     };
     addAndMakeVisible (loadRefBtn);
 
-    captureRefBtn.setButtonText ("Capturar");
-    captureRefBtn.setTooltip (U ("Guarda lo medido ahora como referencia (p. ej. para comparar dos versiones)"));
     captureRefBtn.onClick = [this] { proc.captureReferenceFromLive(); };
     addAndMakeVisible (captureRefBtn);
 
     clearRefBtn.setButtonText (U ("✕"));
-    clearRefBtn.setTooltip (U ("Borrar esta referencia de la biblioteca"));
     clearRefBtn.onClick = [this]
     {
         const auto r = proc.getReference();
@@ -148,10 +145,10 @@ MasterCheckEditor::MasterCheckEditor (MasterCheckProcessor& p) : AudioProcessorE
         juce::Component::SafePointer<MasterCheckEditor> safe (this);
         juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                           .withIconType (juce::MessageBoxIconType::QuestionIcon)
-                                          .withTitle (U ("Borrar referencia"))
-                                          .withMessage (U ("¿Borrar «") + U (r.name) + U ("» de tu biblioteca?"))
-                                          .withButton (U ("Borrar"))
-                                          .withButton (U ("Cancelar"))
+                                          .withTitle (U (T ("Borrar referencia")))
+                                          .withMessage (U (T ("¿Borrar «")) + U (r.name) + U (T ("» de tu biblioteca?")))
+                                          .withButton (U (T ("Borrar")))
+                                          .withButton (U (T ("Cancelar")))
                                           .withAssociatedComponent (this),
                                       [safe] (int result) { if (safe != nullptr && result == 1) safe->proc.removeSelectedReference(); });
     };
@@ -174,6 +171,7 @@ MasterCheckEditor::MasterCheckEditor (MasterCheckProcessor& p) : AudioProcessorE
     addChildComponent (overlay);
 
     setSize (1240, 780);
+    refreshTexts();
     timerCallback();
     startTimerHz (30);
 }
@@ -183,6 +181,33 @@ MasterCheckEditor::~MasterCheckEditor()
     stopTimer();
     setLookAndFeel (nullptr);
 }
+
+// posa tots els textos dels controls en l'idioma triat a la portada
+void MasterCheckEditor::refreshTexts()
+{
+    shownLang = mc::uiLanguage = juce::jlimit (0, 2, proc.uiLang.load());
+    const int id = presetBox.getSelectedId() > 0 ? presetBox.getSelectedId() : proc.presetIndex.load() + 1;
+    presetBox.clear (juce::dontSendNotification);
+    for (int i = 0; i < kNumPresets; ++i) presetBox.addItem (U (T (kPresets[i].name)), i + 1);
+    presetBox.setSelectedId (id, juce::dontSendNotification);
+    lufsSlider.setTextValueSuffix (U (T (" LUFS obj.")));
+    ceilSlider.setTextValueSuffix (U (T (" dBTP techo")));
+    autoResetBtn.setButtonText (U (T ("Reset al dar Play")));
+    refBox.setTooltip (U (T ("Referencias guardadas (comunes a todos tus proyectos)")));
+    loadRefBtn.setButtonText (U (T ("Cargar…")));
+    loadRefBtn.setTooltip (U (T ("Analiza uno o varios temas. Varios = perfil de estilo promediado")));
+    captureRefBtn.setButtonText (U (T ("Capturar")));
+    captureRefBtn.setTooltip (U (T ("Guarda lo medido ahora como referencia (p. ej. para comparar dos versiones)")));
+    clearRefBtn.setTooltip (U (T ("Borrar esta referencia de la biblioteca")));
+    monoBtn.setTooltip (U (T ("Escuchar en mono (L+R)")));
+    sideBtn.setTooltip (U (T ("Escuchar solo la diferencia L-R: lo que desaparece en mono")));
+    lowBtn.setButtonText (U (T ("Graves")));
+    lowBtn.setTooltip (U (T ("Escuchar solo por debajo de 150 Hz")));
+    overlay.refreshTexts();
+    rebuildRefBox();
+}
+
+void AdviceOverlay::refreshTexts() { closeBtn.setButtonText (U (T ("Cerrar"))); }
 
 void MasterCheckEditor::setMonitor (int mode)
 {
@@ -195,7 +220,7 @@ void MasterCheckEditor::setMonitor (int mode)
 void MasterCheckEditor::rebuildRefBox()
 {
     refBox.clear (juce::dontSendNotification);
-    refBox.addItem (U ("Sin referencia (guía genérica)"), 1);
+    refBox.addItem (U (T ("Sin referencia (guía genérica)")), 1);
     const auto names = proc.getLibraryNames();
     if (! names.isEmpty()) refBox.addSeparator();
     for (int i = 0; i < names.size(); ++i) refBox.addItem (names[i], i + 2);
@@ -204,19 +229,19 @@ void MasterCheckEditor::rebuildRefBox()
 
 void MasterCheckEditor::askProfileName (juce::Array<juce::File> files)
 {
-    nameDialog = std::make_unique<juce::AlertWindow> (U ("Perfil de estilo"),
-                                                      U ("Vas a crear una referencia promediando ") + juce::String (files.size())
-                                                          + U (" temas. ¿Cómo la llamamos?"),
+    nameDialog = std::make_unique<juce::AlertWindow> (U (T ("Perfil de estilo")),
+                                                      U (T ("Vas a crear una referencia promediando ")) + juce::String (files.size())
+                                                          + U (T (" temas. ¿Cómo la llamamos?")),
                                                       juce::MessageBoxIconType::NoIcon, this);
-    nameDialog->addTextEditor ("name", U ("Mi perfil"), U ("Nombre"));
-    nameDialog->addButton (U ("Crear"), 1, juce::KeyPress (juce::KeyPress::returnKey));
-    nameDialog->addButton (U ("Cancelar"), 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    nameDialog->addTextEditor ("name", U (T ("Mi perfil")), U (T ("Nombre")));
+    nameDialog->addButton (U (T ("Crear")), 1, juce::KeyPress (juce::KeyPress::returnKey));
+    nameDialog->addButton (U (T ("Cancelar")), 0, juce::KeyPress (juce::KeyPress::escapeKey));
     juce::Component::SafePointer<MasterCheckEditor> safe (this);
     nameDialog->enterModalState (true, juce::ModalCallbackFunction::create ([safe, files] (int result)
     {
         if (safe == nullptr || safe->nameDialog == nullptr) return;
         auto name = safe->nameDialog->getTextEditorContents ("name").trim();
-        if (name.isEmpty()) name = U ("Perfil");
+        if (name.isEmpty()) name = U (T ("Perfil"));
         if (result == 1) safe->proc.loadReferenceFiles (files, name);
         juce::MessageManager::callAsync ([safe] { if (safe != nullptr) safe->nameDialog.reset(); });
     }), false);
@@ -234,6 +259,8 @@ void MasterCheckEditor::applyPreset (int idx)
 
 void MasterCheckEditor::timerCallback()
 {
+    if (proc.uiLang.load() != shownLang) refreshTexts();
+    mc::uiLanguage = shownLang;          // hi pot haver més d'un Master Check obert
     proc.getSnapshot (res);
     ref = proc.getReference();
     ev = mc::evaluate (res, ref, proc.getTargets());
@@ -332,6 +359,7 @@ juce::Rectangle<int> MasterCheckEditor::drawPanel (juce::Graphics& g, juce::Rect
 
 void MasterCheckEditor::paint (juce::Graphics& g)
 {
+    mc::uiLanguage = shownLang;
     g.fillAll (col::bg);
     paintHeader (g);
     paintLoudness (g, rLoud);
@@ -350,8 +378,8 @@ void MasterCheckEditor::paintHeader (juce::Graphics& g)
     g.setColour (col::dim);
     g.setFont (F (11.5f));
     juce::String status;
-    if (! proc.hostHasTransport.load()) status = U ("Midiendo en continuo");
-    else status = proc.transportPlaying.load() ? U ("● Midiendo") : U ("■ En pausa (dale al Play)");
+    if (! proc.hostHasTransport.load()) status = U (T ("Midiendo en continuo"));
+    else status = proc.transportPlaying.load() ? U (T ("● Midiendo")) : U (T ("■ En pausa (dale al Play)"));
     g.setColour (proc.transportPlaying.load() ? col::accent : col::dim);
     g.drawText (status, 16, 33, 260, 16, juce::Justification::centredLeft);
 
@@ -364,7 +392,7 @@ void MasterCheckEditor::paintHeader (juce::Graphics& g)
         juce::ignoreUnused (r);
         g.setColour (col::bad.withAlpha (blink ? 0.95f : 0.6f));
         g.setFont (F (11.5f, true));
-        g.drawText (U ("● ESCUCHANDO ") + U (names[mon]) + U (" — no es el sonido real"), 300, 42, 560, 14, juce::Justification::centredLeft);
+        g.drawText (U (T ("● ESCUCHANDO ")) + U (T (names[mon])) + U (T (" — no es el sonido real")), 300, 42, 560, 14, juce::Justification::centredLeft);
     }
 }
 
@@ -382,7 +410,7 @@ void MasterCheckEditor::paintLoudness (juce::Graphics& g, juce::Rectangle<int> r
     g.drawText (dbStr (res.integrated), in.getX(), in.getY() + 2, in.getWidth(), 52, juce::Justification::centredLeft);
     g.setColour (col::dim);
     g.setFont (F (12.0f));
-    g.drawText (U ("LUFS integrada  ·  objetivo ") + juce::String (proc.targetLufs.load(), 1),
+    g.drawText (U (T ("LUFS integrada  ·  objetivo ")) + juce::String (proc.targetLufs.load(), 1),
                 in.getX(), in.getY() + 54, in.getWidth(), 16, juce::Justification::centredLeft);
 
     struct Row { const char* name; juce::String value; juce::Colour c; };
@@ -403,7 +431,7 @@ void MasterCheckEditor::paintLoudness (juce::Graphics& g, juce::Rectangle<int> r
     {
         g.setColour (col::dim);
         g.setFont (F (12.5f));
-        g.drawText (U (row.name), in.getX(), y, in.getWidth() - 90, 24, juce::Justification::centredLeft);
+        g.drawText (U (T (row.name)), in.getX(), y, in.getWidth() - 90, 24, juce::Justification::centredLeft);
         g.setColour (row.c);
         g.setFont (F (14.0f, true));
         g.drawText (row.value, in.getX(), y, in.getWidth(), 24, juce::Justification::centredRight);
@@ -419,7 +447,7 @@ void MasterCheckEditor::paintLoudness (juce::Graphics& g, juce::Rectangle<int> r
     for (int c = 0; c < 2; ++c)
     {
         juce::Rectangle<float> bar ((float) mArea.getX() + 4 + c * 16, (float) mArea.getY(), 12, (float) mArea.getHeight());
-        g.setColour (juce::Colour (0xff0f1216));
+        g.setColour (col::track);
         g.fillRoundedRectangle (bar, 2.0f);
         if (tpDisp[c] > lo)
         {
@@ -446,7 +474,7 @@ void MasterCheckEditor::paintLoudness (juce::Graphics& g, juce::Rectangle<int> r
 
 void MasterCheckEditor::paintTonal (juce::Graphics& g, juce::Rectangle<int> r)
 {
-    auto in = drawPanel (g, r, U ("BALANCE TONAL"));
+    auto in = drawPanel (g, r, U (T ("BALANCE TONAL")));
 
     auto macroArea = in.removeFromBottom (56);
     in.removeFromBottom (6);
@@ -456,7 +484,7 @@ void MasterCheckEditor::paintTonal (juce::Graphics& g, juce::Rectangle<int> r)
     auto xOf = [&] (int b) { return (float) graph.getX() + (b + 0.5f) / mc::kNumBands * (float) graph.getWidth(); };
     auto yOf = [&] (float db) { return (float) graph.getCentreY() - juce::jlimit (-range, range, db) / range * (float) graph.getHeight() * 0.5f; };
 
-    g.setColour (juce::Colour (0xff121519));
+    g.setColour (col::graph);
     g.fillRect (graph);
     g.setFont (F (9.5f));
     for (float d : { -12.0f, -6.0f, 0.0f, 6.0f, 12.0f })
@@ -536,7 +564,7 @@ void MasterCheckEditor::paintTonal (juce::Graphics& g, juce::Rectangle<int> r)
         const int st = proc.refStatus.load();
         juce::String msg;
         juce::Colour c = col::ref;
-        if (st == 1) msg = U ("Analizando referencia… ") + juce::String ((int) (proc.refProgress.load() * 100)) + "%";
+        if (st == 1) msg = U (T ("Analizando referencia… ")) + juce::String ((int) (proc.refProgress.load() * 100)) + "%";
         else if (st == 2) { msg = U ("Error: ") + proc.refError; c = col::bad; }
         else if (ref.valid) msg = U (ref.name) + U ("  ·  ") + dbStr (ref.integrated, 1, " LUFS") + U ("  ·  PLR ") + juce::String (ref.plr, 1);
         g.setColour (c);
@@ -553,20 +581,20 @@ void MasterCheckEditor::paintTonal (juce::Graphics& g, juce::Rectangle<int> r)
         g.setColour (col::dim); g.drawText (s, lx + 16, graph.getY() + 3, 110, 14, juce::Justification::centredLeft);
         lx += 22 + g.getCurrentFont().getStringWidth (s);
     };
-    legend (col::accent, U ("Tu máster (promedio)"));
-    legend (col::text.withAlpha (0.5f), U ("En vivo"));
-    legend (ref.valid ? col::ref : col::dim, ref.valid ? U ("Referencia") : U ("Guía genérica ±4 dB"));
+    legend (col::accent, U (T ("Tu máster (promedio)")));
+    legend (col::text.withAlpha (0.5f), U (T ("En vivo")));
+    legend (ref.valid ? col::ref : col::dim, ref.valid ? U (T ("Referencia")) : U (T ("Guía genérica ±4 dB")));
 
     // macro bandas
     const int w = macroArea.getWidth() / mc::kNumMacro;
     for (int m = 0; m < mc::kNumMacro; ++m)
     {
         auto cell = juce::Rectangle<int> (macroArea.getX() + m * w, macroArea.getY(), w - 4, macroArea.getHeight());
-        g.setColour (juce::Colour (0xff1d2127));
+        g.setColour (col::graph);
         g.fillRoundedRectangle (cell.toFloat(), 5.0f);
         g.setColour (col::dim);
         g.setFont (F (10.5f, true));
-        g.drawText (mc::macroName (m), cell.getX(), cell.getY() + 4, cell.getWidth(), 14, juce::Justification::centred);
+        g.drawText (U (T (mc::macroName (m))), cell.getX(), cell.getY() + 4, cell.getWidth(), 14, juce::Justification::centred);
         g.setColour (col::faint);
         g.setFont (F (9.0f));
         g.drawText (mc::macroRange (m), cell.getX(), cell.getY() + 17, cell.getWidth(), 12, juce::Justification::centred);
@@ -585,11 +613,11 @@ void MasterCheckEditor::paintTonal (juce::Graphics& g, juce::Rectangle<int> r)
 
 void MasterCheckEditor::paintStereo (juce::Graphics& g, juce::Rectangle<int> r)
 {
-    auto in = drawPanel (g, r, U ("ESTÉREO Y MONO"));
+    auto in = drawPanel (g, r, U (T ("ESTÉREO Y MONO")));
 
     // goniometro
     auto gon = in.removeFromTop (112).withSizeKeepingCentre (112, 112).toFloat();
-    g.setColour (juce::Colour (0xff121519));
+    g.setColour (col::graph);
     g.fillEllipse (gon);
     g.setColour (col::grid);
     g.drawLine (gon.getCentreX(), gon.getY(), gon.getCentreX(), gon.getBottom());
@@ -621,7 +649,7 @@ void MasterCheckEditor::paintStereo (juce::Graphics& g, juce::Rectangle<int> r)
     {
         g.setColour (col::dim);
         g.setFont (F (11.0f));
-        g.drawText (U ("Correlación"), corrRow.getX(), corrRow.getY(), 100, 14, juce::Justification::centredLeft);
+        g.drawText (U (T ("Correlación")), corrRow.getX(), corrRow.getY(), 100, 14, juce::Justification::centredLeft);
         g.setColour (col::text);
         g.setFont (F (11.0f, true));
         g.drawText (juce::String (res.corrLive, 2), corrRow.getRight() - 60, corrRow.getY(), 60, 14, juce::Justification::centredRight);
@@ -644,7 +672,7 @@ void MasterCheckEditor::paintStereo (juce::Graphics& g, juce::Rectangle<int> r)
     in.removeFromTop (6);
     g.setColour (col::dim);
     g.setFont (F (11.0f));
-    g.drawText (U ("Anchura por banda (side)"), in.getX(), in.getY(), in.getWidth(), 14, juce::Justification::centredLeft);
+    g.drawText (U (T ("Anchura por banda (side)")), in.getX(), in.getY(), in.getWidth(), 14, juce::Justification::centredLeft);
     in.removeFromTop (17);
     const int rowH = 14;
     for (int m = 0; m < mc::kNumMacro; ++m)
@@ -652,9 +680,9 @@ void MasterCheckEditor::paintStereo (juce::Graphics& g, juce::Rectangle<int> r)
         auto row = in.removeFromTop (rowH);
         g.setColour (col::faint);
         g.setFont (F (10.0f));
-        g.drawText (mc::macroName (m), row.getX(), row.getY(), 70, rowH, juce::Justification::centredLeft);
+        g.drawText (U (T (mc::macroName (m))), row.getX(), row.getY(), 70, rowH, juce::Justification::centredLeft);
         auto bar = row.withTrimmedLeft (72).withTrimmedRight (40).withSizeKeepingCentre (row.getWidth() - 112, 6).toFloat();
-        g.setColour (juce::Colour (0xff23282f));
+        g.setColour (col::track);
         g.fillRoundedRectangle (bar, 2.0f);
         const float w = res.spectrumValid ? res.widthMacro[m] : 0.0f;
         juce::Colour c = col::accent;
@@ -675,13 +703,13 @@ void MasterCheckEditor::paintStereo (juce::Graphics& g, juce::Rectangle<int> r)
     in.removeFromTop (4);
     g.setColour (col::dim);
     g.setFont (F (10.5f));
-    g.drawText (U ("Graves <150 Hz: corr ") + juce::String (res.corrLowLong, 2) + U ("  ·  side ") + dbStr (res.sideLowDb, 0, " dB"),
+    g.drawText (U (T ("Graves <150 Hz: corr ")) + juce::String (res.corrLowLong, 2) + U ("  ·  side ") + dbStr (res.sideLowDb, 0, " dB"),
                 in.getX(), in.getY(), in.getWidth(), 14, juce::Justification::centredLeft);
 }
 
 void MasterCheckEditor::paintHistory (juce::Graphics& g, juce::Rectangle<int> r)
 {
-    auto in = drawPanel (g, r, U ("LÍNEA DE TIEMPO"));
+    auto in = drawPanel (g, r, U (T ("LÍNEA DE TIEMPO")));
     const int laneH = 11, nLanes = 5;
     auto lanes = in.removeFromBottom (nLanes * laneH + 2);
     in.removeFromBottom (4);
@@ -692,7 +720,7 @@ void MasterCheckEditor::paintHistory (juce::Graphics& g, juce::Rectangle<int> r)
     const float lo = -30.0f, hi = -3.0f;
     auto yOf = [&] (float v) { return (float) graph.getBottom() - (juce::jlimit (lo, hi, v) - lo) / (hi - lo) * (float) graph.getHeight(); };
 
-    g.setColour (juce::Colour (0xff121519));
+    g.setColour (col::graph);
     g.fillRect (graph);
     g.setFont (F (9.5f));
     for (float d : { -27.0f, -21.0f, -15.0f, -9.0f, -3.0f })
@@ -719,11 +747,11 @@ void MasterCheckEditor::paintHistory (juce::Graphics& g, juce::Rectangle<int> r)
     for (int k = 0; k < nLanes; ++k)
     {
         auto lane = juce::Rectangle<int> (lanes.getX(), lanes.getY() + k * laneH, lanes.getWidth(), laneH - 2);
-        g.setColour (juce::Colour (0xff121519));
+        g.setColour (col::graph);
         g.fillRect (lane);
         g.setColour (col::faint);
         g.setFont (F (9.0f));
-        g.drawText (U (laneNames[k]), lanes.getX() - 40, lane.getY() - 1, 36, laneH, juce::Justification::centredRight);
+        g.drawText (U (T (laneNames[k])), lanes.getX() - 40, lane.getY() - 1, 36, laneH, juce::Justification::centredRight);
     }
 
     const int n = res.historyCount;
@@ -780,7 +808,7 @@ void MasterCheckEditor::paintHistory (juce::Graphics& g, juce::Rectangle<int> r)
     const double t0 = res.historyFirstTime, t1 = t0 + n / 10.0;
     g.drawText (U (mc::mmss (t0)), graph.getX(), graph.getBottom() + 1, 40, 12, juce::Justification::centredLeft);
     g.drawText (U (mc::mmss (t1)), graph.getRight() - 40, graph.getBottom() + 1, 40, 12, juce::Justification::centredRight);
-    g.drawText (U ("short-term  ·  — integrada  ·  - - objetivo  ·  pasa el ratón para ver valores"), graph.getX() + 40, graph.getBottom() + 1, graph.getWidth() - 80, 12, juce::Justification::centred);
+    g.drawText (U (T ("short-term  ·  — integrada  ·  - - objetivo  ·  pasa el ratón para ver valores")), graph.getX() + 40, graph.getBottom() + 1, graph.getWidth() - 80, 12, juce::Justification::centred);
 
     // hover: valores en ese instante
     if (n > 1 && hoverPos.x >= graph.getX() && hoverPos.x < graph.getRight())
@@ -804,16 +832,16 @@ void MasterCheckEditor::paintHistory (juce::Graphics& g, juce::Rectangle<int> r)
         lines.add (U (mc::mmss (t0 + a * 0.1)));
         lines.add (U ("Short-term ") + dbStr (st, 1, " LUFS"));
         lines.add (U ("True peak ") + dbStr (tp, 1, " dBTP"));
-        if (corr < 1.5f) lines.add (U ("Correlación ") + juce::String (corr, 2));
-        if (sib > mc::kSilence + 1 && res.sibValidBlocks >= 50) lines.add (U ("Agudos 5-9k ") + juce::String (sib - res.sibMedian, 1) + U (" dB vs media"));
-        if (flags & 1) lines.add (U ("⚠ Recorte"));
+        if (corr < 1.5f) lines.add (U (T ("Correlación ")) + juce::String (corr, 2));
+        if (sib > mc::kSilence + 1 && res.sibValidBlocks >= 50) lines.add (U (T ("Agudos 5-9k ")) + juce::String (sib - res.sibMedian, 1) + U (T (" dB vs media")));
+        if (flags & 1) lines.add (U (T ("⚠ Recorte")));
         if (flags & 2) lines.add (U ("⚠ Over > 0 dB"));
-        if (flags & 4) lines.add (U ("⚠ Corte / clic"));
+        if (flags & 4) lines.add (U (T ("⚠ Corte / clic")));
         const int bw = 150, bh = 6 + lines.size() * 14;
         int bx = hoverPos.x + 10;
         if (bx + bw > graph.getRight()) bx = hoverPos.x - 10 - bw;
         auto box = juce::Rectangle<int> (bx, graph.getY() + 4, bw, bh);
-        g.setColour (juce::Colour (0xf01d2127));
+        g.setColour (col::graph);
         g.fillRoundedRectangle (box.toFloat(), 5.0f);
         g.setColour (col::border);
         g.drawRoundedRectangle (box.toFloat(), 5.0f, 1.0f);
@@ -828,7 +856,7 @@ void MasterCheckEditor::paintHistory (juce::Graphics& g, juce::Rectangle<int> r)
 
 void MasterCheckEditor::paintChecks (juce::Graphics& g, juce::Rectangle<int> r)
 {
-    auto in = drawPanel (g, r, U ("CHECKLIST DE TEMA ACABADO"));
+    auto in = drawPanel (g, r, U (T ("CHECKLIST DE TEMA ACABADO")));
     const int rowH = (int) (in.getHeight() / (float) ev.checks.size());
     for (auto& c : ev.checks)
     {
@@ -850,7 +878,7 @@ void MasterCheckEditor::paintChecks (juce::Graphics& g, juce::Rectangle<int> r)
 
 void MasterCheckEditor::paintVerdict (juce::Graphics& g, juce::Rectangle<int> r)
 {
-    auto in = drawPanel (g, r, "VEREDICTO");
+    auto in = drawPanel (g, r, U (T ("VEREDICTO")));
     auto box = in.removeFromTop (96).toFloat();
     verdictBox = box.toNearestInt();
     const auto c = statusColour (ev.overall);
@@ -867,13 +895,13 @@ void MasterCheckEditor::paintVerdict (juce::Graphics& g, juce::Rectangle<int> r)
     g.drawText (U (ev.verdictNote), verdictBox.withTrimmedTop (48).withHeight (16), juce::Justification::centred);
     g.setColour (ev.overall == mc::Pending ? col::dim : col::accent);
     g.setFont (F (12.0f, true));
-    g.drawText (U (ev.overall == mc::Bad || ev.overall == mc::Warn ? "Ver qué corregir  ›" : "Ver consejos  ›"),
+    g.drawText (U (T (ev.overall == mc::Bad || ev.overall == mc::Warn ? "Ver qué corregir  ›" : "Ver consejos  ›")),
                 verdictBox.withTrimmedTop (68).withHeight (18), juce::Justification::centred);
 
     in.removeFromTop (10);
     g.setColour (col::dim);
     g.setFont (F (11.0f, true));
-    g.drawText (U ("NORMALIZACIÓN EN PLATAFORMAS"), in.removeFromTop (16), juce::Justification::centredLeft);
+    g.drawText (U (T ("NORMALIZACIÓN EN PLATAFORMAS")), in.removeFromTop (16), juce::Justification::centredLeft);
     in.removeFromTop (4);
     int np = 0;
     const auto* pl = mc::platforms (np);
@@ -953,7 +981,7 @@ void AdviceOverlay::paint (juce::Graphics& g)
     g.setFont (F (18.0f, true));
     const auto& ev = content.ev;
     const bool problems = ev.overall == mc::Bad || ev.overall == mc::Warn;
-    g.drawText (U (problems ? "Qué corregir" : "Consejos"), panel.getX() + 18, panel.getY() + 14, 200, 26, juce::Justification::centredLeft);
+    g.drawText (U (T (problems ? "Qué corregir" : "Consejos")), panel.getX() + 18, panel.getY() + 14, 200, 26, juce::Justification::centredLeft);
     g.setColour (statusColour (ev.overall) == col::pending ? col::dim : statusColour (ev.overall));
     g.setFont (F (13.0f, true));
     g.drawText (U (ev.verdict) + U ("  ·  ") + U (ev.verdictNote), panel.getX() + 170, panel.getY() + 14, 500, 26, juce::Justification::centredLeft);
@@ -978,7 +1006,7 @@ int AdviceOverlay::Content::render (juce::Graphics* g, int width)
 
     if (ev.overall == mc::Pending)
     {
-        y += para (g, U ("Todavía estoy midiendo. Reproduce el tema entero desde el principio (o haz un bounce offline) y aquí aparecerá todo lo que haya que mirar."),
+        y += para (g, U (T ("Todavía estoy midiendo. Reproduce el tema entero desde el principio (o haz un bounce offline) y aquí aparecerá todo lo que haya que mirar.")),
                    F (14.0f), col::text, 0, y, W) + 18;
     }
 
@@ -1002,7 +1030,7 @@ int AdviceOverlay::Content::render (juce::Graphics* g, int width)
             if (g)
             {
                 const auto sc = statusColour (c.status);
-                g->setColour (juce::Colour (0xff1d2127));
+                g->setColour (col::graph);
                 g->fillRoundedRectangle (0, top, W, h, 8.0f);
                 g->setColour (sc.withAlpha (0.8f));
                 g->fillRoundedRectangle (0, top, 4, h, 2.0f);
@@ -1015,7 +1043,7 @@ int AdviceOverlay::Content::render (juce::Graphics* g, int width)
                 g->drawText (U (c.value) + U ("  ·  ") + U (c.note), (int) x + 250, (int) (top + pad), (int) (w - 250), 20, juce::Justification::centredLeft, true);
             }
             float yy = top + pad + 22;
-            if (! c.why.empty()) yy += para (g, U (c.why), F (13.5f), col::dim.brighter (0.3f), x, yy, w) + 8;
+            if (! c.why.empty()) yy += para (g, U (c.why), F (13.5f), col::dim, x, yy, w) + 8;
             for (auto& t : c.tips)
             {
                 if (g) { g->setColour (col::accent); g->fillEllipse (x + 3, yy + 6, 5, 5); }
@@ -1030,13 +1058,13 @@ int AdviceOverlay::Content::render (juce::Graphics* g, int width)
     for (auto& c : ev.checks) if (c.status == mc::Good) good.add (U (c.name));
     if (! good.isEmpty())
     {
-        if (g) { g->setColour (col::good); g->setFont (F (13.0f, true)); g->drawText (U ("En verde"), 0, (int) y, (int) W, 18, juce::Justification::centredLeft); }
+        if (g) { g->setColour (col::good); g->setFont (F (13.0f, true)); g->drawText (U (T ("En verde")), 0, (int) y, (int) W, 18, juce::Justification::centredLeft); }
         y += 20;
         y += para (g, good.joinIntoString (U ("  ·  ")), F (13.0f), col::dim, 0, y, W) + 16;
     }
 
     // consejos generales
-    if (g) { g->setColour (col::accent); g->setFont (F (13.0f, true)); g->drawText (U ("Antes de entregar"), 0, (int) y, (int) W, 18, juce::Justification::centredLeft); }
+    if (g) { g->setColour (col::accent); g->setFont (F (13.0f, true)); g->drawText (U (T ("Antes de entregar")), 0, (int) y, (int) W, 18, juce::Justification::centredLeft); }
     y += 22;
     static const char* general[] = {
         "Compara con la referencia a volumen igualado: si la ref suena 2 LU más fuerte, bájala 2 dB. Lo que suena más fuerte siempre parece mejor.",
@@ -1047,7 +1075,7 @@ int AdviceOverlay::Content::render (juce::Graphics* g, int width)
     for (auto* t : general)
     {
         if (g) { g->setColour (col::faint); g->fillEllipse (3, y + 6, 5, 5); }
-        y += para (g, U (t), F (13.0f), col::dim.brighter (0.2f), 16, y, W - 16) + 6;
+        y += para (g, U (T (t)), F (13.0f), col::dim, 16, y, W - 16) + 6;
     }
     return (int) y + 10;
 }

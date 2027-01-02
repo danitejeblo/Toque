@@ -63,6 +63,7 @@ public:
             for (int b = 0; b < kBands; ++b) { env[c][b] = 0; gr[c][b] = 0; }
         }
         for (int b = 0; b < kBands; ++b) { makeup[b] = 0; uiGr[b].store (0); uiLevel[b].store (0); }
+        first = true;
     }
 
     void process (juce::AudioBuffer<float>& buf, const Params& p)
@@ -78,7 +79,7 @@ public:
 
         // cada banda: llindar, ràtio, atac i alliberament (els greus lents, l'aire ràpid)
         static constexpr float atkMs[kBands] = { 25.0f, 12.0f, 6.0f, 1.5f }, relMs[kBands] = { 220.0f, 160.0f, 110.0f, 70.0f };
-        float thr[kBands], ratio[kBands], aC[kBands], rC[kBands], bandG[kBands];
+        float thr[kBands], ratio[kBands], aC[kBands], rC[kBands], bandG[kBands], autoDb[kBands];
         const float F = juce::jlimit (0.0f, 1.0f, p.forca);
         bool anySolo = false;
         for (int b = 0; b < kBands; ++b)
@@ -86,6 +87,9 @@ public:
             const float a = juce::jlimit (0.0f, 2.0f, p.amt[b]) * F;
             thr[b] = -8.0f - 26.0f * a;
             ratio[b] = 1.0f + 3.0f * a;
+            // guany automàtic fix: el que aquesta banda perdria amb un nivell de treball normal. Només compta la Força:
+            // el que treuen el domador de greus i el desesser no es torna (abans es tornava, i els desfeia)
+            autoDb[b] = p.autoGain ? -curve (kRefDb[b] - thr[b], ratio[b]) : 0.0f;
             float at = atkMs[b];
             if (b == 0) { thr[b] -= 14.0f * p.greus; ratio[b] += 5.0f * p.greus; }            // domador de greus
             if (b == 3) { thr[b] -= 30.0f * p.sibil; ratio[b] += 8.0f * p.sibil; at = 0.3f + (1 - p.sibil) * 1.2f; }  // desesser
@@ -93,7 +97,8 @@ public:
             bandG[b] = juce::Decibels::decibelsToGain (p.gainDb[b]);
             anySolo |= p.solo[b];
         }
-        const float mkC = std::exp (-1.0f / (0.7f * fs));
+        const float mkC = std::exp (-1.0f / (0.03f * fs));
+        if (first) { for (int b = 0; b < kBands; ++b) makeup[b] = autoDb[b]; first = false; }
         const float wet = juce::jlimit (0.0f, 1.0f, p.mescla), outG = juce::Decibels::decibelsToGain (p.sortidaDb);
         float* ch[2] = { buf.getWritePointer (0), buf.getWritePointer (nch > 1 ? 1 : 0) };
         float grMin[kBands] {}, pk[kBands] {};
@@ -128,14 +133,11 @@ public:
                 float& e = env[0][b];
                 e = d > e ? aC[b] * e + (1 - aC[b]) * d : rC[b] * e + (1 - rC[b]) * d;
                 const float lvl = juce::Decibels::gainToDecibels (e, -120.0f);
-                const float o = lvl - thr[b], knee = 6.0f;
-                float target = 0;
-                if (2 * o >= -knee) target = (2 * o > knee) ? (1.0f / ratio[b] - 1.0f) * o
-                                                            : (1.0f / ratio[b] - 1.0f) * (o + knee * 0.5f) * (o + knee * 0.5f) / (2 * knee);
+                const float target = curve (lvl - thr[b], ratio[b]);
                 float& gg = gr[0][b];
                 gg = target < gg ? aC[b] * gg + (1 - aC[b]) * target : rC[b] * gg + (1 - rC[b]) * target;
                 grMin[b] = std::min (grMin[b], gg);
-                if (p.autoGain) makeup[b] = mkC * makeup[b] + (1 - mkC) * (-gg * 0.7f); else makeup[b] *= mkC;
+                makeup[b] = mkC * makeup[b] + (1 - mkC) * autoDb[b];
                 const float gain = juce::Decibels::decibelsToGain (gg + makeup[b]) * bandG[b];
                 const bool audible = ! anySolo || p.solo[b];
                 for (int c = 0; c < 2; ++c)
@@ -159,6 +161,17 @@ public:
     }
 
 private:
+    // nivell de treball de cada banda (dBFS) amb què es calcula el guany automàtic
+    static constexpr float kRefDb[kBands] = { -15.5f, -15.5f, -20.5f, -26.5f };
+    // corba del compressor amb genoll de 6 dB: dB de reducció (<= 0) quan el nivell passa «o» dB del llindar
+    static float curve (float o, float ratio)
+    {
+        constexpr float knee = 6.0f;
+        if (2 * o < -knee) return 0.0f;
+        const float s = 1.0f / ratio - 1.0f;
+        return 2 * o > knee ? s * o : s * (o + knee * 0.5f) * (o + knee * 0.5f) / (2 * knee);
+    }
+    bool first = true;
     float fs = 48000;
     LR4 xo[2][3], apB[2][kBands];
     float env[2][kBands] {}, gr[2][kBands] {}, makeup[kBands] {};

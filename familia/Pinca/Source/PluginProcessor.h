@@ -41,7 +41,10 @@ public:
     { const int p = histPos.load(); for (int i = 0; i < 64; ++i) out.push_back (hist[(p + i) % 64].load()); }
     int currentPreset = 0;
 
+    std::atomic<int> sideOn { 0 };      // > 0: arriba senyal pel Side Chain
+
 private:
+    juce::AudioBuffer<float> keyBuf;
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     std::vector<std::atomic<float>*> raw;
     std::atomic<float> hist[64] {}; std::atomic<int> histPos { 0 }; int histAcc = 0; float histMin = 0; double fs = 48000;

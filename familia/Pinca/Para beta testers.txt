@@ -2,8 +2,8 @@ CHAMPINAUDIO PINÇA — PARA BETA TESTERS
 ========================================
 
 QUÉ ENVIAR: (según su ordenador)
-- Mac:     «Pinca-1.0.0.dmg»
-- Windows: «ChampinAudio-Pinça-1.0.0-Windows.exe»
+- Mac:     «ChampinAudio-Pinça-1.1.0-Mac.dmg»
+- Windows: «ChampinAudio-Pinça-1.1.0-Windows.exe»
 
 QUÉ ES
 Compresor con carácter. «Pinza» dice cuánto aprieta y «Mano» cómo: Suave (VCA amable), Opto (lento y musical),

@@ -332,7 +332,7 @@ struct OptoComp
 struct Saturator
 {
     Biquad tone[2]; float sr = 48000;
-    void prepare (float s) { sr = s; tone[0].reset(); tone[1].reset(); }
+    void prepare (float s) { sr = s; tone[0].reset(); tone[1].reset(); wp = 0; onSm = 0; for (int c = 0; c < 2; ++c) { over[c].reset(); for (auto& v : dry[c]) v = 0; } }
     static inline float shape (float x, int mode)
     {
         switch (mode)
@@ -343,16 +343,31 @@ struct Saturator
             default: return std::sin (clampf (x, -1.5f, 1.5f));                         // ràdio
         }
     }
+    // Sobremostreig 4x: sense ell la vàlvula i el transistor replegaven harmònics i embrutaven els aguts.
+    // S'ha de cridar sempre: amb el mòdul apagat només retarda, i encendre'l fa una fosa de 10 ms.
+    Over4 over[2]; float dry[2][64] {}; int wp = 0; float onSm = 0;
+    static constexpr int latency() { return Over4::kDelay; }
     void process (float* L, float* R, int n, const Params& p)
     {
         float tg = p.satTone * 6;
         tone[0].highShelf (2500, tg, sr); tone[1].highShelf (2500, tg, sr);
         float drv = dbToLin (p.satDrive), comp = 1.0f / std::sqrt (drv);
+        const float target = p.satOn ? 1.0f : 0.0f, step = 1.0f / (0.01f * sr);
+        const bool run = p.satOn || onSm > 0;
         for (int i = 0; i < n; ++i)
         {
-            float a = shape (L[i] * drv, p.satMode) * comp, b = shape (R[i] * drv, p.satMode) * comp;
-            a = tone[0].process (a); b = tone[1].process (b);
-            L[i] += p.satMix * (a - L[i]); R[i] += p.satMix * (b - R[i]);
+            onSm = target > onSm ? std::min (target, onSm + step) : std::max (target, onSm - step);
+            int c = 0;
+            for (float* ch : { L, R })
+            {
+                dry[c][wp] = ch[i];
+                const float d = dry[c][(wp - Over4::kDelay) & 63];
+                float y = d;
+                if (run) y = tone[c].process (over[c].process (ch[i], [&] (float v) { return shape (v * drv, p.satMode) * comp; }));
+                ch[i] = d + p.satMix * onSm * (y - d);
+                ++c;
+            }
+            wp = (wp + 1) & 63;
         }
     }
 };
@@ -581,9 +596,62 @@ struct Listener
 };
 
 // ---------------------------------------------------------------- cadena
+// ------------------------------------------------------------------ memòria de veu: els últims 6 s on algú canta
+// El fil d'àudio hi escriu (sense reservar ni bloquejar) i la interfície en fa una còpia per ajustar el volum del preset.
+struct VoiceMemory
+{
+    std::vector<std::atomic<float>> buf; std::atomic<int> count { 0 }; int w = 0, blockN = 0, hang = 0; float blockMs = 0, sr = 48000;
+    std::vector<float> block;
+    void prepare (float s)
+    {
+        if (s == sr && ! buf.empty()) { blockN = 0; blockMs = 0; return; }      // mateixa freqüència: no oblida la veu
+        sr = s; std::vector<std::atomic<float>> n ((size_t) (6 * s)); buf.swap (n); block.assign ((size_t) (0.05f * s), 0.0f); w = 0; count = 0; blockN = 0; blockMs = 0;
+    }
+    void push (const float* L, const float* R, int n)
+    {
+        for (int i = 0; i < n; ++i)
+        {
+            const float x = 0.5f * (L[i] + R[i]); block[(size_t) blockN] = x; blockMs += x * x;
+            if (++blockN < (int) block.size()) continue;
+            const bool sung = blockMs > 1.0e-5f * (float) blockN;      // per damunt de -50 dBFS: hi ha veu
+            hang = sung ? 10 : std::max (0, hang - 1);
+            if (sung || hang > 0)                          // les pauses curtes també: és on se senten la reverb i l'eco
+            {
+                for (float v : block) { buf[(size_t) w].store (v, std::memory_order_relaxed); if (++w == (int) buf.size()) w = 0; }
+                count.store (std::min ((int) buf.size(), count.load() + blockN));
+            }
+            blockN = 0; blockMs = 0;
+        }
+    }
+    float seconds() const { return (float) count.load() / sr; }
+    std::vector<float> copy() const      // fil de la interfície
+    {
+        const int n = count.load(); std::vector<float> v ((size_t) n);
+        for (int i = 0; i < n; ++i) v[(size_t) i] = buf[(size_t) i].load (std::memory_order_relaxed);
+        return v;
+    }
+};
+
+// sonoritat (BS.1770, amb porta relativa) d'un senyal estèreo, en LUFS
+inline float loudness (const float* L, const float* R, int n, float sr)
+{
+    Biquad sh[2], hp[2]; const int hop = (int) (0.1f * sr); std::vector<double> e;
+    for (int c = 0; c < 2; ++c) { sh[c].highShelf (1680, 4.0f, sr); hp[c].hp (38, 0.5f, sr); }
+    double a = 0; int k = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        const float l = hp[0].process (sh[0].process (L[i])), r = hp[1].process (sh[1].process (R[i]));
+        a += (double) l * l + (double) r * r; if (++k == hop) { e.push_back (a / hop); a = 0; k = 0; }
+    }
+    auto mean = [&e] (double gate) { double s = 0; int c = 0; for (double v : e) if (v > gate) { s += v; ++c; } return c > 0 ? s / c : 0.0; };
+    const double m = mean (1.0e-7), g = mean (m * 0.1);
+    return (float) (-0.691 + 10 * std::log10 (g + 1e-12));
+}
+
 class Engine
 {
 public:
+    VoiceMemory memory;
     Params p;
     void prepare (double sampleRate, int maxBlock)
     {
@@ -592,10 +660,10 @@ public:
         dryOut.assign (2, std::vector<float> ((size_t) maxBlock, 0.0f));
         for (int c = 0; c < 2; ++c) { hp1[c].reset(); hp2[c].reset(); cut1[c].reset(); cut2[c].reset(); }
         gate.prepare (sr); ride.prepare (sr); ds.prepare (sr); su.prepare (sr); fet.prepare (sr); opto.prepare (sr);
-        sat.prepare (sr); eq.prepare (sr); dbl.prepare (sr); echo.prepare (sr); space.prepare (sr); lim.prepare (sr); listener.prepare (sr);
+        sat.prepare (sr); eq.prepare (sr); dbl.prepare (sr); echo.prepare (sr); space.prepare (sr); lim.prepare (sr); listener.prepare (sr); memory.prepare (sr);
         dryDelay[0].prepare (latency() + 8); dryDelay[1].prepare (latency() + 8);
     }
-    int latency() const { return lim.latency() + FetComp::latency() + OptoComp::latency(); }
+    int latency() const { return lim.latency() + FetComp::latency() + OptoComp::latency() + Saturator::latency(); }
     std::atomic<bool> listening { false };
     float dryOutL = 0, dryOutR = 0;
     Listener listener;
@@ -606,9 +674,12 @@ public:
     void process (float* L, float* R, int n, double bpm = 120)
     {
         std::copy (L, L + n, dryL.data()); std::copy (R, R + n, dryR.data());
+        memory.push (L, R, n);
         float ig = dbToLin (p.inGain) * (p.phase ? -1.0f : 1.0f);
         float pin = 0;
-        for (int i = 0; i < n; ++i) { L[i] *= ig; R[i] *= ig; pin = std::max (pin, std::max (std::abs (L[i]), std::abs (R[i]))); }
+        if (igNow < -1.0e8f) igNow = ig;
+        const float igStep = (ig - igNow) / (float) std::max (1, n);      // rampa: moure el guany no fa clics
+        for (int i = 0; i < n; ++i) { igNow += igStep; L[i] *= igNow; R[i] *= igNow; pin = std::max (pin, std::max (std::abs (L[i]), std::abs (R[i]))); }
         meterIn = linToDb (pin);
         if (listening) listener.push (L, R, n);
 
@@ -632,7 +703,7 @@ public:
         auto runOpto = [&] { opto.process (L, R, n, p); grOpto = opto.gr; };
         if (p.compOrder == 0) { runFet(); runOpto(); } else { runOpto(); runFet(); }
         if (p.dsOn) { ds.process (L, R, n, p); grDs = ds.red; } else grDs = 0;
-        if (p.satOn) sat.process (L, R, n, p);
+        sat.process (L, R, n, p);
         if (p.eqOn) eq.process (L, R, n, p);
         if (p.dblOn) dbl.process (L, R, n, p);
 
@@ -645,7 +716,11 @@ public:
             if (anySpace) { L[i] += rL[i]; R[i] += rR[i]; }
         }
         float og = dbToLin (p.outGain);
-        for (int i = 0; i < n; ++i) { L[i] *= og; R[i] *= og; }
+        igNow = ig;
+        if (ogNow < 0) ogNow = og;
+        const float ogStep = (og - ogNow) / (float) std::max (1, n);
+        for (int i = 0; i < n; ++i) { ogNow += ogStep; L[i] *= ogNow; R[i] *= ogNow; }
+        ogNow = og;
         lim.process (L, R, n, p.outLim ? p.outCeil : 24.0f); grLim = p.outLim ? lim.gr : 0.0f;
         // mescla global (paral·lel de tota la cadena); el sec va retardat la latència total
         float pout = 0;
@@ -663,11 +738,35 @@ public:
     }
 
 private:
-    float sr = 48000;
+    float sr = 48000, igNow = -1.0e9f, ogNow = -1;
     std::vector<float> dryL, dryR, eL, eR, rL, rR;
     Biquad hp1[2], hp2[2], cut1[2], cut2[2];
     Gate gate; Rider ride; DeEsser ds; Suau su; FetComp fet; OptoComp opto; Saturator sat; ColorEq eq; Doubler dbl; Echo echo; Space space; Limiter lim;
     DelayLine dryDelay[2];
 };
 
+// Ajusta un preset a la veu que ha sonat: posa l'entrada al nivell per al qual està pensat (kWorkLufs) i iguala la sortida
+// amb l'original. wantIn = el guany d'entrada que demana el preset mateix (Xiuxiueig en vol més).
+constexpr float kWorkLufs = -20.0f, kFitTrim = 1.0f;      // +1 dB: mesurat, amb frases senceres tot sortia un pèl per sota
+struct Fit { bool valid = false; float inGain = 0, outGain = 0; };
+inline Fit fitToVoice (Params p, float wantIn, const std::vector<float>& voice, float sr, double bpm)
+{
+    Fit f; const int n = (int) voice.size();
+    if (n < (int) (2 * sr)) return f;
+    const float in = loudness (voice.data(), voice.data(), n, sr);
+    if (in < -60) return f;
+    p.inGain = clampf (wantIn + kWorkLufs - in, -24, 24); p.outGain = 0; p.outMix = 1;
+    for (int pass = 0; pass < 2; ++pass)          // la segona passada corregeix el que retalla el limitador
+    {
+        Engine e; e.prepare (sr, 512); e.p = p;
+        // escalfa amb els dos últims segons: el rider i els alliberaments lents han d'estar assentats abans de mesurar
+        std::vector<float> wl (voice.end() - (int) (2 * sr), voice.end()), wr = wl;
+        for (int i = 0; i < (int) wl.size(); i += 512) e.process (wl.data() + i, wr.data() + i, std::min (512, (int) wl.size() - i), bpm);
+        auto l = voice, r = voice;
+        for (int i = 0; i < n; i += 512) e.process (l.data() + i, r.data() + i, std::min (512, n - i), bpm);
+        p.outGain = clampf (p.outGain + in - loudness (l.data(), r.data(), n, sr), -24, 12);
+    }
+    f.valid = true; f.inGain = p.inGain; f.outGain = clampf (p.outGain + kFitTrim, -24, 12);
+    return f;
+}
 } // namespace veu

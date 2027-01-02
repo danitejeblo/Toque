@@ -19,6 +19,7 @@ public:
     AdviceOverlay();
     void setEvaluation (const mc::Evaluation& e);
     void scrollToCheck (int index);
+    void refreshTexts();
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseUp (const juce::MouseEvent&) override;
@@ -59,6 +60,8 @@ public:
 private:
     void timerCallback() override;
     void applyPreset (int id);
+    void refreshTexts();
+    int shownLang = -1;
 
     juce::Rectangle<int> drawPanel (juce::Graphics&, juce::Rectangle<int>, const juce::String& title);
     void paintHeader (juce::Graphics&);

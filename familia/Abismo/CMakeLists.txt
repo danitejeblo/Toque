@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(Abismo VERSION 1.0.0)
+project(Abismo VERSION 1.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,7 +30,7 @@ juce_add_plugin(Abismo
     PLUGIN_MANUFACTURER_CODE Dtej
     PLUGIN_CODE              Absm
     FORMATS                  ${ABISMO_FORMATS}
-    PRODUCT_NAME             "Abismo"
+    PRODUCT_NAME             "Abisme"   # es deia Abismo fins a la 1.0; els codis no canvien
     IS_SYNTH                 FALSE
     NEEDS_MIDI_INPUT         FALSE
     NEEDS_MIDI_OUTPUT        FALSE

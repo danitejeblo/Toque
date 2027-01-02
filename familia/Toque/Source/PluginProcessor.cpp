@@ -97,8 +97,9 @@ void ToqueProcessor::prepareToPlay (double sampleRate, int)
     enveloper.prepare (sampleRate);
     nail.prepare (sampleRate);
     comp.prepare (sampleRate);
-    sat.prepare (sampleRate);
-    exciter.prepare (sampleRate);
+    sat.prepare (sampleRate * 4);          // trabajan a 4x
+    exciter.prepare (sampleRate * 4);
+    for (auto& o : over) o.reset();
     symp.prepare (sampleRate);
     for (int i = 0; i < NumSpaces; ++i) spaces[i].prepare (sampleRate, i);
     sendHP.setCutoff (220.0f, fs); sendHP.reset();
@@ -106,7 +107,9 @@ void ToqueProcessor::prepareToPlay (double sampleRate, int)
     breathEnv.set (5.0f, 220.0f, fs); breathEnv.reset();
     for (auto& g : spaceGain) g = 0.0f;
     smCoef = std::exp (-1.0f / (0.02f * fs));   // 20 ms de suavizado de mandos
-    setLatencySamples (0);
+    setLatencySamples (Over4::kDelay);
+    for (auto& d : bypD) d.assign ((size_t) Over4::kDelay, 0.0f);
+    bypP = 0;
 }
 
 void ToqueProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
@@ -168,10 +171,8 @@ void ToqueProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
 
         for (int c = 0; c < 2; ++c)
         {
-            float y = x[c] * gc;
-            y = sat.process (c, y, era, sHeat);      // 4 · Saturación por épocas
-            y = exciter.process (c, y, sShine);      // 5 · Excitador
-            x[c] = y;
+            // 4 · Saturación por épocas y 5 · Excitador, los dos a 4x
+            x[c] = over[c].process (x[c] * gc, [&] (float v) { return exciter.process (c, sat.process (c, v, era, sHeat), sShine); });
         }
 
         // 6 · Cuerdas simpáticas
@@ -220,6 +221,19 @@ void ToqueProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
 }
 
 // ============================================================================
+// amb el bypass del DAW també cal el mateix retard
+void ToqueProcessor::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    const int n = buffer.getNumSamples(), nch = juce::jmin (2, buffer.getNumChannels()), len = (int) bypD[0].size();
+    if (getTotalNumInputChannels() == 1 && nch > 1) buffer.copyFrom (1, 0, buffer, 0, 0, n);
+    if (len == 0) return;
+    for (int i = 0; i < n; ++i)
+    {
+        for (int c = 0; c < nch; ++c) std::swap (buffer.getWritePointer (c)[i], bypD[c][(size_t) bypP]);
+        bypP = (bypP + 1) % len;
+    }
+}
+
 int ToqueProcessor::getNumPrograms() { return (int) getPresets().size(); }
 
 const juce::String ToqueProcessor::getProgramName (int index)

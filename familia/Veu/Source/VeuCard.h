@@ -42,6 +42,10 @@ private:
                 return (L == champin::Lang::ca ? juce::String::fromUTF8 ("Escoltant… ") : L == champin::Lang::es ? juce::String::fromUTF8 ("Escuchando… ") : juce::String ("Listening… "))
                        + juce::String (p.listenedSeconds(), 0) + " s";
             }
+            if (p.fitState.load() == 1)
+                return champin::tr ({ "Fes sonar la veu: el volum del preset s'hi ajustarà sol", "Haz sonar la voz: el volumen del preset se ajustará solo", "Play the vocal: the preset level will adjust to it" }, L);
+            if (p.fitState.load() == 2)
+                return champin::tr ({ "Volum ajustat a la teva veu", "Volumen ajustado a tu voz", "Level matched to your vocal" }, L);
             return juce::String();
         };
         c.makeMore = [&p] { return std::make_unique<VeuEditor> (p); };
