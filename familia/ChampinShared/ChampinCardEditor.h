@@ -7,7 +7,7 @@
 
 namespace champin
 {
-enum class LiveStyle { volta, orella, abismo, genet, mirall, master, toque, veu, traca, bacalla, paella, blau, mascleta, pinca, mocadors };
+enum class LiveStyle { volta, orella, abismo, genet, mirall, master, toque, veu, traca, bacalla, paella, blau, mascleta, pinca, mocadors, morter, cor };
 
 // Un knob de la portada: o bé un paràmetre de l'APVTS (id), o bé valors propis (get/set)
 struct CardKnob
@@ -38,6 +38,7 @@ struct CardConfig
 
     // presets del processador (programes del host)
     std::function<juce::StringArray (Lang)> presetNames;
+    std::function<std::vector<std::pair<int, juce::String>> (Lang)> presetSections;      // opcional: títols dins del menú (índex on comença cada un)
     std::function<int()> getPreset;
     std::function<void (int)> setPreset;
     // o presets propis
@@ -65,6 +66,9 @@ struct CardConfig
     Tr actionLabel {};
     std::function<void()> onAction;
     std::function<bool()> actionOn;
+    std::function<juce::String (Lang)> actionText;   // text viu del botó d'acció (si no n'hi ha, actionLabel)
+    bool actionLamp = false;                         // el botó d'acció és un interruptor: contorn apagat, ple encès
+    std::function<void (Lang, bool)> onTexts;        // avisa quan canvia l'idioma o s'obre/tanca «Més»
 
     // panell complet («Més»)
     std::function<std::unique_ptr<juce::Component>()> makeMore;
@@ -83,6 +87,7 @@ public:
         phase += 0.035f + 0.08f * level;
         step = stepNow;
         if (ser != nullptr) series = *ser;
+        if (style == LiveStyle::cor) pushTrail();
         rebuild();
         repaint();
     }
@@ -95,6 +100,24 @@ public:
         const float w = juce::jmax (2.0f, (float) getWidth() * 0.0035f);
         switch (style)
         {
+            case LiveStyle::cor:
+            {
+                // el passat s'esvaeix cap a l'esquerra
+                const float xa = 8.0f, xb = (float) getWidth() * 0.55f;
+                auto fade = [&] (juce::Colour c, float a) { return juce::ColourGradient (c.withAlpha (0.0f), xa, 0, c.withAlpha (a), xb, 0, false); };
+                g.setGradientFill (fade (a1, 0.45f)); g.strokePath (p2, juce::PathStrokeType (1.0f));
+                g.setGradientFill (fade (a1, 0.92f)); g.fillPath (p1);
+                g.setGradientFill (fade (ink, 1.0f)); g.fillPath (hiStep);
+                break;
+            }
+            case LiveStyle::morter:
+            {
+                const bool ali = markerPos > 0.5f;      // l'allioli omple el morter i tenyeix l'ona
+                g.setColour (ali ? a1 : a2.withAlpha (0.9f)); g.strokePath (p2, juce::PathStrokeType (w * (ali ? 1.7f : 1.0f), juce::PathStrokeType::curved));
+                g.setColour (ali ? a1 : a2.withAlpha (0.35f)); g.fillPath (hiStep);
+                g.setColour (ink); g.strokePath (p1, juce::PathStrokeType (w * 1.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                break;
+            }
             case LiveStyle::volta:
                 g.setColour (a1); g.strokePath (p1, juce::PathStrokeType (w * 1.15f));
                 g.setColour (a2); g.strokePath (p2, juce::PathStrokeType (w * 1.1f));
@@ -167,6 +190,27 @@ private:
     float level = 0, phase = 0; int step = -1;
     std::vector<float> series;
     juce::Path p1, p2, hiStep;
+    std::vector<std::array<float, 10>> trail; int trailCount = 0; float centre = 0, leadY = 0, partY[4] {}, lv0 = 0, lvP[4] {};
+
+    // Cor: afegeix l'instant d'ara a la cua i desplaça la resta (sense reservar memòria un cop plena)
+    void pushTrail()
+    {
+        constexpr int len = 180;
+        if (series.size() < 15) return;
+        const float note = series[0];
+        if (note > 0) { if (centre <= 0) centre = note; centre += 0.03f * (note - centre); leadY += 0.45f * (note - centre - leadY); }
+        else leadY += 0.06f * (0.0f - leadY);
+        lv0 += 0.35f * (level - lv0);
+        std::array<float, 10> t; t[0] = std::sqrt (juce::jlimit (0.0f, 1.0f, lv0)); t[1] = leadY;
+        for (int v = 0; v < 4; ++v)
+        {
+            const size_t b = (size_t) (3 + v * 3); const bool on = series[b] > 0.5f;
+            lvP[v] += 0.35f * (series[b + 1] - lvP[v]); partY[v] += 0.3f * (leadY + series[b + 2] - partY[v]);
+            t[(size_t) (2 + v * 2)] = std::sqrt (juce::jlimit (0.0f, 1.0f, lvP[v])); t[(size_t) (3 + v * 2)] = on ? partY[v] : -1000.0f;
+        }
+        if (trail.empty()) { for (int v = 0; v < 4; ++v) if (t[(size_t) (3 + v * 2)] > -900) { partY[v] = series[(size_t) (5 + v * 3)]; t[(size_t) (3 + v * 2)] = partY[v]; } trail.assign ((size_t) len, t); }
+        std::move (trail.begin() + 1, trail.end(), trail.begin()); trail.back() = t; ++trailCount;
+    }
 
     static float noiseAt (int i) { const unsigned h = (unsigned) i * 2654435761u; return (float) ((h >> 8) & 0xffff) / 65535.0f; }
 
@@ -180,6 +224,76 @@ private:
         const float lv = 0.35f + 0.65f * level;
         switch (style)
         {
+            case LiveStyle::cor:     // un fil que es torna corda: cada veu dibuixa la seva melodia al costat de la teva
+            {
+                // trail: una fila per instant { volum i alçada de la veu original, i de les 4 veus (alçada < -900 = apagada) }
+                const int n = (int) trail.size(); if (n < 2) break;
+                const float midY = y0 + H * 0.49f, px = H * 0.0185f, gent = series.size() > 1 ? series[1] : 0.3f, huma = series.size() > 2 ? series[2] : 0.4f;
+                auto yOf = [&] (float semi) { return midY - juce::jlimit (-15.0f, 15.0f, semi) * px; };
+                auto ribbon = [&] (juce::Path& out, int v, float minT, float maxT)
+                {
+                    int i = 0;
+                    while (i < n)
+                    {
+                        if (trail[(size_t) i][(size_t) (v * 2 + 1)] < -900) { ++i; continue; }
+                        int e = i; while (e + 1 < n && trail[(size_t) (e + 1)][(size_t) (v * 2 + 1)] > -900) ++e;
+                        if (e > i)
+                        {
+                            auto at = [&] (int k, float sg) { const auto& t = trail[(size_t) k]; return juce::Point<float> (x0 + W * (float) k / (float) (n - 1), yOf (t[(size_t) (v * 2 + 1)]) + sg * 0.5f * (minT + (maxT - minT) * t[(size_t) (v * 2)])); };
+                            out.startNewSubPath (at (i, -1));
+                            for (int k = i + 1; k <= e; ++k) out.lineTo (at (k, -1));
+                            for (int k = e; k >= i; --k) out.lineTo (at (k, 1));
+                            out.closeSubPath();
+                        }
+                        i = e + 1;
+                    }
+                };
+                for (int v = 1; v <= 4; ++v)
+                {
+                    ribbon (p1, v, 1.0f, H * 0.075f);
+                    // les fibres: més gent, més fils al voltant; Humà els separa
+                    const int fibres = juce::roundToInt (gent * 5.0f);
+                    for (int f = 0; f < fibres; ++f)
+                    {
+                        bool pen = false; const float sg = (f & 1) ? 1.0f : -1.0f, rk = 1.0f + 0.5f * (float) (f / 2);
+                        for (int k = 0; k < n; k += 2)
+                        {
+                            const auto& t = trail[(size_t) k]; if (t[(size_t) (v * 2 + 1)] < -900) { pen = false; continue; }
+                            const float q = (float) (trailCount - n + k) * 0.05f, sway = std::sin (q * (0.9f + 0.17f * f) + v * 1.9f + f) * (0.6f + 2.2f * huma);
+                            const float yy = yOf (t[(size_t) (v * 2 + 1)]) + sg * rk * (1.5f + H * 0.030f * t[(size_t) (v * 2)]) + sway, xx = x0 + W * (float) k / (float) (n - 1);
+                            if (pen) p2.lineTo (xx, yy); else { p2.startNewSubPath (xx, yy); pen = true; }
+                        }
+                    }
+                }
+                ribbon (hiStep, 0, 1.4f, H * 0.10f);
+                break;
+            }
+            case LiveStyle::morter:  // el morter, la mà que volta, l'allioli que puja i el baix
+            {
+                const float cx = x0 + W * 0.2f, top = y0 + H * 0.24f, rw = H * 0.40f, bh = H * 0.48f;
+                p1.startNewSubPath (cx - rw, top); p1.cubicTo (cx - rw, top + bh * 0.8f, cx - rw * 0.5f, top + bh, cx, top + bh);
+                p1.cubicTo (cx + rw * 0.5f, top + bh, cx + rw, top + bh * 0.8f, cx + rw, top);
+                p1.startNewSubPath (cx - rw - 8, top); p1.lineTo (cx + rw + 8, top);
+                const float a = phase * 1.6f, tipX = cx + std::cos (a) * rw * 0.45f, tipY = top + H * 0.08f + std::sin (a) * H * 0.05f;
+                p1.startNewSubPath (tipX, tipY); p1.lineTo (cx + rw * 0.9f + std::cos (a) * rw * 0.2f, y0 - H * 0.02f);
+                // el que hi ha dins: una mica de suc, o ple d'allioli que respira amb el baix
+                const float fillY = markerPos > 0.5f ? top + bh * (0.06f - 0.10f * level) : top + bh * 0.62f;
+                const float tf = juce::jlimit (0.0f, 1.0f, (fillY - top) / bh), hw = rw * std::sqrt (juce::jmax (0.0f, 1.0f - tf * tf)) * 0.93f;
+                hiStep.startNewSubPath (cx - hw, fillY);
+                hiStep.quadraticTo (cx, fillY - bh * 0.10f * (0.4f + level), cx + hw, fillY);
+                hiStep.cubicTo (cx + hw * 0.96f, top + bh * 0.78f, cx + rw * 0.45f, top + bh * 0.95f, cx, top + bh * 0.95f);
+                hiStep.cubicTo (cx - rw * 0.45f, top + bh * 0.95f, cx - hw * 0.96f, top + bh * 0.78f, cx - hw, fillY);
+                hiStep.closeSubPath();
+                const float sx = x0 + W * 0.42f, sw = W * 0.56f;
+                for (int i = 0; i <= 160; ++i)
+                {
+                    const float t = i / 160.0f, x = sx + sw * t;
+                    const float v = series.empty() ? 0.3f : juce::jlimit (0.0f, 1.0f, series[(size_t) ((i * ((int) series.size() - 1)) / 160)]);
+                    const float y = y0 + H * 0.38f + std::sin (t * 2 * pi * 5.0f + phase * 2) * H * 0.36f * (0.05f + v);
+                    if (i == 0) p2.startNewSubPath (x, y); else p2.lineTo (x, y);
+                }
+                break;
+            }
             case LiveStyle::volta:   // cambra: arcs concèntrics i el plànol de la sala
             {
                 const float cx = x0 + W * 0.17f, by = y0 + H * 0.92f, R = H * 0.82f;
@@ -510,7 +624,7 @@ public:
 
         if (cfg.onAction)
         {
-            actionBtn.getProperties().set ("solid", true);
+            actionBtn.getProperties().set (cfg.actionLamp ? "lamp" : "solid", true);
             actionBtn.onClick = [this] { if (cfg.onAction) cfg.onAction(); };
             addAndMakeVisible (actionBtn);
         }
@@ -521,6 +635,7 @@ public:
         refreshTexts();
         setSize (kW, kH);
         startTimerHz (30);
+        built = true;      // abans d'això, la classe filla encara no existeix
     }
 
     ~CardEditor() override
@@ -611,7 +726,7 @@ private:
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> attachments;
     juce::TooltipWindow tips { this, 600 };
     std::unique_ptr<juce::Component> more;
-    bool moreOpen = false;
+    bool moreOpen = false, built = false;
     juce::Rectangle<int> header, liveBand, descBand, footBand, descArea;
     juce::String statusText;
     Lang shownLang = (Lang) -1;
@@ -745,7 +860,8 @@ private:
         for (int i = 0; i < 4; ++i) label[i].setText (tr (cfg.knobs[i].label, L), juce::dontSendNotification);
         presetBox.clear (juce::dontSendNotification);
         auto names = presetList (L);
-        for (int i = 0; i < names.size(); ++i) presetBox.addItem (names[i], i + 1);
+        const auto heads = cfg.presetSections ? cfg.presetSections (L) : std::vector<std::pair<int, juce::String>>();
+        for (int i = 0; i < names.size(); ++i) { for (auto& h : heads) if (h.first == i) presetBox.addSectionHeading (h.second); presetBox.addItem (names[i], i + 1); }
         shownPreset = currentPreset();
         if (shownPreset >= 0) presetBox.setSelectedId (shownPreset + 1, juce::dontSendNotification);
         else presetBox.setText (L == Lang::ca ? juce::String::fromUTF8 ("Tria un preset") : L == Lang::es ? "Elige un preset" : "Choose a preset", juce::dontSendNotification);
@@ -755,6 +871,7 @@ private:
         moreBtn.setButtonText (juce::String::fromUTF8 (moreOpen ? (L == Lang::ca ? "Tanca ▴" : L == Lang::es ? "Cerrar ▴" : "Close ▴")
                                                                  : (L == Lang::ca ? "Més ▾" : L == Lang::es ? "Más ▾" : "More ▾")));
         if (cfg.onAction) actionBtn.setButtonText (tr (cfg.actionLabel, L));
+        if (built && cfg.onTexts) cfg.onTexts (L, moreOpen);
         repaint();
     }
 
@@ -809,6 +926,7 @@ private:
         if (cfg.marker) live.markerPos = juce::jlimit (0.05f, 0.95f, cfg.marker());
         live.update (cfg.level ? cfg.level() : 0.0f, cfg.step ? cfg.step() : -1, cfg.series ? &seriesBuf : nullptr);
         if (cfg.actionOn) actionBtn.setToggleState (cfg.actionOn(), juce::dontSendNotification);
+        if (cfg.actionText) { const auto t = cfg.actionText (L); if (actionBtn.getButtonText() != t) actionBtn.setButtonText (t); }
         if (cfg.status)
         {
             auto s = cfg.status (L);

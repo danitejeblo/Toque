@@ -247,7 +247,7 @@ public:
     }
     void legacyButtonText (juce::Graphics& g, juce::TextButton& bt)
     {
-        g.setFont (getTextButtonFont (bt, bt.getHeight()));
+        g.setFont (bt.getProperties()["lamp"] ? ui (juce::jmin (19.0f, bt.getHeight() * 0.45f), true) : getTextButtonFont (bt, bt.getHeight()));
         g.setColour (bt.getToggleState() ? pal.onAccent : pal.ink);
         g.drawFittedText (bt.getButtonText(), bt.getLocalBounds().reduced (6, 0), juce::Justification::centred, 1);
     }

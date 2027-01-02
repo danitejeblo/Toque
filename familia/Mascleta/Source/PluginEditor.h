@@ -65,7 +65,7 @@ public:
         const bool on = proc.patternOn();
 
         static const champin::Tr names[3] = { { "Petard", "Petardo", "Cracker" }, { "Revers", "Reverso", "Reverse" }, { "Repetició", "Repetición", "Repeat" } };
-        g.setFont (small);
+        g.setFont (smallFont);
         for (int k = 0; k < 3; ++k)
         {
             const float top = laneBottom (k) - lh;
@@ -97,14 +97,14 @@ public:
                 const auto t = juce::String (juce::roundToInt (f * 100.0f)) + " %";
                 auto b = juce::Rectangle<float> (46.0f, 18.0f).withCentre ({ cx + (hover < 15 ? 1.0f : -1.0f) * (radius (f) + 27.0f), y });
                 g.setColour (pal.ink); g.fillRoundedRectangle (b, 9.0f);
-                g.setColour (juce::Colours::white); g.setFont (small); g.drawText (t, b, juce::Justification::centred, false);
+                g.setColour (juce::Colours::white); g.setFont (smallFont); g.drawText (t, b, juce::Justification::centred, false);
             }
     }
 
 private:
     MascletaProcessor& proc;
     champin::Lang lang = champin::Lang::ca;
-    juce::Font small { champin::ui (13.0f, true) };
+    juce::Font smallFont { champin::ui (13.0f, true) };
     juce::Path star[3];
     int hover = -1, last = 0, lastY = 0, step = -1, sig = 0;
     bool erase = false, onStar = false, dragging = false;
